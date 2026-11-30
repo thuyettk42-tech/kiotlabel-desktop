@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { resolveBarcodeTextAlign } from "../utils/barcodeTextAlign";
 import { useState, ChangeEvent } from "react";
 import { LabelObject, LabelConfig } from "../types";
 import { getBoxOrigin, setBoxOrigin, usesAnchor, isOutsideLabel, clampNumber } from "../utils";
@@ -1590,6 +1591,31 @@ export function PropertiesPanel({
                     )}
                     className="w-full px-2 py-1 text-xs border border-gray-200 rounded-md focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan focus:outline-none bg-white font-mono font-bold text-slate-800"
                   />
+                </div>
+
+                <div>
+                  <span className="block text-[11px] text-slate-650 font-bold mb-0.5">
+                    {t("Căn lề chữ nhãn")}</span>
+                  <div className="flex bg-gray-100 p-0.5 rounded-md" role="group" aria-label={t("Căn lề chữ nhãn")} data-testid="barcode-text-align">
+                    {(["left", "center", "right"] as const).map((align) => (
+                      <button
+                        key={align}
+                        type="button"
+                        data-align={align}
+                        title={align === "left" ? t("Canh trái") : align === "center" ? t("Canh giữa") : t("Canh phải")}
+                        onClick={() => handleAttributeChange("barcodeTextAlign", align)}
+                        className={`flex-1 py-1 flex items-center justify-center rounded transition cursor-pointer ${
+                          resolveBarcodeTextAlign(selectedObject.barcodeTextAlign, selectedObject.textFlowOrigin) === align
+                            ? "bg-white text-kiot-navy font-bold shadow-sm"
+                            : "text-gray-450 hover:text-gray-700"
+                        }`}
+                      >
+                        {align === "left" && <AlignLeft className="w-3.5 h-3.5" />}
+                        {align === "center" && <AlignCenter className="w-3.5 h-3.5" />}
+                        {align === "right" && <AlignRight className="w-3.5 h-3.5" />}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex items-center space-x-2 pt-1">

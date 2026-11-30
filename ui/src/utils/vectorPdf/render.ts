@@ -8,6 +8,7 @@
 // Bố cục mô phỏng LabelCanvas: toạ độ lưu theo mm từ TÂM tem; đối tượng quay quanh tâm khung (văn bản dịch theo điểm neo
 // trước khi quay); chữ cao dòng 1,25; mã vạch kéo giãn kín bề rộng khung; QR vuông nằm trong khung với lề 2 px.
 
+import { resolveBarcodeTextAlign } from '../barcodeTextAlign';
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
 import {
@@ -363,8 +364,7 @@ function drawBarcodeObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
   const textBlock = textSize * LINE_HEIGHT + margin;
   const textTotal = (showAbove ? textBlock : 0) + (showBelow ? textBlock : 0);
   const barsH = Math.max(0.5, H - textTotal - 1 * CSS_PX_MM);
-  const origin = obj.textFlowOrigin || 'center';
-  const textAlign = origin.endsWith('left') ? 'left' : origin.endsWith('right') ? 'right' : 'center';
+  const textAlign = resolveBarcodeTextAlign(obj.barcodeTextAlign, obj.textFlowOrigin);
   const font: FontKey = fontKeyOf(obj.barcodeFontFamily === 'sans' ? undefined : obj.barcodeFontFamily, obj.barcodeFontWeight, obj.barcodeFontStyle);
   const textColor = parseColor(obj.barcodeTextColor || obj.color || '#000000');
 

@@ -2277,6 +2277,7 @@ export function LabelCanvas({
                                       barcodeFontWeight={obj.barcodeFontWeight}
                                       barcodeFontStyle={obj.barcodeFontStyle}
                                       barcodeTextMargin={obj.barcodeTextMargin}
+                                      barcodeTextAlign={obj.barcodeTextAlign}
                                       textFlowOrigin={obj.textFlowOrigin}
                                       color={obj.color}
                                       barcodeTextColor={obj.barcodeTextColor}
@@ -2638,6 +2639,7 @@ export function LabelCanvas({
                                     barcodeFontWeight={obj.barcodeFontWeight}
                                     barcodeFontStyle={obj.barcodeFontStyle}
                                     barcodeTextMargin={obj.barcodeTextMargin}
+                                      barcodeTextAlign={obj.barcodeTextAlign}
                                     textFlowOrigin={obj.textFlowOrigin}
                                     color={obj.color}
                                     barcodeTextColor={obj.barcodeTextColor}
@@ -3084,6 +3086,7 @@ export function LabelCanvas({
                       barcodeFontWeight={obj.barcodeFontWeight}
                       barcodeFontStyle={obj.barcodeFontStyle}
                       barcodeTextMargin={obj.barcodeTextMargin}
+                                      barcodeTextAlign={obj.barcodeTextAlign}
                       textFlowOrigin={obj.textFlowOrigin}
                       color={obj.color}
                       barcodeTextColor={obj.barcodeTextColor}

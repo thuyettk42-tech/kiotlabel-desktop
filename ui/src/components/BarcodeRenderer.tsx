@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { resolveBarcodeTextAlign, type BarcodeTextAlign } from "../utils/barcodeTextAlign";
+import type { LabelObject } from "../types";
 import React, { useEffect, useRef, useState, memo } from "react";
 import JsBarcode from "jsbarcode";
 import { BASE_DPI_SCALE, PT_TO_MM_FACTOR } from "../utils";
@@ -26,6 +28,7 @@ interface BarcodeRendererProps {
   barcodeFontWeight?: "normal" | "bold";
   barcodeFontStyle?: "normal" | "italic";
   barcodeTextMargin?: number;
+  barcodeTextAlign?: BarcodeTextAlign;
   textFlowOrigin?:
     | "top-left"
     | "top-center"
@@ -131,6 +134,7 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
   barcodeFontWeight = "normal",
   barcodeFontStyle = "normal",
   barcodeTextMargin,
+  barcodeTextAlign,
   textFlowOrigin = "center",
   onUpdateContent,
   color,
@@ -306,18 +310,8 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
     justifyClass = "justify-end";
   }
 
-  let alignClass = "items-start";
-  let textalign = "left";
-  if (origin.endsWith("left")) {
-    alignClass = "items-start";
-    textalign = "left";
-  } else if (origin === "center" || origin.endsWith("center")) {
-    alignClass = "items-center";
-    textalign = "center";
-  } else if (origin.endsWith("right")) {
-    alignClass = "items-end";
-    textalign = "right";
-  }
+  const textalign = resolveBarcodeTextAlign(barcodeTextAlign, origin as LabelObject["textFlowOrigin"]);
+  const alignClass = textalign === "left" ? "items-start" : textalign === "right" ? "items-end" : "items-center";
 
   const scaleMultiplier = finalPixelScale / BASE_DPI_SCALE;
   const displayWidth = naturalDimensions

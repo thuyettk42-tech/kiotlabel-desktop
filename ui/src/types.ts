@@ -61,6 +61,7 @@ export interface LabelObject {
   barcodeFontWeight?: 'normal' | 'bold';
   barcodeFontStyle?: 'normal' | 'italic';
   barcodeTextMargin?: number; // in mm
+  barcodeTextAlign?: 'left' | 'center' | 'right'; // căn lề chữ nhãn; thiếu = suy ra từ textFlowOrigin
 
   // QR code attributes
   qrErrorCorrection?: 'L' | 'M' | 'Q' | 'H';

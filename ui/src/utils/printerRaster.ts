@@ -8,6 +8,7 @@
 // Phép biến đổi mô phỏng đúng bàn thiết kế (LabelCanvas): quay quanh TÂM khung đối tượng,
 // với văn bản thì dịch theo điểm neo (textFlowOrigin) trước khi quay.
 
+import { resolveBarcodeTextAlign } from './barcodeTextAlign';
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
 import { LabelObject } from '../types';
@@ -86,7 +87,8 @@ function drawBarcode(ctx: CanvasRenderingContext2D, obj: LabelObject, w: number,
     margin: 0,
     background: '#ffffff',
     lineColor: '#000000',
-    font: 'Arial'
+    font: 'Arial',
+    textAlign: resolveBarcodeTextAlign(obj.barcodeTextAlign, obj.textFlowOrigin)
   });
   ctx.drawImage(tmp, 0, 0);
 }
