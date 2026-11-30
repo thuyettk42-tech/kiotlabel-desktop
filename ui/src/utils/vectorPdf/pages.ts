@@ -8,6 +8,7 @@
 // - tờ giấy văn bản (A4/A5/tùy chọn): lưới hàng x cột bắt đầu từ lề trên/trái.
 
 import type { LabelConfig, SheetLayoutConfig } from '../../types';
+import { rollMargins } from '../rollMargins';
 
 export interface PageCell {
   /** Chỉ số tem (theo thứ tự in, bắt đầu từ 0). */
@@ -71,15 +72,15 @@ export function buildPages(label: Pick<LabelConfig, 'width' | 'height'>, sheet: 
   // Cuộn tem nhiệt (mặc định khi không có cấu hình trang)
   const cols = Math.max(1, (sheet && sheet.cols) || 1);
   const colGap = (sheet && sheet.colGap) || 0;
-  const side = sheet && sheet.rollSideMargin !== undefined ? sheet.rollSideMargin : 1;
-  const widthMm = cols * label.width + (cols - 1) * colGap + side * 2;
+  const { left: sideLeft, right: sideRight } = rollMargins(sheet);
+  const widthMm = cols * label.width + (cols - 1) * colGap + sideLeft + sideRight;
   const rowsCount = Math.max(1, Math.ceil(totalItems / cols));
   for (let r = 0; r < rowsCount; r++) {
     const cells: PageCell[] = [];
     for (let c = 0; c < cols; c++) {
       const index = r * cols + c;
       if (index >= totalItems) break;
-      cells.push({ index, x: side + c * (label.width + colGap), y: 0 });
+      cells.push({ index, x: sideLeft + c * (label.width + colGap), y: 0 });
     }
     pages.push({ widthMm, heightMm: label.height, cells });
   }

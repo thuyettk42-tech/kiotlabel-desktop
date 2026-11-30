@@ -10,6 +10,7 @@ import { BarcodeRenderer } from "./BarcodeRenderer";
 import { QRCodeRenderer } from "./QRCodeRenderer";
 import { mmToPx, pxToMm, BASE_DPI_SCALE } from "../utils";
 import { MAX_LABELS } from "../utils/printLimits";
+import { rollMargins } from "../utils/rollMargins";
 import { Trash, Maximize2, Move, LayoutGrid, RefreshCw, Info, Printer, Plus, Minus, Terminal, FileText, Image, Barcode, QrCode, Settings, ChevronDown, ChevronUp, Zap } from "lucide-react";
 import { t } from "../i18n";
 
@@ -1220,12 +1221,12 @@ export function LabelCanvas({
     } else if (showThermalSheetGrid && sheetConfig) {
       const cols = sheetConfig.cols || 1;
       const colGap = sheetConfig.colGap || 0;
-      const rollSideMargin = sheetConfig.rollSideMargin !== undefined ? sheetConfig.rollSideMargin : 1;
-      const backingWidth = cols * labelConfig.width + (cols - 1) * colGap + rollSideMargin * 2;
+      const { left: rollMarginL, right: rollMarginR } = rollMargins(sheetConfig);
+      const backingWidth = cols * labelConfig.width + (cols - 1) * colGap + rollMarginL + rollMarginR;
       finalWStr = `${backingWidth}mm`;
       finalHStr = `${labelConfig.height}mm`;
-      padLeft = `${rollSideMargin}mm`;
-      padRight = `${rollSideMargin}mm`;
+      padLeft = `${rollMarginL}mm`;
+      padRight = `${rollMarginR}mm`;
       
       root.style.setProperty("--print-width", finalWStr);
       root.style.setProperty("--print-height", finalHStr);
@@ -2416,14 +2417,14 @@ export function LabelCanvas({
     const rowGap = 0; // Forced to 0 for thermal roll mode as gap is handled by the physical printer/media sensor
     const labelW = labelConfig.width;
     const labelH = labelConfig.height;
-    const rollSideMargin = sheetConfig.rollSideMargin !== undefined ? sheetConfig.rollSideMargin : 1;
-    const backingWidth = cols * labelW + (cols - 1) * colGap + rollSideMargin * 2;
+    const { left: rollMarginL, right: rollMarginR } = rollMargins(sheetConfig);
+    const backingWidth = cols * labelW + (cols - 1) * colGap + rollMarginL + rollMarginR;
 
     const pxBackingW = mmToPx(backingWidth, previewScale);
     const pxBackingH = mmToPx(labelH, previewScale);
     const pxColGap = mmToPx(colGap, previewScale);
     const pxRowGap = mmToPx(rowGap, previewScale);
-    const pxSideMargin = mmToPx(rollSideMargin, previewScale);
+    const pxSideMargin = mmToPx(rollMarginL, previewScale);
 
     const pxCellW = mmToPx(labelW, previewScale);
     const pxCellH = mmToPx(labelH, previewScale);
@@ -2505,8 +2506,8 @@ export function LabelCanvas({
                     "--print-width": `${backingWidth}mm`,
                     "--print-height": `${labelH}mm`,
                     "--print-col-gap": `${colGap}mm`,
-                    "--print-padding-left": `${rollSideMargin}mm`,
-                    "--print-padding-right": `${rollSideMargin}mm`,
+                    "--print-padding-left": `${rollMarginL}mm`,
+                    "--print-padding-right": `${rollMarginR}mm`,
                   } as React.CSSProperties
                 }
               >

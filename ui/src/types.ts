@@ -134,7 +134,8 @@ export interface SheetLayoutConfig {
   borderWidth: number; // in px
   borderRadius: number; // in mm
   borderColor?: string; // border color hex code
-  rollSideMargin?: number; // side margins in mm for thermal roll
+  rollSideMargin?: number; // LỀ TRÁI của cuộn tem nhiệt (mm); cấu hình cũ dùng chung cho cả hai bên
+  rollMarginRight?: number; // lề phải (mm); không có thì bằng lề trái
 }
 
 export interface LabelTemplate {

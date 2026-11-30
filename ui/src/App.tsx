@@ -8,6 +8,8 @@ import { createRoot } from "react-dom/client";
 import { LabelConfig, LabelObject, ObjectType, SheetLayoutConfig, DesignerTab } from "./types";
 import { resizeImage, safeLocalStorage } from "./utils";
 import { convertToZPL } from "./utils/zplGenerator";
+import { rollMargins } from "./utils/rollMargins";
+import { UnitMmInput } from "./components/UnitMmInput";
 import { convertToTSPL, tsplToBytes } from "./utils/tsplGenerator";
 import { MAX_LABELS, MAX_LABELS_RASTER, buildPrintManifest } from "./utils/printLimits";
 import { detectDesktop, listDesktopPrinters, printRawDesktop, printSheetDesktop, startDesktopHeartbeat, DesktopInfo, DesktopPrinter } from "./utils/desktopBridge";
@@ -1100,7 +1102,6 @@ export default function App() {
       setColGapOfficeInput(String(targetTab.sheetConfig.colGap));
       setRowGapOfficeInput(String(targetTab.sheetConfig.rowGap));
       setBorderRadiusInput(String(targetTab.sheetConfig.borderRadius));
-      setRollSideMarginInput(String(targetTab.sheetConfig.rollSideMargin !== undefined ? targetTab.sheetConfig.rollSideMargin : 1));
     }
   };
 
@@ -1240,7 +1241,6 @@ export default function App() {
     setColGapOfficeInput(String(newTab.sheetConfig.colGap));
     setRowGapOfficeInput(String(newTab.sheetConfig.rowGap));
     setBorderRadiusInput(String(newTab.sheetConfig.borderRadius));
-    setRollSideMarginInput(String(newTab.sheetConfig.rollSideMargin !== undefined ? newTab.sheetConfig.rollSideMargin : 1));
   };
 
   const handleDeleteTabClick = (tabIdToDelete: string, tabName: string, e: React.MouseEvent) => {
@@ -1288,7 +1288,6 @@ export default function App() {
       setColGapOfficeInput(String(remainingTab.sheetConfig.colGap));
       setRowGapOfficeInput(String(remainingTab.sheetConfig.rowGap));
       setBorderRadiusInput(String(remainingTab.sheetConfig.borderRadius));
-      setRollSideMarginInput(String(remainingTab.sheetConfig.rollSideMargin !== undefined ? remainingTab.sheetConfig.rollSideMargin : 1));
     }
     setTabToDelete(null);
   };
@@ -1373,18 +1372,10 @@ export default function App() {
   const [marginBottomInput, setMarginBottomInput] = useState<string>("10");
   const [colGapOfficeInput, setColGapOfficeInput] = useState<string>("0");
   const [rowGapOfficeInput, setRowGapOfficeInput] = useState<string>("3");
-  const [desiredRollWidthInput, setDesiredRollWidthInput] = useState<string>("67");
   const [customWidthInput, setCustomWidthInput] = useState<string>("210");
   const [customHeightInput, setCustomHeightInput] = useState<string>("297");
   const [borderRadiusInput, setBorderRadiusInput] = useState<string>("2");
-  const [rollSideMarginInput, setRollSideMarginInput] = useState<string>("1");
 
-  // Keep temporary inputs synchronized with main configurations from external updates
-  useEffect(() => {
-    if (document.activeElement?.id !== "roll-side-margin-input") {
-      setRollSideMarginInput(String(sheetConfig.rollSideMargin !== undefined ? sheetConfig.rollSideMargin : 1));
-    }
-  }, [sheetConfig.rollSideMargin]);
 
   useEffect(() => {
     if (document.activeElement?.id !== "custom-width-input") {
@@ -1567,6 +1558,8 @@ export default function App() {
   const [isQuickSizeOpen, setIsQuickSizeOpen] = useState<boolean>(false);
   const [isBatchPrinting, setIsBatchPrinting] = useState<boolean>(false);
   const [isPrintExpanded, setIsPrintExpanded] = useState<boolean>(false);
+  // Đang dùng mẫu Tomy ở BƯỚC 1: BƯỚC 2 chỉ còn Lề trang + Khoảng cách giữa các tem
+  const isTomyLayout = usePopularTomy && !!labelConfig.name && labelConfig.name.includes("Tomy");
   const [isStep1Expanded, setIsStep1Expanded] = useState<boolean>(true);
   const [isStep2Expanded, setIsStep2Expanded] = useState<boolean>(false);
   const [isStep3Expanded, setIsStep3Expanded] = useState<boolean>(true);
@@ -1579,16 +1572,8 @@ export default function App() {
   const [showCustomApiKey, setShowCustomApiKey] = useState<boolean>(false);
   const [isHoveringDropzone, setIsHoveringDropzone] = useState<boolean>(false);
   const [showSuccessBadge, setShowSuccessBadge] = useState<boolean>(false);
-  const [colGapUnit, setColGapUnit] = useState<'mm' | 'inch'>('mm');
   const [rowGapUnit, setRowGapUnit] = useState<'mm' | 'inch'>('mm');
-  const [colGapInput, setColGapInput] = useState<string>("");
   const [rowGapInput, setRowGapInput] = useState<string>("");
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "roll-width-input") {
-      setDesiredRollWidthInput(String(desiredRollWidth));
-    }
-  }, [desiredRollWidth]);
 
   // Global paste handler for smart clipboard image load and designer elements
   useEffect(() => {
@@ -1660,25 +1645,14 @@ export default function App() {
   useEffect(() => {
     if (document.activeElement?.id !== "roll-width-input") {
       const colGaps = (sheetConfig.cols - 1) * (sheetConfig.colGap || 0);
-      const sideMargin = sheetConfig.rollSideMargin !== undefined ? sheetConfig.rollSideMargin : 1;
-      const computedW = (labelConfig.width * sheetConfig.cols) + colGaps + sideMargin * 2;
+      const { left: marginL, right: marginR } = rollMargins(sheetConfig);
+      const computedW = (labelConfig.width * sheetConfig.cols) + colGaps + marginL + marginR;
       const roundedW = Math.round(computedW * 10) / 10;
       if (desiredRollWidth !== roundedW) {
         setDesiredRollWidth(roundedW);
       }
     }
-  }, [labelConfig.width, sheetConfig.cols, sheetConfig.colGap, sheetConfig.rollSideMargin]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "col-gap-input") {
-      const val = sheetConfig.colGap || 0;
-      if (colGapUnit === 'inch') {
-        setColGapInput(String(parseFloat((val / 25.4).toFixed(4))));
-      } else {
-        setColGapInput(String(val));
-      }
-    }
-  }, [sheetConfig.colGap, colGapUnit]);
+  }, [labelConfig.width, sheetConfig.cols, sheetConfig.colGap, sheetConfig.rollSideMargin, sheetConfig.rollMarginRight]);
 
   useEffect(() => {
     if (document.activeElement?.id !== "row-gap-input") {
@@ -4182,8 +4156,8 @@ export default function App() {
             } else if (sheetConfig.mode === 'thermal') {
               const cols = Math.max(1, sheetConfig.cols || 1);
               const colGap = sheetConfig.colGap || 0;
-              const rollSideMargin = sheetConfig.rollSideMargin !== undefined ? sheetConfig.rollSideMargin : 1;
-              pdfW = cols * labelConfig.width + (cols - 1) * colGap + rollSideMargin * 2;
+              const { left: rollMarginL, right: rollMarginR } = rollMargins(sheetConfig);
+              pdfW = cols * labelConfig.width + (cols - 1) * colGap + rollMarginL + rollMarginR;
               pdfH = labelConfig.height;
             }
           }
@@ -4661,179 +4635,11 @@ export default function App() {
                           <span>{t("Kích thước tem nhãn ( 1 tem )")}</span>
                         </h2>
 
-                      {/* POPULAR TOMY LABELS PICKER PANEL */}
-                      <div ref={tomyContainerRef} className="space-y-2.5 pb-2.5 border-b border-gray-150/80 no-print">
-                        <div className="flex items-center space-x-2 select-none no-print">
-                          <label className="relative flex items-center cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={usePopularTomy}
-                              onChange={(e) => {
-                                setUsePopularTomy(e.target.checked);
-                                setIsTomyDropdownOpen(e.target.checked);
-                              }}
-                              className="sr-only peer"
-                            />
-                            <div className="w-8 h-4.5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
-                            <span className="ml-2.5 text-[12px] font-black text-slate-700">{t("Sử dụng tem Tomy phổ biến")}</span>
-                          </label>
-                        </div>
-
-                        {usePopularTomy && (
-                          <div className="relative space-y-1 pt-0.5 select-none no-print">
-                            <label className="block text-[11px] text-slate-500 font-bold mb-0.5">{t("Chọn dòng tem Tomy:")}</label>
-                            <div className="relative col-span-2">
-                              <button
-                                type="button"
-                                onClick={() => setIsTomyDropdownOpen(!isTomyDropdownOpen)}
-                                className="w-full flex items-center justify-between pl-3 pr-2 py-1.5 text-[12px] bg-slate-50 border border-slate-250 hover:border-[#00B63E] rounded-lg text-slate-800 font-bold transition shadow-3xs cursor-pointer focus:ring-1 focus:ring-[#00B63E] text-left"
-                              >
-                                <span className="truncate">
-                                  {TOMY_TEMPLATES_DATA.find(item => item.name === labelConfig.name)?.name || t("Bấm chọn dòng tem...")}
-                                </span>
-                                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-1.5" />
-                              </button>
-
-                              {isTomyDropdownOpen && (
-                                <div className="absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl z-50 max-h-[290px] flex flex-col overflow-hidden animate-slideDown">
-                                  {/* Search box container */}
-                                  <div className="p-2 border-b border-slate-100 flex items-center space-x-2 bg-slate-50 shrink-0">
-                                    <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                    <input
-                                      type="text"
-                                      placeholder={t("Nhập mã Tomy (ví dụ: 138, 105, A4...)")}
-                                      value={tomySearchQuery}
-                                      onChange={(e) => setTomySearchQuery(e.target.value)}
-                                      className="w-full bg-transparent border-0 text-xs focus:ring-0 focus:outline-none font-bold text-slate-700"
-                                      onClick={(e) => e.stopPropagation()}
-                                    />
-                                    {tomySearchQuery && (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setTomySearchQuery("");
-                                        }}
-                                        className="p-0.5 hover:bg-slate-200 text-slate-400 hover:text-slate-600 rounded-md"
-                                      >
-                                        <X className="w-3 h-3" />
-                                      </button>
-                                    )}
-                                  </div>
-
-                                  {/* Item options */}
-                                  <div className="overflow-y-auto flex-1 divide-y divide-slate-50/50">
-                                    {(() => {
-                                      const query = tomySearchQuery.trim().toLowerCase();
-                                      const filtered = TOMY_TEMPLATES_DATA.filter(item => 
-                                        item.name.toLowerCase().includes(query)
-                                      );
-
-                                      if (filtered.length === 0) {
-                                        return (
-                                          <div className="py-4 px-3 text-xs text-slate-450 font-semibold text-center italic">
-                                            {t("Không tìm thấy dòng tem nào")}</div>
-                                        );
-                                      }
-
-                                      return filtered.map((item) => {
-                                        const isSelected = labelConfig.name === item.name;
-                                        return (
-                                          <button
-                                            key={item.name}
-                                            type="button"
-                                            onClick={() => handleSelectTomyTemplate(item)}
-                                            className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                                              isSelected 
-                                                ? "bg-slate-100 text-[#00B63E] font-black" 
-                                                : "hover:bg-slate-50 text-slate-700 font-semibold"
-                                            }`}
-                                          >
-                                            <div className="flex flex-col">
-                                              <span className="font-extrabold">{item.name}</span>
-                                              <span className="text-[10px] text-slate-400 font-medium">
-                                                {t("Giấy {paperSize} • {rows} hàng x {cols} cột ({width}x{height} mm)", { paperSize: item.paperSize, rows: item.rows, cols: item.cols, width: item.width, height: item.height })}</span>
-                                            </div>
-                                            {isSelected && <span className="text-[10px] bg-[#00B63E] text-white px-1 py-0.5 rounded font-black shrink-0 ml-1.5">{t("Đã chọn")}</span>}
-                                          </button>
-                                        );
-                                      });
-                                    })()}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
+                      <div className="flex items-baseline gap-1.5 select-none no-print" data-testid="size-block-1.1">
+                        <span className="text-[10.5px] font-black text-white bg-sky-500 rounded px-1.5 py-0.5">1.1</span>
+                        <span className="text-[12px] font-black text-slate-700">{t("Thiết lập nhanh")}</span>
                       </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Chiều rộng (mm)")}</label>
-                      <div className="relative">
-                        <input
-                          id="width-input"
-                          type="text"
-                          inputMode="decimal"
-                          value={widthInput}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            setWidthInput(raw);
-                            const w = parseSizeMm(raw);
-                            if (w === null) {
-                              setSizeError(SIZE_HINT);
-                            } else {
-                              setSizeError(null);
-                              applyPresetDimensions(w, labelConfig.height, t("Cấu hình tự chọn"));
-                            }
-                          }}
-                          onBlur={() => {
-                            // Giá trị không hợp lệ: trả về kích thước hiện tại, không tự đổi thành 10mm
-                            setSizeError(null);
-                            setWidthInput(String(labelConfig.width));
-                          }}
-                          className="w-full pl-2 pr-7 py-1.5 text-sm bg-white border border-gray-300 rounded-lg text-slate-800 font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
-                        />
-                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Chiều cao (mm)")}</label>
-                      <div className="relative">
-                        <input
-                          id="height-input"
-                          type="text"
-                          inputMode="decimal"
-                          value={heightInput}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            setHeightInput(raw);
-                            const h = parseSizeMm(raw);
-                            if (h === null) {
-                              setSizeError(SIZE_HINT);
-                            } else {
-                              setSizeError(null);
-                              applyPresetDimensions(labelConfig.width, h, t("Cấu hình tự chọn"));
-                            }
-                          }}
-                          onBlur={() => {
-                            setSizeError(null);
-                            setHeightInput(String(labelConfig.height));
-                          }}
-                          className="w-full pl-2 pr-7 py-1.5 text-sm bg-white border border-gray-300 rounded-lg text-slate-800 font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
-                        />
-                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {sizeError && (
-                    <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1">
-                      ⚠️ {sizeError}
-                    </p>
-                  )}
-
+                      <p className="text-[11px] text-slate-400 font-semibold -mt-1 select-none no-print">{t("Chọn các khổ tem / loại giấy Tomy sẵn để tự động thiết lập khổ tem")}</p>
                   {/* Quick Preset Dropdown List with Checkmark indicators */}
                   <div className="space-y-1.5 pt-1 relative">
                     <span className="block text-[11.5px] text-gray-400 font-bold select-none">{t("Thay đổi nhanh khổ tem")}</span>
@@ -4964,25 +4770,209 @@ export default function App() {
                       </>
                     )}
                   </div>
+                      <div className="flex items-center gap-2 select-none no-print" data-testid="size-or-divider">
+                        <span className="flex-1 h-px bg-slate-200" />
+                        <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">{t("Hoặc")}</span>
+                        <span className="flex-1 h-px bg-slate-200" />
+                      </div>
+
+                      {/* POPULAR TOMY LABELS PICKER PANEL */}
+                      <div ref={tomyContainerRef} className="space-y-2.5 pb-2.5 border-b border-gray-150/80 no-print">
+                        <div className="flex items-center space-x-2 select-none no-print">
+                          <label className="relative flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={usePopularTomy}
+                              onChange={(e) => {
+                                setUsePopularTomy(e.target.checked);
+                                setIsTomyDropdownOpen(e.target.checked);
+                              }}
+                              className="sr-only peer"
+                            />
+                            <div className="w-8 h-4.5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
+                            <span className="ml-2.5 text-[12px] font-black text-slate-700">{t("Sử dụng tem Tomy phổ biến")}</span>
+                          </label>
+                        </div>
+
+                        {usePopularTomy && (
+                          <div className="relative space-y-1 pt-0.5 select-none no-print">
+                            <label className="block text-[11px] text-slate-500 font-bold mb-0.5">{t("Chọn dòng tem Tomy:")}</label>
+                            <div className="relative col-span-2">
+                              <button
+                                type="button"
+                                onClick={() => setIsTomyDropdownOpen(!isTomyDropdownOpen)}
+                                className="w-full flex items-center justify-between pl-3 pr-2 py-1.5 text-[12px] bg-slate-50 border border-slate-250 hover:border-[#00B63E] rounded-lg text-slate-800 font-bold transition shadow-3xs cursor-pointer focus:ring-1 focus:ring-[#00B63E] text-left"
+                              >
+                                <span className="truncate">
+                                  {TOMY_TEMPLATES_DATA.find(item => item.name === labelConfig.name)?.name || t("Bấm chọn dòng tem...")}
+                                </span>
+                                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-1.5" />
+                              </button>
+
+                              {isTomyDropdownOpen && (
+                                <div className="absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl z-50 max-h-[290px] flex flex-col overflow-hidden animate-slideDown">
+                                  {/* Search box container */}
+                                  <div className="p-2 border-b border-slate-100 flex items-center space-x-2 bg-slate-50 shrink-0">
+                                    <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                    <input
+                                      type="text"
+                                      placeholder={t("Nhập mã Tomy (ví dụ: 138, 105, A4...)")}
+                                      value={tomySearchQuery}
+                                      onChange={(e) => setTomySearchQuery(e.target.value)}
+                                      className="w-full bg-transparent border-0 text-xs focus:ring-0 focus:outline-none font-bold text-slate-700"
+                                      onClick={(e) => e.stopPropagation()}
+                                    />
+                                    {tomySearchQuery && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setTomySearchQuery("");
+                                        }}
+                                        className="p-0.5 hover:bg-slate-200 text-slate-400 hover:text-slate-600 rounded-md"
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </button>
+                                    )}
+                                  </div>
+
+                                  {/* Item options */}
+                                  <div className="overflow-y-auto flex-1 divide-y divide-slate-50/50">
+                                    {(() => {
+                                      const query = tomySearchQuery.trim().toLowerCase();
+                                      const filtered = TOMY_TEMPLATES_DATA.filter(item => 
+                                        item.name.toLowerCase().includes(query)
+                                      );
+
+                                      if (filtered.length === 0) {
+                                        return (
+                                          <div className="py-4 px-3 text-xs text-slate-450 font-semibold text-center italic">
+                                            {t("Không tìm thấy dòng tem nào")}</div>
+                                        );
+                                      }
+
+                                      return filtered.map((item) => {
+                                        const isSelected = labelConfig.name === item.name;
+                                        return (
+                                          <button
+                                            key={item.name}
+                                            type="button"
+                                            onClick={() => handleSelectTomyTemplate(item)}
+                                            className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                                              isSelected 
+                                                ? "bg-slate-100 text-[#00B63E] font-black" 
+                                                : "hover:bg-slate-50 text-slate-700 font-semibold"
+                                            }`}
+                                          >
+                                            <div className="flex flex-col">
+                                              <span className="font-extrabold">{item.name}</span>
+                                              <span className="text-[10px] text-slate-400 font-medium">
+                                                {t("Giấy {paperSize} • {rows} hàng x {cols} cột ({width}x{height} mm)", { paperSize: item.paperSize, rows: item.rows, cols: item.cols, width: item.width, height: item.height })}</span>
+                                            </div>
+                                            {isSelected && <span className="text-[10px] bg-[#00B63E] text-white px-1 py-0.5 rounded font-black shrink-0 ml-1.5">{t("Đã chọn")}</span>}
+                                          </button>
+                                        );
+                                      });
+                                    })()}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-baseline gap-1.5 select-none no-print" data-testid="size-block-1.2">
+                        <span className="text-[10.5px] font-black text-white bg-sky-500 rounded px-1.5 py-0.5">1.2</span>
+                        <span className="text-[12px] font-black text-slate-700">{t("Tùy chỉnh khổ tem")}</span>
+                      </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[13.5px] text-black font-bold mb-1">{t("Chiều rộng (mm)")}</label>
+                      <div className="relative">
+                        <input
+                          id="width-input"
+                          type="text"
+                          inputMode="decimal"
+                          value={widthInput}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setWidthInput(raw);
+                            const w = parseSizeMm(raw);
+                            if (w === null) {
+                              setSizeError(SIZE_HINT);
+                            } else {
+                              setSizeError(null);
+                              applyPresetDimensions(w, labelConfig.height, t("Cấu hình tự chọn"));
+                            }
+                          }}
+                          onBlur={() => {
+                            // Giá trị không hợp lệ: trả về kích thước hiện tại, không tự đổi thành 10mm
+                            setSizeError(null);
+                            setWidthInput(String(labelConfig.width));
+                          }}
+                          className="w-full pl-2 pr-7 py-1.5 text-[13.5px] bg-white border border-gray-300 rounded-lg text-black font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                        />
+                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[13.5px] text-black font-bold mb-1">{t("Chiều cao (mm)")}</label>
+                      <div className="relative">
+                        <input
+                          id="height-input"
+                          type="text"
+                          inputMode="decimal"
+                          value={heightInput}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setHeightInput(raw);
+                            const h = parseSizeMm(raw);
+                            if (h === null) {
+                              setSizeError(SIZE_HINT);
+                            } else {
+                              setSizeError(null);
+                              applyPresetDimensions(labelConfig.width, h, t("Cấu hình tự chọn"));
+                            }
+                          }}
+                          onBlur={() => {
+                            setSizeError(null);
+                            setHeightInput(String(labelConfig.height));
+                          }}
+                          className="w-full pl-2 pr-7 py-1.5 text-[13.5px] bg-white border border-gray-300 rounded-lg text-black font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                        />
+                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {sizeError && (
+                    <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1">
+                      ⚠️ {sizeError}
+                    </p>
+                  )}
+
                 </section>
 
                 {/* VIỀN TEM & BO GÓC */}
-                <section className="space-y-3.5">
+                <section className="space-y-3.5 pt-4 border-t border-gray-150">
                   <h2 className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider flex items-center space-x-2 select-none">
                     <CheckSquare className="w-3.5 h-3.5 text-kiot-cyan" />
                     <span>{t("Viền tem & Bo góc")}</span>
                   </h2>
                   
-                  <div className="flex items-center space-x-2 text-xs">
-                    <input
-                      id="showBorderCheckbox"
-                      type="checkbox"
-                      checked={sheetConfig.showBorder}
-                      onChange={(e) => setSheetConfig(prev => ({ ...prev, showBorder: e.target.checked }))}
-                      className="w-4.5 h-4.5 text-kiot-cyan focus:ring-kiot-cyan/50 border-gray-300 rounded cursor-pointer"
-                    />
-                    <label htmlFor="showBorderCheckbox" className="font-bold text-[12.5px] text-slate-700 cursor-pointer select-none">
-                      {t("Viền tem nhãn")}</label>
+                  <div className="flex items-center space-x-2 select-none no-print">
+                    <label className="relative flex items-center cursor-pointer">
+                      <input
+                        id="showBorderCheckbox"
+                        type="checkbox"
+                        checked={sheetConfig.showBorder}
+                        onChange={(e) => setSheetConfig(prev => ({ ...prev, showBorder: e.target.checked }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-8 h-4.5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
+                      <span className="ml-2.5 text-[12px] font-black text-slate-700">{t("Viền tem nhãn")}</span>
+                    </label>
                   </div>
 
                   {sheetConfig.showBorder && (
@@ -5091,7 +5081,11 @@ export default function App() {
                 <div className="space-y-1.5 animate-fadeIn">
                   <button
                     type="button"
-                    onClick={() => setIsStep2Expanded(!isStep2Expanded)}
+                    onClick={() => {
+                      // Mở BƯỚC 2 thì tự thu gọn BƯỚC 1 (đóng BƯỚC 2 không đụng tới BƯỚC 1)
+                      if (!isStep2Expanded) setIsStep1Expanded(false);
+                      setIsStep2Expanded(!isStep2Expanded);
+                    }}
                     className={`w-full px-4 py-3 flex items-center justify-between cursor-pointer select-none group rounded-xl border transition-all duration-150 outline-none transform active:scale-[0.98] ${
                       isStep2Expanded
                         ? "bg-indigo-100 text-indigo-950 border-indigo-300 shadow-sm"
@@ -5116,17 +5110,18 @@ export default function App() {
 
                    {isStep2Expanded && (
                     <div className="p-3 bg-white border border-slate-150 rounded-xl space-y-4 shadow-3xs">
-                      {labelConfig.name && labelConfig.name.includes("Tomy") && (
-                        <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11.5px] rounded-lg font-semibold flex items-start space-x-1.5 shadow-3xs animate-fadeIn no-print">
+                      {isTomyLayout && (
+                        <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11.5px] rounded-lg font-semibold flex items-start space-x-1.5 shadow-3xs animate-fadeIn no-print" data-testid="tomy-layout-note">
                           <span className="text-sm mt-0.5">⚡</span>
                           <div className="flex-1">
-                            <span className="text-emerald-950 font-extrabold block text-xs">{t("Đã đồng bộ mẫu Tomy mặc định!")}</span>
-                            <span className="text-emerald-700 text-[10.5px] leading-tight block mt-0.5">{t("Hệ thống đã tự động áp dụng khổ giấy")+" "}<strong>{TOMY_TEMPLATES_DATA.find(t => t.name === labelConfig.name)?.paperSize || "A4/A5"}</strong> ({TOMY_TEMPLATES_DATA.find(t => t.name === labelConfig.name)?.orientation === "landscape" ? t("Khổ ngang") : t("Khổ dọc")}{t("), các lề giấy chuẩn, số ô lưới và khe hở chính xác cho")+" "}<strong className="text-emerald-950 font-bold">{labelConfig.name}</strong>.</span>
+                            <span className="text-emerald-950 font-extrabold block text-xs">{t("Bố cục trang đã được cập nhật theo mẫu Tomy ở BƯỚC 1.")}</span>
+                            <span className="text-emerald-700 text-[10.5px] leading-tight block mt-0.5"><strong className="text-emerald-950 font-bold">{labelConfig.name}</strong></span>
                           </div>
                         </div>
                       )}
-                      
-                      {/* 1. PRINT MODE SELECTOR */}
+
+                      {/* 1. PRINT MODE SELECTOR (ẩn khi dùng mẫu Tomy ở BƯỚC 1) */}
+                      {!isTomyLayout && (
                       <section className="space-y-2.5">
                         <h2 className="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center space-x-1.5 select-none mb-1">
                           <Grid3X3 className="w-3.5 h-3.5 text-slate-400" />
@@ -5167,9 +5162,24 @@ export default function App() {
                     </button>
                   </div>
                 </section>
+                )}
 
-                {sheetConfig.mode === 'office' ? (
+                {sheetConfig.mode === 'office' || isTomyLayout ? (
                   <>
+                    {isTomyLayout && (
+                      <section className="border-b border-gray-150 pb-4 space-y-2" data-testid="tomy-orientation">
+                        <label className="block text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">{t("Chiều giấy")}</label>
+                        <select
+                          value={sheetConfig.orientation}
+                          onChange={(e) => setSheetConfig(prev => ({ ...prev, orientation: e.target.value as any }))}
+                          className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan"
+                        >
+                          <option value="portrait">{t("Khổ dọc")}</option>
+                          <option value="landscape">{t("Khổ ngang")}</option>
+                        </select>
+                      </section>
+                    )}
+                    {!isTomyLayout && (<>
                     <section className="border-b border-gray-150 pb-4 space-y-3.5">
                       <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
                         {t("Khổ giấy văn phòng")}</h2>
@@ -5370,6 +5380,7 @@ export default function App() {
                         ⚡ <span>{t("Khớp vừa nhãn vào lưới giấy")}</span>
                       </button>
                     </section>
+                    </>)}
 
                     {/* 4. KHOẢNG CÁCH LỀ GIẤY */}
                     <section className="border-b border-gray-150 pb-4 space-y-3">
@@ -5561,11 +5572,10 @@ export default function App() {
                     </div>
 
                     {/* SET COLS */}
-                    <div className="space-y-1.5">
-                      <label className="block text-[11px] text-slate-900 font-black uppercase tracking-wider select-none">
-                        {t("Thiết lập số tem 1 hàng")}</label>
-                      <div className="relative">
-                        <input
+                    <div className="flex items-center gap-2" data-testid="roll-cols-row">
+                      <label htmlFor="cols-roll-input" className="text-[11px] text-slate-900 font-black uppercase tracking-wider select-none whitespace-nowrap">
+                        {t("Thiết lập số tem")}</label>
+                      <input
                           id="cols-roll-input"
                           type="text"
                           value={colsInput}
@@ -5587,105 +5597,80 @@ export default function App() {
                               setColsInput("20");
                             }
                           }}
-                          className="w-full pl-2 pr-7 py-1.5 text-sm bg-white border border-gray-300 rounded-lg text-slate-800 font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                          className="w-16 px-2 py-1.5 text-[13.5px] bg-white border border-gray-300 rounded-lg text-black font-bold font-mono text-center focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
                           placeholder={t("Nhập số tem ví dụ: 1, 2, 3, 4...")}
                         />
-                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">{t("tem")}</span>
-                      </div>
+                      <span className="text-[12px] font-extrabold text-slate-600 select-none whitespace-nowrap">{t("/ 1 hàng")}</span>
                     </div>
 
-                    {/* SEPARATOR */}
-                    <div className="border-t border-slate-900 my-3"></div>
-
-                    {/* SET TARGET ROLL WIDTH */}
-                    <div className="space-y-1.5">
-                      <label className="block text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex justify-between items-center">
-                        <span className="flex items-center gap-1">
-                          {t("Bề rộng cuộn tem (mm)")}<InfoTooltip content={t("Tổng chiều rộng của cuộn giấy. Khi nhập số này, lề 2 bên sẽ tự động tính toán ngược lại.")} />
-                        </span>
-                        <span className="text-kiot-cyan select-none capitalize">{t("Tính ngược lề")}</span>
-                      </label>
-                      <div className="relative">
-                        <input
+                    {/* BỀ RỘNG CUỘN + KHOẢNG GIỮA TEM (cùng một hàng) */}
+                    <div className="grid grid-cols-2 gap-2.5" data-testid="roll-width-gap-row">
+                      <div className="space-y-1">
+                        <label htmlFor="roll-width-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                          <span>{t("Bề rộng cuộn tem")}</span>
+                          <InfoTooltip content={t("Tổng chiều rộng của cuộn giấy. Khi nhập số này, lề 2 bên sẽ tự động tính toán ngược lại.")} />
+                        </label>
+                        <UnitMmInput
                           id="roll-width-input"
-                          type="text"
-                          value={desiredRollWidthInput}
-                          onChange={(e) => {
-                            const s = e.target.value;
-                            setDesiredRollWidthInput(s);
-                            const w = parseFloat(s);
-                            if (!isNaN(w) && w >= 10) {
-                              const val = Math.min(w, 500);
-                              setDesiredRollWidth(val);
-                              // Reverse calculation: Lề 2 bên = (Bề rộng cuộn - dán tem - khoảng hở) / 2
-                              const colGaps = (sheetConfig.cols - 1) * (sheetConfig.colGap || 0);
-                              let computedSideMargin = (val - (labelConfig.width * sheetConfig.cols) - colGaps) / 2;
-                              computedSideMargin = Math.max(0, Math.round(computedSideMargin * 10) / 10);
-                              setSheetConfig(prev => ({ ...prev, rollSideMargin: computedSideMargin }));
-                            }
-                          }}
-                          onBlur={() => {
-                            let w = parseFloat(desiredRollWidthInput);
-                            if (isNaN(w) || w < 10) {
-                              w = 10;
-                            } else if (w > 500) {
-                              w = 500;
-                            }
-                             setDesiredRollWidth(w);
-                             setDesiredRollWidthInput(String(w));
-                             const colGaps = (sheetConfig.cols - 1) * (sheetConfig.colGap || 0);
-                             let computedSideMargin = (w - (labelConfig.width * sheetConfig.cols) - colGaps) / 2;
-                             computedSideMargin = Math.max(0, Math.round(computedSideMargin * 10) / 10);
-                             setSheetConfig(prev => ({ ...prev, rollSideMargin: computedSideMargin }));
-                          }}
-                          className="w-full pl-2 pr-7 py-1.5 text-sm bg-white border border-gray-300 rounded-lg text-slate-800 font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                          valueMm={desiredRollWidth}
+                          minMm={10}
+                          maxMm={500}
                           placeholder={t("Ví dụ: 75, 110...")}
+                          onChangeMm={(w) => {
+                            setDesiredRollWidth(w);
+                            // Tính ngược: lề trái = lề phải = (Bề rộng cuộn - tem - khoảng hở) / 2
+                            const colGaps = (sheetConfig.cols - 1) * (sheetConfig.colGap || 0);
+                            let m = (w - (labelConfig.width * sheetConfig.cols) - colGaps) / 2;
+                            m = Math.max(0, Math.round(m * 10) / 10);
+                            setSheetConfig(prev => ({ ...prev, rollSideMargin: m, rollMarginRight: m }));
+                          }}
                         />
-                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="col-gap-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                          <span>{t("Khoảng giữa tem")}</span>
+                          <InfoTooltip content={t("Khoảng hở ngang giữa các tem cạnh nhau trên cùng một dòng.")} />
+                        </label>
+                        <UnitMmInput
+                          id="col-gap-input"
+                          valueMm={sheetConfig.colGap || 0}
+                          maxMm={100}
+                          placeholder="0.0"
+                          onChangeMm={(g) => setSheetConfig(prev => ({ ...prev, colGap: g }))}
+                        />
                       </div>
                     </div>
 
-                    {/* SET ROLL SIDE MARGIN */}
-                    <div className="space-y-1.5">
-                      <label className="block text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
-                        <span>{t("Lề 2 bên (mm)")}</span>
-                        <InfoTooltip content={t("Khoảng trống lề từ hai viền mép ngoài của phôi cuộn giấy đến viền ngoài của tem dán.")} />
-                      </label>
-                      <div className="relative">
-                        <input
+                    {/* LỀ TRÁI + LỀ PHẢI (cùng một hàng) */}
+                    <div className="grid grid-cols-2 gap-2.5" data-testid="roll-margins-row">
+                      <div className="space-y-1">
+                        <label htmlFor="roll-side-margin-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                          <span>{t("Lề trái")}</span>
+                          <InfoTooltip content={t("Khoảng trống lề từ hai viền mép ngoài của phôi cuộn giấy đến viền ngoài của tem dán.")} />
+                        </label>
+                        <UnitMmInput
                           id="roll-side-margin-input"
-                          type="text"
-                          value={rollSideMarginInput}
-                          onChange={(e) => {
-                            const s = e.target.value;
-                            setRollSideMarginInput(s);
-                            const m = parseFloat(s);
-                            if (!isNaN(m) && m >= 0) {
-                              setSheetConfig(prev => ({ ...prev, rollSideMargin: Math.min(m, 50) }));
-                            }
-                          }}
-                          onBlur={() => {
-                            const m = parseFloat(rollSideMarginInput);
-                            if (isNaN(m) || m < 0) {
-                              setSheetConfig(prev => ({ ...prev, rollSideMargin: 0 }));
-                              setRollSideMarginInput("0");
-                            } else if (m > 50) {
-                              setSheetConfig(prev => ({ ...prev, rollSideMargin: 50 }));
-                              setRollSideMarginInput("50");
-                            } else {
-                              const rounded = Math.round(m * 10) / 10;
-                              setSheetConfig(prev => ({ ...prev, rollSideMargin: rounded }));
-                              setRollSideMarginInput(String(rounded));
-                            }
-                          }}
-                          className="w-full pl-2 pr-7 py-1.5 text-sm bg-white border border-gray-300 rounded-lg text-slate-800 font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                          valueMm={rollMargins(sheetConfig).left}
+                          maxMm={50}
                           placeholder={t("Ví dụ: 1.5, 2, 5...")}
+                          onChangeMm={(m) => setSheetConfig(prev => ({ ...prev, rollSideMargin: m, rollMarginRight: rollMargins(prev).right }))}
                         />
-                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
                       </div>
+                      <div className="space-y-1">
+                        <label htmlFor="roll-margin-right-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                          <span>{t("Lề phải")}</span>
+                        </label>
+                        <UnitMmInput
+                          id="roll-margin-right-input"
+                          valueMm={rollMargins(sheetConfig).right}
+                          maxMm={50}
+                          placeholder={t("Ví dụ: 1.5, 2, 5...")}
+                          onChangeMm={(m) => setSheetConfig(prev => ({ ...prev, rollSideMargin: rollMargins(prev).left, rollMarginRight: m }))}
+                        />
+                      </div>
+                    </div>
 
-
-                      {/* WARNING BADGE IF ROLL WIDTH IS SMALLER THAN LABELS */}
+                    {/* WARNING BADGE IF ROLL WIDTH IS SMALLER THAN LABELS */}
                       {(() => {
                         const colCount = sheetConfig.cols || 1;
                         const actualGaps = (colCount - 1) * (sheetConfig.colGap || 0);
@@ -5702,65 +5687,14 @@ export default function App() {
                         }
                         return null;
                       })()}
-                    </div>
-
-
-
-                    {/* SET COL GAP */}
-                    <div className="space-y-1.5">
-                      <label className="block text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
-                        <span>{t("Khoảng cách giữa các tem 1 hàng")}</span>
-                        <InfoTooltip content={t("Khoảng hở ngang giữa các tem cạnh nhau trên cùng một dòng.")} />
-                      </label>
-                      <div className="flex border border-gray-300 rounded-lg overflow-hidden focus-within:ring-1 focus-within:ring-kiot-cyan focus-within:ring-offset-0 focus-within:border-kiot-cyan">
-                        <input
-                          id="col-gap-input"
-                          type="text"
-                          value={colGapInput}
-                          onChange={(e) => {
-                            const valStr = e.target.value;
-                            setColGapInput(valStr);
-                            const valNum = parseFloat(valStr) || 0;
-                            const valMm = colGapUnit === 'inch' ? valNum * 25.4 : valNum;
-                            setSheetConfig(prev => ({ ...prev, colGap: valMm }));
-                          }}
-                          onBlur={() => {
-                            if (!colGapInput.trim()) {
-                              setColGapInput("0");
-                              setSheetConfig(prev => ({ ...prev, colGap: 0 }));
-                            }
-                          }}
-                          className="flex-1 pl-2 pr-2 py-1.5 text-sm font-bold font-mono text-slate-800 bg-white outline-none"
-                          placeholder="0.0"
-                        />
-                        <select
-                          value={colGapUnit}
-                          onChange={(e) => {
-                            const newUnit = e.target.value as 'mm' | 'inch';
-                            setColGapUnit(newUnit);
-                            const val = sheetConfig.colGap || 0;
-                            if (newUnit === 'inch') {
-                              setColGapInput(String(parseFloat((val / 25.4).toFixed(4))));
-                            } else {
-                              setColGapInput(String(val));
-                            }
-                          }}
-                          className="bg-gray-50 border-l border-gray-300 px-2.5 py-1.5 text-xs font-extrabold outline-none text-slate-600 hover:text-slate-900 cursor-pointer"
-                        >
-                          <option value="mm">mm</option>
-                          <option value="inch">inch</option>
-                        </select>
-                      </div>
-
-                    </div>
 
                     {/* NÚT TỐI ƯU HÓA HOÀN HẢO CHO IN NHÃN CUỘN */}
                     <button
                       type="button"
                       onClick={() => {
                         const colGaps = (sheetConfig.cols - 1) * sheetConfig.colGap;
-                        const sideMargin = sheetConfig.rollSideMargin !== undefined ? sheetConfig.rollSideMargin : 1;
-                        const optW = (desiredRollWidth - colGaps - (sideMargin * 2)) / sheetConfig.cols;
+                        const { left: marginL, right: marginR } = rollMargins(sheetConfig);
+                        const optW = (desiredRollWidth - colGaps - (marginL + marginR)) / sheetConfig.cols;
                         
                         applyPresetDimensions(
                           Math.max(10, Math.floor(optW * 10) / 10),
