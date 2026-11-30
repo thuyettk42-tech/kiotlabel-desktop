@@ -1095,12 +1095,6 @@ export default function App() {
       setHeightInput(String(targetTab.labelConfig.height));
       setColsInput(String(targetTab.sheetConfig.cols));
       setRowsInput(String(targetTab.sheetConfig.rows));
-      setMarginLeftInput(String(targetTab.sheetConfig.marginLeft));
-      setMarginRightInput(String(targetTab.sheetConfig.marginRight));
-      setMarginTopInput(String(targetTab.sheetConfig.marginTop));
-      setMarginBottomInput(String(targetTab.sheetConfig.marginBottom));
-      setColGapOfficeInput(String(targetTab.sheetConfig.colGap));
-      setRowGapOfficeInput(String(targetTab.sheetConfig.rowGap));
       setBorderRadiusInput(String(targetTab.sheetConfig.borderRadius));
     }
   };
@@ -1234,12 +1228,6 @@ export default function App() {
     setHeightInput(String(newTab.labelConfig.height));
     setColsInput(String(newTab.sheetConfig.cols));
     setRowsInput(String(newTab.sheetConfig.rows));
-    setMarginLeftInput(String(newTab.sheetConfig.marginLeft));
-    setMarginRightInput(String(newTab.sheetConfig.marginRight));
-    setMarginTopInput(String(newTab.sheetConfig.marginTop));
-    setMarginBottomInput(String(newTab.sheetConfig.marginBottom));
-    setColGapOfficeInput(String(newTab.sheetConfig.colGap));
-    setRowGapOfficeInput(String(newTab.sheetConfig.rowGap));
     setBorderRadiusInput(String(newTab.sheetConfig.borderRadius));
   };
 
@@ -1281,12 +1269,6 @@ export default function App() {
       setHeightInput(String(remainingTab.labelConfig.height));
       setColsInput(String(remainingTab.sheetConfig.cols));
       setRowsInput(String(remainingTab.sheetConfig.rows));
-      setMarginLeftInput(String(remainingTab.sheetConfig.marginLeft));
-      setMarginRightInput(String(remainingTab.sheetConfig.marginRight));
-      setMarginTopInput(String(remainingTab.sheetConfig.marginTop));
-      setMarginBottomInput(String(remainingTab.sheetConfig.marginBottom));
-      setColGapOfficeInput(String(remainingTab.sheetConfig.colGap));
-      setRowGapOfficeInput(String(remainingTab.sheetConfig.rowGap));
       setBorderRadiusInput(String(remainingTab.sheetConfig.borderRadius));
     }
     setTabToDelete(null);
@@ -1366,28 +1348,8 @@ export default function App() {
   const [heightInput, setHeightInput] = useState<string>("45");
   const [colsInput, setColsInput] = useState<string>("1");
   const [rowsInput, setRowsInput] = useState<string>("8");
-  const [marginLeftInput, setMarginLeftInput] = useState<string>("10");
-  const [marginRightInput, setMarginRightInput] = useState<string>("10");
-  const [marginTopInput, setMarginTopInput] = useState<string>( "10");
-  const [marginBottomInput, setMarginBottomInput] = useState<string>("10");
-  const [colGapOfficeInput, setColGapOfficeInput] = useState<string>("0");
-  const [rowGapOfficeInput, setRowGapOfficeInput] = useState<string>("3");
-  const [customWidthInput, setCustomWidthInput] = useState<string>("210");
-  const [customHeightInput, setCustomHeightInput] = useState<string>("297");
   const [borderRadiusInput, setBorderRadiusInput] = useState<string>("2");
 
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "custom-width-input") {
-      setCustomWidthInput(String(sheetConfig.customWidth || 210));
-    }
-  }, [sheetConfig.customWidth]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "custom-height-input") {
-      setCustomHeightInput(String(sheetConfig.customHeight || 297));
-    }
-  }, [sheetConfig.customHeight]);
 
   useEffect(() => {
     if (document.activeElement?.id !== "border-radius-input") {
@@ -1417,42 +1379,6 @@ export default function App() {
       setRowsInput(String(sheetConfig.rows));
     }
   }, [sheetConfig.rows]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "margin-left-input") {
-      setMarginLeftInput(String(sheetConfig.marginLeft));
-    }
-  }, [sheetConfig.marginLeft]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "margin-right-input") {
-      setMarginRightInput(String(sheetConfig.marginRight));
-    }
-  }, [sheetConfig.marginRight]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "margin-top-input") {
-      setMarginTopInput(String(sheetConfig.marginTop));
-    }
-  }, [sheetConfig.marginTop]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "margin-bottom-input") {
-      setMarginBottomInput(String(sheetConfig.marginBottom));
-    }
-  }, [sheetConfig.marginBottom]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "col-gap-office-input") {
-      setColGapOfficeInput(String(sheetConfig.colGap));
-    }
-  }, [sheetConfig.colGap]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "row-gap-office-input") {
-      setRowGapOfficeInput(String(sheetConfig.rowGap));
-    }
-  }, [sheetConfig.rowGap]);
 
   // Restore preview mode & print state after printing dialogues or window focusing
   useEffect(() => {
@@ -4639,10 +4565,9 @@ export default function App() {
                         <span className="text-[10.5px] font-black text-white bg-sky-500 rounded px-1.5 py-0.5">1.1</span>
                         <span className="text-[12px] font-black text-slate-700">{t("Thiết lập nhanh")}</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 font-semibold -mt-1 select-none no-print">{t("Chọn các khổ tem / loại giấy Tomy sẵn để tự động thiết lập khổ tem")}</p>
+                      <p className="text-[11px] text-slate-400 font-semibold -mt-1 select-none no-print">{t("Chọn nhanh khổ tem/loại giấy Tomy sẵn để tự động thiết lập kích cỡ tem")}</p>
                   {/* Quick Preset Dropdown List with Checkmark indicators */}
                   <div className="space-y-1.5 pt-1 relative">
-                    <span className="block text-[11.5px] text-gray-400 font-bold select-none">{t("Thay đổi nhanh khổ tem")}</span>
                     
                     <button
                       type="button"
@@ -5213,58 +5138,24 @@ export default function App() {
                       {sheetConfig.paperSize === 'custom' && (
                         <div className="grid grid-cols-2 gap-3 text-xs">
                           <div>
-                            <label className="block text-[11px] text-slate-500 font-bold mb-1">{t("Ch.rộng giấy (mm)")}</label>
-                            <input
-                              id="custom-width-input"
-                              type="text"
-                              value={customWidthInput}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                setCustomWidthInput(raw);
-                                const parsed = parseInt(raw, 10);
-                                if (!isNaN(parsed) && parsed >= 50 && parsed <= 600) {
-                                  setSheetConfig(prev => ({ ...prev, customWidth: parsed }));
-                                }
-                              }}
-                              onBlur={() => {
-                                const parsed = parseInt(customWidthInput, 10);
-                                if (isNaN(parsed) || parsed < 50 || parsed > 600) {
-                                  setSheetConfig(prev => ({ ...prev, customWidth: 210 }));
-                                  setCustomWidthInput("210");
-                                } else {
-                                  setSheetConfig(prev => ({ ...prev, customWidth: parsed }));
-                                  setCustomWidthInput(String(parsed));
-                                }
-                              }}
-                              className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
-                            />
+                            <label className="block text-[11px] text-slate-500 font-bold mb-1">{t("Ch.rộng giấy")}</label>
+                            <UnitMmInput
+                            id="custom-width-input"
+                            valueMm={sheetConfig.customWidth || 210}
+                            minMm={50}
+                            maxMm={600}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, customWidth: v }))}
+                          />
                           </div>
                           <div>
-                            <label className="block text-[11px] text-slate-500 font-bold mb-1">{t("Ch.cao giấy (mm)")}</label>
-                            <input
-                              id="custom-height-input"
-                              type="text"
-                              value={customHeightInput}
-                              onChange={(e) => {
-                                const raw = e.target.value;
-                                setCustomHeightInput(raw);
-                                const parsed = parseInt(raw, 10);
-                                if (!isNaN(parsed) && parsed >= 50 && parsed <= 600) {
-                                  setSheetConfig(prev => ({ ...prev, customHeight: parsed }));
-                                }
-                              }}
-                              onBlur={() => {
-                                const parsed = parseInt(customHeightInput, 10);
-                                if (isNaN(parsed) || parsed < 50 || parsed > 600) {
-                                  setSheetConfig(prev => ({ ...prev, customHeight: 297 }));
-                                  setCustomHeightInput("297");
-                                } else {
-                                  setSheetConfig(prev => ({ ...prev, customHeight: parsed }));
-                                  setCustomHeightInput(String(parsed));
-                                }
-                              }}
-                              className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
-                            />
+                            <label className="block text-[11px] text-slate-500 font-bold mb-1">{t("Ch.cao giấy")}</label>
+                            <UnitMmInput
+                            id="custom-height-input"
+                            valueMm={sheetConfig.customHeight || 297}
+                            minMm={50}
+                            maxMm={600}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, customHeight: v }))}
+                          />
                           </div>
                         </div>
                       )}
@@ -5276,7 +5167,7 @@ export default function App() {
                         {t("Bố cục tem nhãn")}</h2>
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Số Cột (Cols)")}</label>
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Số Cột")}</label>
                           <input
                             id="cols-input"
                             type="text"
@@ -5303,7 +5194,7 @@ export default function App() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Số Hàng (Rows)")}</label>
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Số Hàng")}</label>
                           <input
                             id="rows-input"
                             type="text"
@@ -5388,111 +5279,43 @@ export default function App() {
                         {t("Lề trang")}</h2>
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề trái (mm)")}</label>
-                          <input
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề trái")}</label>
+                          <UnitMmInput
                             id="margin-left-input"
-                            type="text"
-                            value={marginLeftInput}
-                            onChange={(e) => {
-                              const s = e.target.value;
-                              setMarginLeftInput(s);
-                              const m = parseInt(s);
-                              if (!isNaN(m) && m >= 0) {
-                                setSheetConfig(prev => ({ ...prev, marginLeft: Math.min(m, 50) }));
-                              }
-                            }}
-                            onBlur={() => {
-                              const m = parseInt(marginLeftInput);
-                              if (isNaN(m) || m < 0) {
-                                setSheetConfig(prev => ({ ...prev, marginLeft: 0 }));
-                                setMarginLeftInput("0");
-                              } else if (m > 50) {
-                                setSheetConfig(prev => ({ ...prev, marginLeft: 50 }));
-                                setMarginLeftInput("50");
-                              }
-                            }}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            valueMm={sheetConfig.marginLeft}
+                            minMm={0}
+                            maxMm={50}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, marginLeft: v }))}
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề phải (mm)")}</label>
-                          <input
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề phải")}</label>
+                          <UnitMmInput
                             id="margin-right-input"
-                            type="text"
-                            value={marginRightInput}
-                            onChange={(e) => {
-                              const s = e.target.value;
-                              setMarginRightInput(s);
-                              const m = parseInt(s);
-                              if (!isNaN(m) && m >= 0) {
-                                setSheetConfig(prev => ({ ...prev, marginRight: Math.min(m, 50) }));
-                              }
-                            }}
-                            onBlur={() => {
-                              const m = parseInt(marginRightInput);
-                              if (isNaN(m) || m < 0) {
-                                setSheetConfig(prev => ({ ...prev, marginRight: 0 }));
-                                setMarginRightInput("0");
-                              } else if (m > 50) {
-                                setSheetConfig(prev => ({ ...prev, marginRight: 50 }));
-                                setMarginRightInput("50");
-                              }
-                            }}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            valueMm={sheetConfig.marginRight}
+                            minMm={0}
+                            maxMm={50}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, marginRight: v }))}
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề trên (mm)")}</label>
-                          <input
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề trên")}</label>
+                          <UnitMmInput
                             id="margin-top-input"
-                            type="text"
-                            value={marginTopInput}
-                            onChange={(e) => {
-                              const s = e.target.value;
-                              setMarginTopInput(s);
-                              const m = parseInt(s);
-                              if (!isNaN(m) && m >= 0) {
-                                setSheetConfig(prev => ({ ...prev, marginTop: Math.min(m, 50) }));
-                              }
-                            }}
-                            onBlur={() => {
-                              const m = parseInt(marginTopInput);
-                              if (isNaN(m) || m < 0) {
-                                setSheetConfig(prev => ({ ...prev, marginTop: 0 }));
-                                setMarginTopInput("0");
-                              } else if (m > 50) {
-                                setSheetConfig(prev => ({ ...prev, marginTop: 50 }));
-                                setMarginTopInput("50");
-                              }
-                            }}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            valueMm={sheetConfig.marginTop}
+                            minMm={0}
+                            maxMm={50}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, marginTop: v }))}
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề dưới (mm)")}</label>
-                          <input
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề dưới")}</label>
+                          <UnitMmInput
                             id="margin-bottom-input"
-                            type="text"
-                            value={marginBottomInput}
-                            onChange={(e) => {
-                              const s = e.target.value;
-                              setMarginBottomInput(s);
-                              const m = parseInt(s);
-                              if (!isNaN(m) && m >= 0) {
-                                setSheetConfig(prev => ({ ...prev, marginBottom: Math.min(m, 55) }));
-                              }
-                            }}
-                            onBlur={() => {
-                              const m = parseInt(marginBottomInput);
-                              if (isNaN(m) || m < 0) {
-                                setSheetConfig(prev => ({ ...prev, marginBottom: 0 }));
-                                setMarginBottomInput("0");
-                              } else if (m > 55) {
-                                setSheetConfig(prev => ({ ...prev, marginBottom: 55 }));
-                                setMarginBottomInput("55");
-                              }
-                            }}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            valueMm={sheetConfig.marginBottom}
+                            minMm={0}
+                            maxMm={55}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, marginBottom: v }))}
                           />
                         </div>
                       </div>
@@ -5504,57 +5327,23 @@ export default function App() {
                         {t("Khoảng cách giữa các tem")}</h2>
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Khoảng cách cột (mm)")}</label>
-                          <input
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Khoảng cách cột")}</label>
+                          <UnitMmInput
                             id="col-gap-office-input"
-                            type="text"
-                            value={colGapOfficeInput}
-                            onChange={(e) => {
-                              const s = e.target.value;
-                              setColGapOfficeInput(s);
-                              const g = parseInt(s);
-                              if (!isNaN(g) && g >= 0) {
-                                setSheetConfig(prev => ({ ...prev, colGap: Math.min(g, 20) }));
-                              }
-                            }}
-                            onBlur={() => {
-                              const g = parseInt(colGapOfficeInput);
-                              if (isNaN(g) || g < 0) {
-                                setSheetConfig(prev => ({ ...prev, colGap: 0 }));
-                                setColGapOfficeInput("0");
-                              } else if (g > 20) {
-                                setSheetConfig(prev => ({ ...prev, colGap: 20 }));
-                                setColGapOfficeInput("20");
-                              }
-                            }}
-                            className="w-full bg-white border border-gray-300 rounded mb-1 text-sm p-1.5 outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            valueMm={sheetConfig.colGap}
+                            minMm={0}
+                            maxMm={20}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, colGap: v }))}
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Khoảng cách hàng (mm)")}</label>
-                          <input
+                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Khoảng cách hàng")}</label>
+                          <UnitMmInput
                             id="row-gap-office-input"
-                            type="text"
-                            value={rowGapOfficeInput}
-                            onChange={(e) => {
-                              const s = e.target.value;
-                              setRowGapOfficeInput(s);
-                              const g = parseInt(s);
-                              if (!isNaN(g) && g >= 0) {
-                                setSheetConfig(prev => ({ ...prev, rowGap: Math.min(g, 20) }));
-                              }
-                            }}
-                            onBlur={() => {
-                              const g = parseInt(rowGapOfficeInput);
-                              if (isNaN(g) || g < 0) {
-                                setSheetConfig(prev => ({ ...prev, rowGap: 0 }));
-                                setRowGapOfficeInput("0");
-                              } else if (g > 20) {
-                                setSheetConfig(prev => ({ ...prev, rowGap: 20 }));
-                                setRowGapOfficeInput("20");
-                              }
-                            }}
-                            className="w-full bg-white border border-gray-300 rounded mb-1 text-sm p-1.5 outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            valueMm={sheetConfig.rowGap}
+                            minMm={0}
+                            maxMm={20}
+                            onChangeMm={(v) => setSheetConfig(prev => ({ ...prev, rowGap: v }))}
                           />
                         </div>
                       </div>
