@@ -1489,6 +1489,9 @@ export default function App() {
   const [isStep1Expanded, setIsStep1Expanded] = useState<boolean>(true);
   const [isStep2Expanded, setIsStep2Expanded] = useState<boolean>(false);
   const [isStep3Expanded, setIsStep3Expanded] = useState<boolean>(true);
+  const [bgOpen, setBgOpen] = useState<boolean>(false);
+  const bgCustom = !!labelConfig.bgImage || (!!labelConfig.bgColor && labelConfig.bgColor !== "transparent" && labelConfig.bgColor.toLowerCase() !== "#ffffff");
+  const showBgPanel = bgOpen || bgCustom;
   const [isAiRecognizerExpanded, setIsAiRecognizerExpanded] = useState<boolean>(false);
   const [aiImage, setAiImage] = useState<string | null>(null);
   const [aiImageUrlInput, setAiImageUrlInput] = useState<string>("");
@@ -6105,20 +6108,13 @@ export default function App() {
                     </button>
 
                     {isStep3Expanded && (
-                      <div className="p-3 bg-white border border-slate-150 rounded-xl space-y-4 shadow-3xs">
+                      <div className="p-3 bg-white border border-slate-150 rounded-xl space-y-3 shadow-3xs">
                         {/* MODULE 2: DESIGN TOOLBOX (Add text, barcode, and QR code) */}
-                        <section className="border-b border-gray-150 pt-5 pb-4 space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <h2 className="text-[12.5px] font-black text-kiot-navy uppercase tracking-wider flex items-center space-x-2 select-none">
-                              <Plus className="w-3.5 h-3.5 text-kiot-cyan" />
-                              <span>{t("Thêm thông tin vào tem")}</span>
-                            </h2>
-                          </div>
-
-                          <div className="grid grid-cols-1 gap-2">
+                        <section className="border-b border-gray-150 pt-1 pb-3">
+                          <div className="grid grid-cols-1 gap-1.5">
                             <button
                               onClick={() => handleAddObject("text")}
-                              className="group py-2 px-3.5 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
                               title={t("Thêm một đoạn dòng văn bản mới ở giữa nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6132,7 +6128,7 @@ export default function App() {
 
                             <button
                               onClick={() => handleAddObject("barcode")}
-                              className="group py-2 px-3.5 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
                               title={t("Thêm một hình vẽ mã vạch chuẩn 1D ở giữa nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6146,7 +6142,7 @@ export default function App() {
 
                             <button
                               onClick={() => handleAddObject("qrcode")}
-                              className="group py-2 px-3.5 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
                               title={t("Thêm một hình vẽ mã QR code ở giữa nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6160,7 +6156,7 @@ export default function App() {
 
                             <button
                               onClick={() => setShowImageImportModal(true)}
-                              className="group py-2 px-3.5 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
                               title={t("Chèn logo, con dấu hoặc hình ảnh bất kỳ vào nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6174,7 +6170,7 @@ export default function App() {
 
                             <button
                               onClick={() => handleAddObject("shape", "line")}
-                              className="group py-2 px-3.5 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
                               title={t("Thêm nét kẻ ngang / dọc hoặc hình khối bất kỳ vào nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6190,12 +6186,35 @@ export default function App() {
 
                   {/* CHẾ ĐỘ NỀN & WATERMARK */}
                   <div id="bg-config-section" className="bg-slate-50/50 rounded-xl p-3.5 transition-all duration-150 shadow-3xs space-y-3 animate-fadeIn">
-                    <div className="flex items-center space-x-2">
-                      <Palette className="w-4 h-4 text-kiot-cyan" />
-                      <span className="font-extrabold text-[12px] text-[#1E293B] uppercase tracking-wider font-sans select-none">
-                        {t("🎨 Chế độ nền & Watermark")}</span>
+                    <div className="flex items-center select-none no-print">
+                      <label className="relative flex items-center cursor-pointer">
+                        <input
+                          id="bg-toggle"
+                          type="checkbox"
+                          checked={showBgPanel}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setBgOpen(true);
+                            } else {
+                              setBgOpen(false);
+                              setLabelConfig({
+                                ...labelConfig,
+                                bgColor: "#ffffff",
+                                bgImage: undefined,
+                                bgImageOpacity: undefined,
+                                bgImageSize: undefined
+                              });
+                            }
+                          }}
+                          className="sr-only peer"
+                        />
+                        <div className="w-8 h-4.5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
+                        <Palette className="ml-2.5 w-4 h-4 text-kiot-cyan" />
+                        <span className="ml-1.5 font-extrabold text-[12px] text-[#1E293B] uppercase tracking-wider font-sans">{t("Chế độ nền & Watermark")}</span>
+                      </label>
                     </div>
 
+                    {showBgPanel && (
                     <div className="space-y-3 pt-2 text-[13px] border-t border-slate-200/80">
                       {/* 1. Background Color selector */}
                       <div className="flex items-center justify-between">
@@ -6387,6 +6406,7 @@ export default function App() {
                         </>
                       )}
                     </div>
+                    )}
                   </div>
                       </div>
                     )}
@@ -6409,15 +6429,17 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setIsExcelExpanded(!isExcelExpanded)}
-                      className="flex items-center space-x-2.5 text-left select-none group cursor-pointer flex-1 min-w-0"
+                      aria-expanded={isExcelExpanded}
+                      className="flex items-center space-x-2.5 text-left select-none group cursor-pointer flex-1 min-w-0 bg-white border border-emerald-300 hover:border-emerald-500 hover:bg-emerald-50 rounded-lg px-2.5 py-2 shadow-sm hover:shadow active:translate-y-px active:shadow-none transition duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                     >
                       <FileSpreadsheet className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
-                      <div className="flex flex-col min-w-0">
+                      <div className="flex flex-col min-w-0 flex-1">
                         <span className="font-extrabold text-[12.5px] text-emerald-800 uppercase tracking-wider group-hover:text-emerald-950 transition-colors font-sans truncate">
-                          {t("🔗 LIÊN KẾT FILE DATA")}</span>
+                          {t("LIÊN KẾT FILE DỮ LIỆU")}</span>
                         <span className="text-[11px] text-emerald-650 font-bold select-none leading-none mt-0.5 w-max">
                           {t("In hàng loạt (Lựa chọn)")}</span>
                       </div>
+                      <ChevronDown className={`w-4 h-4 text-emerald-600 shrink-0 transition-transform duration-150 ${isExcelExpanded ? "rotate-180" : ""}`} />
                     </button>
 
                     {/* Direct Upload button or clean row count badge inside the header bar */}
