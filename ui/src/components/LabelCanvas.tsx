@@ -11,6 +11,7 @@ import { QRCodeRenderer } from "./QRCodeRenderer";
 import { mmToPx, pxToMm, BASE_DPI_SCALE } from "../utils";
 import { MAX_LABELS } from "../utils/printLimits";
 import { rollMargins } from "../utils/rollMargins";
+import { buildTargets, computeSnap, findAlignedGuides, movingBounds, type GuideLines } from "../utils/smartGuides";
 import { Trash, Maximize2, Move, LayoutGrid, RefreshCw, Info, Printer, Plus, Minus, Terminal, FileText, Image, Barcode, QrCode, Settings, ChevronDown, ChevronUp, Zap } from "lucide-react";
 import { t } from "../i18n";
 
@@ -1327,6 +1328,9 @@ export function LabelCanvas({
     x: number;
     y: number;
   }> | null>(null);
+  // Đường gióng thông minh (mm từ góc trên-trái tem); chỉ hiện khi đang kéo / dịch phím
+  const [guides, setGuides] = useState<GuideLines | null>(null);
+  const guideTimerRef = useRef<number | null>(null);
   const [localResizeDims, setLocalResizeDims] = useState<{
     id: string;
     x: number;
@@ -1410,6 +1414,18 @@ export function LabelCanvas({
         }).filter(Boolean) as Array<{ id: string; x: number; y: number }>;
 
         if (updatedCoords.length > 0) {
+          // Báo đường gióng khi vị trí mới trùng mép/tâm của tem hoặc đối tượng khác
+          const mb = movingBounds(objects, updatedCoords, labelConfig.width, labelConfig.height);
+          if (mb) {
+            const g = findAlignedGuides(mb, buildTargets(objects, targetIds, labelConfig.width, labelConfig.height));
+            if (guideTimerRef.current) window.clearTimeout(guideTimerRef.current);
+            if (g.v.length || g.h.length) {
+              setGuides(g);
+              guideTimerRef.current = window.setTimeout(() => setGuides(null), 900);
+            } else {
+              setGuides(null);
+            }
+          }
           if (onUpdateMultipleObjectsCoordinates) {
             onUpdateMultipleObjectsCoordinates(updatedCoords);
           } else {
@@ -1631,6 +1647,29 @@ export function LabelCanvas({
       snappedMainX = Math.round(snappedMainX * 10) / 10;
       snappedMainY = Math.round(snappedMainY * 10) / 10;
 
+      // Đường gióng thông minh: hút vào mép/tâm tem hoặc đối tượng khác (giữ Alt để tắt)
+      if (e.altKey) {
+        setGuides(null);
+      } else {
+        const movingIds = origPositions.map((pp) => pp.id);
+        const proposed = origPositions.map((pp) => ({
+          id: pp.id,
+          x: pp.x + (snappedMainX - mainOrigPos.x),
+          y: pp.y + (snappedMainY - mainOrigPos.y),
+        }));
+        const mb = movingBounds(objects, proposed, labelConfig.width, labelConfig.height);
+        if (mb) {
+          const snap = computeSnap(
+            mb,
+            buildTargets(objects, movingIds, labelConfig.width, labelConfig.height),
+            6 / pixelScale,
+          );
+          snappedMainX += snap.dx;
+          snappedMainY += snap.dy;
+          setGuides(snap.guides.v.length || snap.guides.h.length ? snap.guides : null);
+        }
+      }
+
       // Snapped delta
       const snappedDeltaX = snappedMainX - mainOrigPos.x;
       const snappedDeltaY = snappedMainY - mainOrigPos.y;
@@ -1663,6 +1702,7 @@ export function LabelCanvas({
       latestCoordsListRef.current = null;
       setLocalDragCoordsList(null);
       setDragState(null);
+      setGuides(null);
     };
 
     window.addEventListener("mousemove", handleMouseMove);
@@ -2925,6 +2965,25 @@ export function LabelCanvas({
                 zIndex: 0,
               }}
             />
+          )}
+          {/* Đường gióng thông minh (không in, không xuất file) */}
+          {guides && !isPrinting && !isSystemPrinting && !isSavingFile && (
+            <div className="absolute inset-0 pointer-events-none no-print" data-no-print="true" data-smart-guides="true" style={{ zIndex: 60 }}>
+              {guides.v.map((x) => (
+                <div
+                  key={`gv-${x}`}
+                  className="absolute top-0 bottom-0"
+                  style={{ left: `${(x / labelConfig.width) * 100}%`, width: 0, borderLeft: "1px solid rgba(239,68,68,0.65)" }}
+                />
+              ))}
+              {guides.h.map((y) => (
+                <div
+                  key={`gh-${y}`}
+                  className="absolute left-0 right-0"
+                  style={{ top: `${(y / labelConfig.height) * 100}%`, height: 0, borderTop: "1px solid rgba(239,68,68,0.65)" }}
+                />
+              ))}
+            </div>
           )}
           {/* Render individual items */}
           {objects.map((obj) => {

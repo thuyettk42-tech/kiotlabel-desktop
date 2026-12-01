@@ -48,6 +48,8 @@ export function PropertiesPanel({
   onSwitchToExcelTab,
 }: PropertiesPanelProps) {
   const [isPositionExpanded, setIsPositionExpanded] = useState(false);
+  const [affixOpenId, setAffixOpenId] = useState<string | null>(null);
+  const affixOn = affixOpenId === selectedObject.id || !!selectedObject.prefixText || !!selectedObject.suffixText;
   const [localValues, setLocalValues] = useState<Record<string, string>>({});
 
   const getNumericInputProps = (
@@ -695,10 +697,11 @@ export function PropertiesPanel({
                 {t("Định dạng chữ & Trực quan")}</span>
 
               {/* Bold, Italic, Underline, Strikethrough buttons / Định dạng chữ */}
+              <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
                 <span className="block text-[11px] text-slate-600 font-bold">
                   {t("Kiểu dáng chữ")}</span>
-                <div className="flex bg-gray-100 p-0.5 rounded-md gap-1">
+                <div className="flex bg-gray-100 p-0.5 rounded-md gap-0.5">
                   {/* Bold Button */}
                   <button
                     type="button"
@@ -780,6 +783,41 @@ export function PropertiesPanel({
                   </button>
                 </div>
               </div>
+                <div>
+                  <span className="block text-[11px] text-slate-650 font-bold mb-1">
+                    {t("Chỉnh chỉ số")}</span>
+                  <div className="flex bg-gray-100 p-0.5 rounded-md text-[11px] font-bold">
+                    {(["normal", "superscript", "subscript"] as const).map((subSuper) => {
+                      return (
+                        <button
+                          key={subSuper}
+                          type="button"
+                          onClick={() =>
+                            handleAttributeChange("textSuperSub", subSuper)
+                          }
+                          className={`flex-1 py-1 flex items-center justify-center rounded transition cursor-pointer text-[10.5px] ${
+                            (selectedObject.textSuperSub || "normal") ===
+                            subSuper
+                              ? "bg-white text-kiot-navy font-black shadow-sm"
+                              : "text-gray-500 hover:text-gray-800 font-bold"
+                          }`}
+                          title={
+                            subSuper === "normal"
+                              ? t("Chữ bình thường")
+                              : subSuper === "superscript"
+                                ? t("Chỉ số trên")
+                                : t("Chỉ số dưới")
+                          }
+                        >
+                          {subSuper === "normal" && t("Thường")}
+                          {subSuper === "superscript" && "A²"}
+                          {subSuper === "subscript" && "A₂"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
 
               {/* Font & Cỡ chữ (grouped directly under style) */}
               <div className="grid grid-cols-2 gap-2">
@@ -820,11 +858,12 @@ export function PropertiesPanel({
                 </div>
               </div>
 
+              <div className="grid grid-cols-[auto_1fr] gap-2 items-start">
               {/* Màu sắc chữ (grouped directly under font size/family) */}
               <div className="space-y-1">
                 <label className="block text-[11px] text-slate-650 font-bold">
                   {t("Màu sắc chữ")}</label>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-1.5">
                   <input
                     type="color"
                     value={selectedObject.color || "#000000"}
@@ -839,16 +878,13 @@ export function PropertiesPanel({
                     onChange={(e) =>
                       handleAttributeChange("color", e.target.value)
                     }
-                    className="w-20 px-1.5 py-1 text-xs border border-gray-200 rounded-md focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan focus:outline-none bg-white font-mono text-slate-800 font-bold shrink-0"
+                    className="w-[4.25rem] px-1 py-1 text-xs border border-gray-200 rounded-md focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan focus:outline-none bg-white font-mono text-slate-800 font-bold shrink-0"
                     placeholder="#000000"
                   />
-                  <div className="flex space-x-1 overflow-x-auto py-0.5 scrollbar-none">
+                  <div className="flex space-x-1 py-0.5 shrink-0">
                     {[
                       "#000000",
                       "#FF0000",
-                      "#0000FF",
-                      "#008000",
-                      "#FFA500",
                     ].map((hex) => (
                       <button
                         key={hex}
@@ -863,8 +899,80 @@ export function PropertiesPanel({
                 </div>
               </div>
 
+              {/* Hướng căn chỉnh và dòng chảy khi nhiều dòng */}
+              <div className="min-w-0">
+                <label className="block text-[11px] text-slate-650 font-bold mb-1 truncate" title={t("Điểm neo / Dòng chảy văn bản")}>
+                  <span>{t("Điểm neo / Dòng chảy văn bản")}</span>
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedObject.textFlowOrigin || "center"}
+                    onChange={(e) => {
+                      const origin = e.target.value as any;
+                      let align: "left" | "center" | "right" = "left";
+                      if (origin.endsWith("center") || origin === "center")
+                        align = "center";
+                      if (origin.endsWith("right")) align = "right";
+
+                      const getAnchorMultipliers = (o: string) => {
+                        let mx = 0, my = 0;
+                        if (o.includes("center") || o === "center") mx = 0.5;
+                        if (o.endsWith("right")) mx = 1;
+                        if (o.startsWith("center") || o === "center") my = 0.5;
+                        if (o.startsWith("bottom")) my = 1;
+                        return { mx, my };
+                      };
+
+                      const currentOrigin = selectedObject.textFlowOrigin || "center";
+                      const oldMultipliers = getAnchorMultipliers(currentOrigin);
+                      const newMultipliers = getAnchorMultipliers(origin);
+
+                      const visualLeft = selectedObject.x - oldMultipliers.mx * selectedObject.width;
+                      const visualTop = selectedObject.y - oldMultipliers.my * selectedObject.height;
+
+                      const newX = visualLeft + newMultipliers.mx * selectedObject.width;
+                      const newY = visualTop + newMultipliers.my * selectedObject.height;
+
+                      const roundedX = Math.round(newX * 10) / 10;
+                      const roundedY = Math.round(newY * 10) / 10;
+
+                      onChangeObject({
+                        ...selectedObject,
+                        textFlowOrigin: origin,
+                        textAlign: align,
+                        x: roundedX,
+                        y: roundedY
+                      });
+                    }}
+                    className="w-full pl-2 pr-6 py-1 text-xs border border-gray-200 rounded-md focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan focus:outline-none bg-white font-bold text-slate-800 cursor-pointer appearance-none"
+                  >
+                    <option value="top-left">
+                      {t("Trên - Trái (góc trên bên trái)")}</option>
+                    <option value="top-center">
+                      {t("Trên - Giữa")}</option>
+                    <option value="top-right">
+                      {t("Trên - Phải (góc trên bên phải)")}</option>
+                    <option value="center-left">
+                      {t("Giữa - Trái")}</option>
+                    <option value="center">
+                      {t("Chính giữa (tâm)")}</option>
+                    <option value="center-right">
+                      {t("Giữa - Phải")}</option>
+                    <option value="bottom-left">
+                      {t("Dưới - Trái (góc dưới bên trái)")}</option>
+                    <option value="bottom-center">
+                      {t("Dưới - Giữa")}</option>
+                    <option value="bottom-right">
+                      {t("Dưới - Phải (góc dưới bên phải)")}</option>
+                  </select>
+                  <ChevronDown className="absolute right-2 top-2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                </div>
+              </div>
+
+              </div>
+
               {/* Alignment and Super/Sub indexes (lower priority layout) */}
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-gray-200/45">
+              <div className="grid grid-cols-1 gap-2 pt-1 border-t border-gray-200/45">
                 <div className="flex-1">
                   <span className="block text-[11px] text-slate-650 font-bold mb-0.5">
                     {t("Căn lề chữ")}</span>
@@ -898,47 +1006,32 @@ export function PropertiesPanel({
                   </div>
                 </div>
 
-                <div>
-                  <span className="block text-[11px] text-slate-650 font-bold mb-0.5">
-                    {t("Chỉnh chỉ số")}</span>
-                  <div className="flex bg-gray-100 p-0.5 rounded-md text-[11px] font-bold">
-                    {(["normal", "superscript", "subscript"] as const).map((subSuper) => {
-                      return (
-                        <button
-                          key={subSuper}
-                          type="button"
-                          onClick={() =>
-                            handleAttributeChange("textSuperSub", subSuper)
-                          }
-                          className={`flex-1 py-1 flex items-center justify-center rounded transition cursor-pointer text-[10.5px] ${
-                            (selectedObject.textSuperSub || "normal") ===
-                            subSuper
-                              ? "bg-white text-kiot-navy font-black shadow-sm"
-                              : "text-gray-500 hover:text-gray-800 font-bold"
-                          }`}
-                          title={
-                            subSuper === "normal"
-                              ? t("Chữ bình thường")
-                              : subSuper === "superscript"
-                                ? t("Chỉ số trên")
-                                : t("Chỉ số dưới")
-                          }
-                        >
-                          {subSuper === "normal" && t("Thường")}
-                          {subSuper === "superscript" && "A²"}
-                          {subSuper === "subscript" && "A₂"}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
             </div>
 
               {/* PHẦN TIỀN TỐ VÀ HẬU TỐ */}
               <div className="pt-2 border-t border-gray-250/60 pb-1.5 space-y-2.5">
-                <span className="block text-[11px] uppercase tracking-wider font-extrabold text-kiot-navy">
-                  {t("Tiền tố & Hậu tố")}</span>
+                <label className="relative flex items-center cursor-pointer select-none">
+                  <input
+                    id="affix-toggle"
+                    type="checkbox"
+                    checked={affixOn}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setAffixOpenId(selectedObject.id);
+                      } else {
+                        setAffixOpenId(null);
+                        onChangeObject({ ...selectedObject, prefixText: "", suffixText: "" });
+                      }
+                    }}
+                    className="sr-only peer"
+                  />
+                  <div className="w-8 h-4.5 shrink-0 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
+                  <span className="ml-2.5 text-[11px] uppercase tracking-wider font-extrabold text-kiot-navy">
+                    {t("Tiền tố & Hậu tố")}</span>
+                </label>
+                {affixOn && (
+                <>
 
                 {/* 1. TIỀN TỐ (PREFIX) */}
                 <div className="p-2 border border-sky-100 rounded-lg bg-sky-50/20 space-y-2">
@@ -1272,80 +1365,14 @@ export function PropertiesPanel({
                     </div>
                   )}
                 </div>
-              </div>
-
-              {/* Hướng căn chỉnh và dòng chảy khi nhiều dòng */}
-              <div className="pt-1.5 border-t border-gray-250/60 pb-0.5">
-                <label className="block text-[11px] text-slate-650 font-bold mb-1 flex items-center space-x-1">
-                  <span>{t("Điểm neo / Dòng chảy văn bản")}</span>
-                </label>
-                <div className="relative">
-                  <select
-                    value={selectedObject.textFlowOrigin || "center"}
-                    onChange={(e) => {
-                      const origin = e.target.value as any;
-                      let align: "left" | "center" | "right" = "left";
-                      if (origin.endsWith("center") || origin === "center")
-                        align = "center";
-                      if (origin.endsWith("right")) align = "right";
-
-                      const getAnchorMultipliers = (o: string) => {
-                        let mx = 0, my = 0;
-                        if (o.includes("center") || o === "center") mx = 0.5;
-                        if (o.endsWith("right")) mx = 1;
-                        if (o.startsWith("center") || o === "center") my = 0.5;
-                        if (o.startsWith("bottom")) my = 1;
-                        return { mx, my };
-                      };
-
-                      const currentOrigin = selectedObject.textFlowOrigin || "center";
-                      const oldMultipliers = getAnchorMultipliers(currentOrigin);
-                      const newMultipliers = getAnchorMultipliers(origin);
-
-                      const visualLeft = selectedObject.x - oldMultipliers.mx * selectedObject.width;
-                      const visualTop = selectedObject.y - oldMultipliers.my * selectedObject.height;
-
-                      const newX = visualLeft + newMultipliers.mx * selectedObject.width;
-                      const newY = visualTop + newMultipliers.my * selectedObject.height;
-
-                      const roundedX = Math.round(newX * 10) / 10;
-                      const roundedY = Math.round(newY * 10) / 10;
-
-                      onChangeObject({
-                        ...selectedObject,
-                        textFlowOrigin: origin,
-                        textAlign: align,
-                        x: roundedX,
-                        y: roundedY
-                      });
-                    }}
-                    className="w-full pl-2 pr-6 py-1 text-xs border border-gray-200 rounded-md focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan focus:outline-none bg-white font-bold text-slate-800 cursor-pointer appearance-none"
-                  >
-                    <option value="top-left">
-                      {t("Trên - Trái (góc trên bên trái)")}</option>
-                    <option value="top-center">
-                      {t("Trên - Giữa")}</option>
-                    <option value="top-right">
-                      {t("Trên - Phải (góc trên bên phải)")}</option>
-                    <option value="center-left">
-                      {t("Giữa - Trái")}</option>
-                    <option value="center">
-                      {t("Chính giữa (tâm)")}</option>
-                    <option value="center-right">
-                      {t("Giữa - Phải")}</option>
-                    <option value="bottom-left">
-                      {t("Dưới - Trái (góc dưới bên trái)")}</option>
-                    <option value="bottom-center">
-                      {t("Dưới - Giữa")}</option>
-                    <option value="bottom-right">
-                      {t("Dưới - Phải (góc dưới bên phải)")}</option>
-                  </select>
-                  <ChevronDown className="absolute right-2 top-2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
-                </div>
+                </>
+                )}
               </div>
 
             {/* Vị trí & Kích thước (Collapsible) */}
-            {renderPositionPanel()}
+            <div className="pt-2 border-t border-gray-250/60">
+              {renderPositionPanel()}
+            </div>
           </div>
         )}
 
@@ -1630,52 +1657,43 @@ export function PropertiesPanel({
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2 pt-1">
-                  <div className="flex-1">
-                    <span className="block text-[10.5px] text-slate-550 font-bold mb-0.5">
-                      {t("Độ đậm")}</span>
+                <div className="space-y-1 pt-1">
+                  <span className="block text-[11px] text-slate-600 font-bold">
+                    {t("Kiểu dáng chữ")}</span>
+                  <div className="flex bg-gray-100 p-0.5 rounded-md gap-0.5">
                     <button
                       type="button"
                       onClick={() =>
                         handleAttributeChange(
                           "barcodeFontWeight",
-                          selectedObject.barcodeFontWeight === "bold"
-                            ? "normal"
-                            : "bold",
+                          selectedObject.barcodeFontWeight === "bold" ? "normal" : "bold",
                         )
                       }
-                      className={`w-full py-1.5 flex items-center justify-center border rounded-md transition cursor-pointer ${
+                      className={`flex-1 py-1 flex items-center justify-center rounded transition cursor-pointer ${
                         selectedObject.barcodeFontWeight === "bold"
-                          ? "bg-sky-50/50 border-kiot-cyan text-kiot-navy font-bold ring-1 ring-kiot-cyan shadow-sm"
-                          : "bg-white border-gray-250 text-gray-550 hover:text-gray-700 hover:bg-gray-50"
+                          ? "bg-white text-kiot-navy font-bold shadow-sm ring-1 ring-kiot-cyan/40"
+                          : "text-gray-400 hover:text-gray-700"
                       }`}
+                      title={t("Chữ đậm")}
                     >
-                      <Bold className="w-3.5 h-3.5 mr-0.5 text-kiot-navy" />
-                      <span className="text-[11px] font-bold">{t("Tô đậm")}</span>
+                      <Bold className="w-3.5 h-3.5" />
                     </button>
-                  </div>
-
-                  <div className="flex-1">
-                    <span className="block text-[10.5px] text-slate-550 font-bold mb-0.5">
-                      {t("In nghiêng")}</span>
                     <button
                       type="button"
                       onClick={() =>
                         handleAttributeChange(
                           "barcodeFontStyle",
-                          selectedObject.barcodeFontStyle === "italic"
-                            ? "normal"
-                            : "italic",
+                          selectedObject.barcodeFontStyle === "italic" ? "normal" : "italic",
                         )
                       }
-                      className={`w-full py-1.5 flex items-center justify-center border rounded-md transition cursor-pointer ${
+                      className={`flex-1 py-1 flex items-center justify-center rounded transition cursor-pointer ${
                         selectedObject.barcodeFontStyle === "italic"
-                          ? "bg-sky-50/50 border-kiot-cyan text-kiot-navy italic font-bold ring-1 ring-kiot-cyan shadow-sm"
-                          : "bg-white border-gray-250 text-gray-550 hover:text-gray-700 hover:bg-gray-50"
+                          ? "bg-white text-kiot-navy font-bold shadow-sm ring-1 ring-kiot-cyan/40"
+                          : "text-gray-400 hover:text-gray-700"
                       }`}
+                      title={t("Chữ nghiêng")}
                     >
-                      <Italic className="w-3.5 h-3.5 mr-0.5 text-kiot-navy" />
-                      <span className="text-[11px] font-bold">{t("Nghiêng")}</span>
+                      <Italic className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
