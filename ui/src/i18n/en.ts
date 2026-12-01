@@ -658,6 +658,8 @@ export const EN: Record<string, string> = {
   "📄 Cột: {col}": "📄 Column: {col}",
   "(Chọn từ cột Excel)": "(Choose from an Excel column)",
   "Chưa liên kết dữ liệu excel": "Excel data is not linked",
+  "Liên kết": "Link",
+  "Mở phần Liên kết file dữ liệu để chọn file Excel/CSV": "Open the Link data file section to choose an Excel/CSV file",
   "Vị Trí & Kích Thước (mm)": "Position & Size (mm)",
   "⚠️ Đối tượng đang nằm ngoài phôi tem, phần thừa sẽ bị cắt khi in.": "⚠️ The object is outside the label blank; the excess will be cut off when printing.",
   "Khoảng cách từ mép trái của tem tới mép trái của đối tượng": "Distance from the left edge of the label to the left edge of the object",

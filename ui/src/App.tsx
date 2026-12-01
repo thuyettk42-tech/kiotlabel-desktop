@@ -4465,10 +4465,14 @@ export default function App() {
                   onDeleteObject={handleDeleteObject}
                   excelColumns={excelColumns}
                   onSwitchToExcelTab={() => {
+                    // Đóng cửa sổ thuộc tính đang mở, thu gọn BƯỚC 3, mở phần liên kết file dữ liệu
+                    setSelectedId(null);
+                    setSelectedIds([]);
+                    setIsStep3Expanded(false);
                     setIsExcelExpanded(true);
                     setTimeout(() => {
                       document.getElementById("excel-section-header")?.scrollIntoView({ behavior: "smooth" });
-                    }, 100);
+                    }, 150);
                   }}
                 />
               </div>

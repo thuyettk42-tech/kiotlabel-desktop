@@ -240,6 +240,18 @@ export function PropertiesPanel({
             <Database className="w-3.5 h-3.5 text-slate-300 shrink-0" />
             <span>{t("Chưa liên kết dữ liệu excel")}</span>
           </span>
+          {onSwitchToExcelTab && (
+            <button
+              type="button"
+              id="link-excel-btn"
+              onClick={onSwitchToExcelTab}
+              className="shrink-0 ml-2 flex items-center space-x-1 px-2.5 py-1 bg-white border border-emerald-400 text-emerald-700 hover:bg-emerald-50 hover:border-emerald-600 rounded-md text-[11.5px] font-extrabold shadow-sm active:translate-y-px active:shadow-none transition duration-150 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              title={t("Mở phần Liên kết file dữ liệu để chọn file Excel/CSV")}
+            >
+              <Link2 className="w-3.5 h-3.5" />
+              <span>{t("Liên kết")}</span>
+            </button>
+          )}
         </div>
       </div>
     );
