@@ -282,3 +282,37 @@ export function qrCellDots(obj: LabelObject, widthDots: number): number {
     return Math.max(2, Math.min(10, Math.round(widthDots / 40)));
   }
 }
+
+
+/**
+ * Làm sạch danh sách đối tượng đọc từ bản nháp, tệp .kvl hay mẫu đã lưu: bỏ phần tử không phải đối tượng,
+ * bảo đảm có id, nội dung là chuỗi, các số đo là số hữu hạn. Dữ liệu hỏng không làm sập giao diện.
+ */
+export function sanitizeObjects(list: unknown): LabelObject[] {
+  if (!Array.isArray(list)) return [];
+  const out: LabelObject[] = [];
+  list.forEach((raw, i) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+    const o: any = { ...(raw as object) };
+    if (typeof o.id !== 'string' || !o.id) o.id = `fix-${i}-${Math.random().toString(36).slice(2, 8)}`;
+    if (typeof o.content !== 'string') o.content = o.content == null ? '' : String(o.content);
+    for (const k of ['x', 'y', 'width', 'height', 'angle']) {
+      if (o[k] === undefined) continue;
+      if (typeof o[k] === 'number' && Number.isFinite(o[k])) continue;
+      const n = parseFloat(o[k]);
+      if (Number.isFinite(n)) o[k] = n;
+      else delete o[k];
+    }
+    out.push(o as LabelObject);
+  });
+  return out;
+}
+
+/** Khổ tem đọc từ bản nháp / tệp: chỉ nhận số hữu hạn trong 1..1000 mm (khổ Tomy nhỏ nhất ~7 mm), ngoài ra dùng mặc định. */
+export function sanitizeLabelConfig<T extends { width?: unknown; height?: unknown }>(cfg: T): T & { width: number; height: number } {
+  const fix = (v: unknown, def: number) => {
+    const n = typeof v === 'number' ? v : parseFloat(String(v));
+    return Number.isFinite(n) ? Math.min(1000, Math.max(1, n)) : def;
+  };
+  return { ...(cfg as object), width: fix(cfg?.width, 65), height: fix(cfg?.height, 45) } as T & { width: number; height: number };
+}

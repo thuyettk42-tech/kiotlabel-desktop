@@ -1622,8 +1622,11 @@ export function LabelCanvas({
       const deltaYpx = e.clientY - dragState.startY;
 
       // Convert delta px to millimeters
-      const deltaXmm = deltaXpx / pixelScale;
-      const deltaYmm = deltaYpx / pixelScale;
+      // Chuột tính bằng px màn hình; phải chia thêm hệ số zoom giao diện (CSS zoom của .app-scale-wrapper)
+      // để đối tượng đi đúng bằng con trỏ khi "Zoom giao diện" khác 100%.
+      const uiZoom = getWorkspaceZoom();
+      const deltaXmm = deltaXpx / (pixelScale * uiZoom);
+      const deltaYmm = deltaYpx / (pixelScale * uiZoom);
 
       const origPositions = dragState.origPositions || [
         { id: dragState.objectId, x: dragState.origX, y: dragState.origY },
@@ -1652,22 +1655,26 @@ export function LabelCanvas({
         setGuides(null);
       } else {
         const movingIds = origPositions.map((pp) => pp.id);
+        // Tính trên vị trí CHƯA hút lưới: đường gióng ưu tiên hơn lưới (lưới 1 mm lớn hơn ngưỡng 6 px
+        // nên nếu hút lưới trước thì có khi đẩy đối tượng ra khỏi đường gióng).
         const proposed = origPositions.map((pp) => ({
           id: pp.id,
-          x: pp.x + (snappedMainX - mainOrigPos.x),
-          y: pp.y + (snappedMainY - mainOrigPos.y),
+          x: pp.x + (targetMainX - mainOrigPos.x),
+          y: pp.y + (targetMainY - mainOrigPos.y),
         }));
         const mb = movingBounds(objects, proposed, labelConfig.width, labelConfig.height);
+        let nextGuides: GuideLines | null = null;
         if (mb) {
           const snap = computeSnap(
             mb,
             buildTargets(objects, movingIds, labelConfig.width, labelConfig.height),
-            6 / pixelScale,
+            6 / (pixelScale * uiZoom),
           );
-          snappedMainX += snap.dx;
-          snappedMainY += snap.dy;
-          setGuides(snap.guides.v.length || snap.guides.h.length ? snap.guides : null);
+          if (snap.guides.v.length) snappedMainX = Math.round((targetMainX + snap.dx) * 10) / 10;
+          if (snap.guides.h.length) snappedMainY = Math.round((targetMainY + snap.dy) * 10) / 10;
+          nextGuides = snap.guides.v.length || snap.guides.h.length ? snap.guides : null;
         }
+        setGuides(nextGuides);
       }
 
       // Snapped delta
@@ -1763,8 +1770,11 @@ export function LabelCanvas({
       const deltaYpx = e.clientY - resizeState.startY;
 
       // Convert delta in pixels to millimeters
-      const deltaXmm = deltaXpx / pixelScale;
-      const deltaYmm = deltaYpx / pixelScale;
+      // Chuột tính bằng px màn hình; phải chia thêm hệ số zoom giao diện (CSS zoom của .app-scale-wrapper)
+      // để đối tượng đi đúng bằng con trỏ khi "Zoom giao diện" khác 100%.
+      const uiZoom = getWorkspaceZoom();
+      const deltaXmm = deltaXpx / (pixelScale * uiZoom);
+      const deltaYmm = deltaYpx / (pixelScale * uiZoom);
 
       let newX = resizeState.origX;
       let newY = resizeState.origY;

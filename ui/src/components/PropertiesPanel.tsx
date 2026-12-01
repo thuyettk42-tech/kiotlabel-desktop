@@ -6,7 +6,7 @@
 import { resolveBarcodeTextAlign } from "../utils/barcodeTextAlign";
 import { useState, ChangeEvent } from "react";
 import { LabelObject, LabelConfig } from "../types";
-import { getBoxOrigin, setBoxOrigin, usesAnchor, isOutsideLabel, clampNumber } from "../utils";
+import { getBoxOrigin, setBoxOrigin, isOutsideLabel, clampNumber, anchorMultipliers } from "../utils";
 import {
   Trash2,
   AlignLeft,
@@ -914,18 +914,9 @@ export function PropertiesPanel({
                         align = "center";
                       if (origin.endsWith("right")) align = "right";
 
-                      const getAnchorMultipliers = (o: string) => {
-                        let mx = 0, my = 0;
-                        if (o.includes("center") || o === "center") mx = 0.5;
-                        if (o.endsWith("right")) mx = 1;
-                        if (o.startsWith("center") || o === "center") my = 0.5;
-                        if (o.startsWith("bottom")) my = 1;
-                        return { mx, my };
-                      };
-
                       const currentOrigin = selectedObject.textFlowOrigin || "center";
-                      const oldMultipliers = getAnchorMultipliers(currentOrigin);
-                      const newMultipliers = getAnchorMultipliers(origin);
+                      const oldMultipliers = anchorMultipliers(currentOrigin);
+                      const newMultipliers = anchorMultipliers(origin);
 
                       const visualLeft = selectedObject.x - oldMultipliers.mx * selectedObject.width;
                       const visualTop = selectedObject.y - oldMultipliers.my * selectedObject.height;
@@ -1705,7 +1696,7 @@ export function PropertiesPanel({
                   <div className="flex items-center space-x-2">
                     <input
                       type="color"
-                      value={selectedObject.barcodeTextColor || "#000000"}
+                      value={selectedObject.barcodeTextColor || selectedObject.color || "#000000"}
                       onChange={(e) =>
                         handleAttributeChange(
                           "barcodeTextColor",
@@ -1716,7 +1707,7 @@ export function PropertiesPanel({
                     />
                     <input
                       type="text"
-                      value={selectedObject.barcodeTextColor || "#000000"}
+                      value={selectedObject.barcodeTextColor || selectedObject.color || "#000000"}
                       onChange={(e) =>
                         handleAttributeChange(
                           "barcodeTextColor",

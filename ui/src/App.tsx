@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { LabelConfig, LabelObject, ObjectType, SheetLayoutConfig, DesignerTab } from "./types";
-import { resizeImage, safeLocalStorage } from "./utils";
+import { resizeImage, safeLocalStorage, sanitizeObjects, sanitizeLabelConfig } from "./utils";
 import { convertToZPL } from "./utils/zplGenerator";
 import { rollMargins } from "./utils/rollMargins";
 import { UnitMmInput } from "./components/UnitMmInput";
@@ -213,8 +213,8 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.labelConfig) {
-          return parsed.labelConfig;
+        if (parsed && parsed.labelConfig && typeof parsed.labelConfig === "object") {
+          return sanitizeLabelConfig(parsed.labelConfig);
         }
       }
     } catch (e) {
@@ -311,7 +311,7 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.objects) {
-          return parsed.objects;
+          return sanitizeObjects(parsed.objects);
         }
       }
     } catch (e) {
@@ -851,7 +851,10 @@ export default function App() {
       if (savedTabs) {
         const parsed = JSON.parse(savedTabs);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          const cleaned = parsed
+            .filter((tb: any) => tb && typeof tb === "object")
+            .map((tb: any) => ({ ...tb, objects: sanitizeObjects(tb.objects), ...(tb.labelConfig && typeof tb.labelConfig === "object" ? { labelConfig: sanitizeLabelConfig(tb.labelConfig) } : {}) }));
+          if (cleaned.length > 0) return cleaned;
         }
       }
     } catch (e) {
@@ -944,7 +947,7 @@ export default function App() {
                 borderColor: '#9ca3af',
                 rollSideMargin: 1
               },
-              objects: parsed.objects || initObjects,
+              objects: parsed.objects ? sanitizeObjects(parsed.objects) : initObjects,
               excelData: parsed.excelData || [],
               excelColumns: parsed.excelColumns || [],
               excelFileName: parsed.excelFileName || "",
@@ -1501,8 +1504,6 @@ export default function App() {
   const [showCustomApiKey, setShowCustomApiKey] = useState<boolean>(false);
   const [isHoveringDropzone, setIsHoveringDropzone] = useState<boolean>(false);
   const [showSuccessBadge, setShowSuccessBadge] = useState<boolean>(false);
-  const [rowGapUnit, setRowGapUnit] = useState<'mm' | 'inch'>('mm');
-  const [rowGapInput, setRowGapInput] = useState<string>("");
 
   // Global paste handler for smart clipboard image load and designer elements
   useEffect(() => {
@@ -1582,17 +1583,6 @@ export default function App() {
       }
     }
   }, [labelConfig.width, sheetConfig.cols, sheetConfig.colGap, sheetConfig.rollSideMargin, sheetConfig.rollMarginRight]);
-
-  useEffect(() => {
-    if (document.activeElement?.id !== "row-gap-input") {
-      const val = sheetConfig.rowGap !== undefined ? sheetConfig.rowGap : 3.0;
-      if (rowGapUnit === 'inch') {
-        setRowGapInput(String(parseFloat((val / 25.4).toFixed(4))));
-      } else {
-        setRowGapInput(String(val));
-      }
-    }
-  }, [sheetConfig.rowGap, rowGapUnit]);
 
   // Synchronize printCopiesInput text field string whenever printCopies is updated from outside
   useEffect(() => {
@@ -2527,12 +2517,13 @@ export default function App() {
   // Restores both label layout and packed compact spreadsheet rows securely
   const restoreDesignAndExcel = (parsedData: any) => {
     if (parsedData && parsedData.labelConfig && parsedData.objects) {
-      setLabelConfig(parsedData.labelConfig);
+      const safeLabel = sanitizeLabelConfig(parsedData.labelConfig);
+      setLabelConfig(safeLabel);
       
       const converted = migrateObjectsToCenterRelative(
-        parsedData.objects,
-        parsedData.labelConfig.width,
-        parsedData.labelConfig.height
+        sanitizeObjects(parsedData.objects),
+        safeLabel.width,
+        safeLabel.height
       );
       setObjects(converted);
 
