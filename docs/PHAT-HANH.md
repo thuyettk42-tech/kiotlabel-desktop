@@ -66,6 +66,8 @@ Bài học khi dựng trên GitHub Actions (đã gặp ở v3.5.0 và v3.5.1, ph
 
 Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát triển giao diện. `ui/` ở repo này là bản sao, chỉ nhận **phần thay đổi**:
 
+> **Tên phiên bản (D98 của repo website):** các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật gọi là KiotLabel 3.6; số của tệp `.exe` vẫn 3.5.x cho đến khi chủ repo cho phép đổi.
+>
 > **Mốc đồng bộ gần nhất:** desktop 3.5.14 lấy giao diện web đến commit `d3532cc` (Product tour, SL = 0 bỏ qua dòng, BƯỚC 4 thu gọn BƯỚC 3). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
