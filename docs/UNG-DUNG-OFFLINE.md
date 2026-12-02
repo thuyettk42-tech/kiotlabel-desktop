@@ -35,6 +35,7 @@ Bạn có thể để tệp ở bất kỳ đâu (Desktop, thư mục riêng, US
 | Chèn ảnh từ Google Drive hoặc đường dẫn web | Có | **Đã gỡ** (cần Internet); vẫn chèn ảnh từ máy tính |
 | Nút "Tải bản offline" | Có | Không hiện |
 | Nút PDF riêng | Có | Gộp vào danh sách máy in ("Lưu thành PDF") |
+| Hướng dẫn tương tác (nút **Xem demo** trong mục Hướng dẫn, 12 bước làm một tem đơn giản), đường gióng thông minh khi kéo thả | Có | **Có** (chạy hoàn toàn offline, cùng giao diện với bản web) |
 
 Các tính năng cần Internet được gỡ để ứng dụng hoạt động đúng nghĩa offline và không có lỗi khó hiểu khi mất mạng.
 

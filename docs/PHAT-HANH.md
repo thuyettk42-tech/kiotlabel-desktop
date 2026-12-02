@@ -66,6 +66,8 @@ Bài học khi dựng trên GitHub Actions (đã gặp ở v3.5.0 và v3.5.1, ph
 
 Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát triển giao diện. `ui/` ở repo này là bản sao, chỉ nhận **phần thay đổi**:
 
+> **Mốc đồng bộ gần nhất:** desktop 3.5.13 lấy giao diện web đến commit `2934a18` (Product tour, SL = 0 bỏ qua dòng, BƯỚC 4 thu gọn BƯỚC 3). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
+
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`
 2. Ở repo này (đã git pull): `git apply --check -p3 --directory=ui --ignore-whitespace ui.patch` rồi bỏ `--check` để áp
