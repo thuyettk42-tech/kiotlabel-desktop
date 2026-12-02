@@ -225,24 +225,24 @@ export function ProductTour({ steps, onClose }: { steps: TourStep[]; onClose: ()
           <X className="w-4 h-4" />
         </button>
         <div className="flex items-center gap-2 mb-1 pr-6">
-          <span className="text-[10.5px] font-black uppercase tracking-widest text-kiot-cyan whitespace-nowrap">{t("Bước {i}/{n}", { i: index + 1, n: steps.length })}</span>
+          <span className="font-black uppercase tracking-widest text-kiot-cyan whitespace-nowrap kl-t-note">{t("Bước {i}/{n}", { i: index + 1, n: steps.length })}</span>
           <span className="flex items-center gap-1" aria-hidden="true">
             {steps.map((s, i) => (
               <span key={s.id} className={`h-1.5 rounded-full transition-all ${i === index ? "w-3.5 bg-kiot-cyan" : "w-1.5 bg-slate-300"}`} />
             ))}
           </span>
         </div>
-        <h3 className="text-[15px] font-extrabold text-slate-900 pr-6 leading-snug">{step.title}</h3>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 font-medium whitespace-pre-line">{step.body}</p>
+        <h3 className="font-extrabold text-slate-900 pr-6 leading-snug kl-t-section">{step.title}</h3>
+        <p className="mt-1.5 leading-relaxed text-slate-600 font-medium whitespace-pre-line kl-t-group">{step.body}</p>
         <div className="mt-3 flex items-center justify-end gap-2">
           <div className="flex items-center gap-1.5">
             {!last && (
-              <button type="button" onClick={onClose} className="px-2 py-1.5 whitespace-nowrap text-[12px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+              <button type="button" onClick={onClose} className="px-2 py-1.5 whitespace-nowrap font-bold text-slate-500 hover:text-slate-800 cursor-pointer kl-t-btn-sm">
                 {t("Bỏ qua")}
               </button>
             )}
             {index > 0 && (
-              <button type="button" onClick={back} className="px-3 py-1.5 whitespace-nowrap rounded-lg border border-slate-300 text-[12px] font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <button type="button" onClick={back} className="px-3 py-1.5 whitespace-nowrap rounded-lg border border-slate-300 font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer kl-t-btn-sm">
                 {t("Quay lại")}
               </button>
             )}
@@ -250,7 +250,7 @@ export function ProductTour({ steps, onClose }: { steps: TourStep[]; onClose: ()
               ref={nextRef}
               type="button"
               onClick={next}
-              className="px-3.5 py-1.5 whitespace-nowrap rounded-lg bg-kiot-cyan hover:bg-sky-600 text-white text-[12px] font-extrabold shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-300"
+              className="px-3.5 py-1.5 whitespace-nowrap rounded-lg bg-kiot-cyan hover:bg-sky-600 text-white font-extrabold shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-300 kl-t-btn-sm"
             >
               {last ? t("Đã hiểu") : t("Tiếp tục")}
             </button>

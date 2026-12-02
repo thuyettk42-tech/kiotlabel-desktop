@@ -351,10 +351,10 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
       {/* Absolute overlay for error state so the actual <svg> tag is NEVER unmounted, preventing ref stuck behavior */}
       {effectiveError && !isEditing && (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-1 border-2 border-dashed border-red-300 bg-red-50 text-red-600 rounded text-center select-none overflow-hidden z-10">
-          <span className="font-bold text-[10px] leading-tight select-none">
+          <span className="font-bold leading-tight select-none kl-t-note">
             ⚠️ {effectiveError}
           </span>
-          <span className="text-[9px] text-red-500 truncate w-full select-none mt-0.5">
+          <span className="text-red-500 truncate w-full select-none mt-0.5 kl-t-micro">
             {content}
           </span>
         </div>
@@ -363,7 +363,7 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
       {warning && !isEditing && (
         <div
           data-no-print="true"
-          className="no-print absolute -bottom-4 left-0 right-0 z-20 text-center text-[9px] font-bold leading-tight text-amber-700 bg-amber-50/95 border border-amber-200 rounded px-1 py-0.5 pointer-events-none"
+          className="no-print absolute -bottom-4 left-0 right-0 z-20 text-center font-bold leading-tight text-amber-700 bg-amber-50/95 border border-amber-200 rounded px-1 py-0.5 pointer-events-none kl-t-note"
           title={warning}
         >
           ⚠️ {warning}

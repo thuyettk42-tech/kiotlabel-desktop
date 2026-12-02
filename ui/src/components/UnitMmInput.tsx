@@ -41,13 +41,13 @@ export function UnitMmInput({ id, valueMm, onChangeMm, minMm = 0, maxMm = 1000, 
           onChangeMm(Math.round(Math.min(mm, maxMm) * 1000) / 1000);
         }}
         onBlur={() => setText(fmt(Math.max(minMm, Math.min(valueMm, maxMm)), unit))}
-        className="min-w-0 flex-1 pl-2 pr-1 py-1.5 text-[13.5px] font-bold font-mono text-black bg-white outline-none"
+        className="min-w-0 flex-1 pl-2 pr-1 py-1.5 font-bold font-mono text-black bg-white outline-none kl-t-value"
       />
       <select
         aria-label="unit"
         value={unit}
         onChange={(e) => setUnit(e.target.value as Unit)}
-        className="bg-gray-50 border-l border-gray-300 px-1.5 py-1.5 text-xs font-extrabold outline-none text-slate-600 hover:text-slate-900 cursor-pointer"
+        className="bg-gray-50 border-l border-gray-300 px-1.5 py-1.5 font-extrabold outline-none text-slate-600 hover:text-slate-900 cursor-pointer kl-t-value"
       >
         <option value="mm">mm</option>
         <option value="inch">inch</option>

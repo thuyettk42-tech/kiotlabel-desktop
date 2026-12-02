@@ -63,7 +63,7 @@ function IconButton({
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-1">
-      <span className="hidden lg:inline text-[10px] font-black uppercase tracking-wider text-slate-400 mr-0.5 select-none">
+      <span className="hidden lg:inline font-black uppercase tracking-wider text-slate-400 mr-0.5 select-none kl-t-note">
         {label}
       </span>
       <div className="flex items-center gap-1">{children}</div>
@@ -152,7 +152,7 @@ export function ArrangeToolbar({
         <IconButton title={t("Chọn tất cả đối tượng (Ctrl+A)")} disabled={totalCount === 0} onClick={onSelectAll}>
           <BoxSelect className={size} />
         </IconButton>
-        <span className="text-[10.5px] font-bold text-slate-500 ml-1 whitespace-nowrap">
+        <span className="font-bold text-slate-500 ml-1 whitespace-nowrap kl-t-note">
           {has ? t("Đang chọn {selectedCount}/{totalCount}", { selectedCount, totalCount }) : t("{totalCount} đối tượng", { totalCount })}
         </span>
       </Group>

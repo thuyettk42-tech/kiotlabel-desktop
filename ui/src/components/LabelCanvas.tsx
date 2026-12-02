@@ -788,11 +788,7 @@ export function LabelCanvas({
                 e.stopPropagation();
                 onToggleHowToUse();
               }}
-              className={`h-9 px-3 border flex items-center space-x-1 text-[11.5px] font-extrabold tracking-wide cursor-pointer transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] hover:shadow-md ${
-                showHowToUse
-                  ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-500 hover:border-amber-600 shadow-amber-200"
-                  : "bg-white hover:bg-amber-50/70 border-slate-200 hover:border-amber-200 text-slate-700 hover:text-amber-850 shadow-sm"
-              }`}
+              className={`h-9 px-3 border flex items-center space-x-1 font-extrabold tracking-wide cursor-pointer transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] hover:shadow-md ${ showHowToUse ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-500 hover:border-amber-600 shadow-amber-200" : "bg-white hover:bg-amber-50/70 border-slate-200 hover:border-amber-200 text-slate-700 hover:text-amber-850 shadow-sm" } kl-t-btn`}
               title={showHowToUse ? t("Ẩn bảng hướng dẫn các bước thiết kế") : t("Xem hướng dẫn các bước thiết kế")}
             >
               <Info className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ${showHowToUse ? "rotate-12 text-white" : "text-amber-500"}`} />
@@ -807,11 +803,7 @@ export function LabelCanvas({
               e.stopPropagation();
               setIsFloatingPrintOpen(!isFloatingPrintOpen);
             }}
-            className={`h-10 px-4 rounded-xl shadow-md border flex items-center space-x-2 text-[13.8px] font-extrabold tracking-wider transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] border-b-[3px] cursor-pointer ${
-              isFloatingPrintOpen
-                ? "bg-slate-700 hover:bg-slate-800 text-white border-slate-700 border-b-slate-900 shadow-sm"
-                : "border-sky-600 bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white"
-            }`}
+            className={`h-10 px-4 rounded-xl shadow-md border flex items-center space-x-2 font-extrabold tracking-wider transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] border-b-[3px] cursor-pointer ${ isFloatingPrintOpen ? "bg-slate-700 hover:bg-slate-800 text-white border-slate-700 border-b-slate-900 shadow-sm" : "border-sky-600 bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white" } kl-t-btn`}
             title={t("Đóng / mở bảng cấu hình số lượng in trực tiếp ngay trên màn hình thiết kế")}
           >
             <Printer className={`w-4.5 h-4.5 stroke-[2.5] ${isFloatingPrintOpen ? "" : "animate-bounce"}`} />
@@ -828,11 +820,11 @@ export function LabelCanvas({
           >
             <div className="flex items-center justify-between border-b border-sky-100 pb-1.5">
               <div className="flex flex-col">
-                <span className="text-[11px] font-black text-kiot-navy tracking-wide uppercase flex items-center space-x-1">
+                <span className="font-black text-kiot-navy tracking-wide uppercase flex items-center space-x-1 kl-t-section">
                   <Printer className="w-3.5 h-3.5 text-kiot-cyan animate-pulse" />
                   <span>{t("CẤU HÌNH IN NHANH")}</span>
                 </span>
-                <span className="text-[8px] text-slate-400 font-extrabold uppercase mt-0.5">{t("Bảng điều khiển độc lập")}</span>
+                <span className="text-slate-400 font-extrabold uppercase mt-0.5 kl-t-note">{t("Bảng điều khiển độc lập")}</span>
               </div>
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
             </div>
@@ -845,11 +837,7 @@ export function LabelCanvas({
                   e.stopPropagation();
                   onUpdatePrintQuantityMode?.('constant');
                 }}
-                className={`py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
-                  printQuantityMode === 'constant'
-                    ? "bg-white text-kiot-navy shadow-xs border border-gray-250 font-extrabold"
-                    : "text-slate-500 hover:text-slate-850 font-semibold"
-                }`}
+                className={`py-1 font-bold rounded-md transition-all cursor-pointer ${ printQuantityMode === 'constant' ? "bg-white text-kiot-navy shadow-xs border border-gray-250 font-extrabold" : "text-slate-500 hover:text-slate-850 font-semibold" } kl-t-btn-sm`}
               >
                 {t("Số lượng cố định")}</button>
               <button
@@ -859,24 +847,18 @@ export function LabelCanvas({
                   e.stopPropagation();
                   onUpdatePrintQuantityMode?.('excel_column');
                 }}
-                className={`py-1 text-[10px] font-bold rounded-md transition-all flex items-center justify-center space-x-0.5 ${
-                  (!excelData || excelData.length === 0)
-                    ? "opacity-55 cursor-not-allowed text-slate-405 font-semibold"
-                    : printQuantityMode === 'excel_column'
-                    ? "bg-white text-emerald-800 shadow-xs border border-emerald-250 font-extrabold"
-                    : "text-slate-500 hover:text-slate-850 font-semibold cursor-pointer"
-                }`}
+                className={`py-1 font-bold rounded-md transition-all flex items-center justify-center space-x-0.5 ${ (!excelData || excelData.length === 0) ? "opacity-55 cursor-not-allowed text-slate-405 font-semibold" : printQuantityMode === 'excel_column' ? "bg-white text-emerald-800 shadow-xs border border-emerald-250 font-extrabold" : "text-slate-500 hover:text-slate-850 font-semibold cursor-pointer" } kl-t-btn-sm`}
                 title={(!excelData || excelData.length === 0) ? t("Hãy tải dữ liệu Excel trước") : t("Lấy số bản in theo cột Excel")}
               >
                 <span>{t("Theo Excel")}</span>
-                {(!excelData || excelData.length === 0) && <span className="text-[7.5px] bg-slate-200 text-slate-505 px-1 rounded font-bold">{t("Khóa")}</span>}
+                {(!excelData || excelData.length === 0) && <span className="bg-slate-200 text-slate-505 px-1 rounded font-bold kl-t-micro">{t("Khóa")}</span>}
               </button>
             </div>
 
             {/* Dynamic settings panel body */}
             {printQuantityMode === 'constant' ? (
               <div className="space-y-1">
-                <label className="block text-[9.5px] text-slate-500 font-bold uppercase select-none mb-0.5">
+                <label className="block text-slate-500 font-bold uppercase select-none mb-0.5 kl-t-label">
                   {t("Số lượng bản sao cần in:")}</label>
                 <div className="flex items-center space-x-2">
                   <button
@@ -912,9 +894,9 @@ export function LabelCanvas({
                           onUpdatePrintCopies?.(1);
                         }
                       }}
-                      className="w-full text-center py-1 text-xs bg-white border border-slate-300 rounded-lg text-slate-850 font-black font-mono focus:border-kiot-cyan outline-none"
+                      className="w-full text-center py-1 bg-white border border-slate-300 rounded-lg text-slate-850 font-black font-mono focus:border-kiot-cyan outline-none kl-t-group"
                     />
-                    <span className="absolute right-2 top-1 text-[9px] text-slate-400 font-extrabold select-none">{t("bản")}</span>
+                    <span className="absolute right-2 top-1 text-slate-400 font-extrabold select-none kl-t-micro">{t("bản")}</span>
                   </div>
                   <button
                     type="button"
@@ -930,7 +912,7 @@ export function LabelCanvas({
               </div>
             ) : (
               <div className="space-y-1">
-                <label className="block text-[9.5px] text-slate-500 font-bold uppercase select-none mb-0.5">
+                <label className="block text-slate-500 font-bold uppercase select-none mb-0.5 kl-t-value">
                   {t("Chọn cột số lượng trong File:")}</label>
                 {excelData && excelData.length > 0 ? (
                   <select
@@ -940,7 +922,7 @@ export function LabelCanvas({
                       e.stopPropagation();
                       onUpdatePrintQuantityColumn?.(e.target.value || "");
                     }}
-                    className="w-full text-[10px] font-extrabold font-mono py-1.5 px-1 bg-white border border-slate-250 rounded-lg text-[#0F172A] focus:border-kiot-cyan outline-none cursor-pointer"
+                    className="w-full font-extrabold font-mono py-1.5 px-1 bg-white border border-slate-250 rounded-lg text-[#0F172A] focus:border-kiot-cyan outline-none cursor-pointer kl-t-value"
                   >
                     <option value="">{t("-- Mặc định: in 1 bản / dòng --")}</option>
                     {(numericExcelColumns || []).map((col) => (
@@ -949,14 +931,14 @@ export function LabelCanvas({
                     ))}
                   </select>
                 ) : (
-                  <div className="text-[9.2px] text-orange-850 bg-orange-50 border border-orange-200/50 p-1.5 rounded-lg leading-normal">
+                  <div className="text-orange-850 bg-orange-50 border border-orange-200/50 p-1.5 rounded-lg leading-normal kl-t-note">
                     {t("⚠️ Chưa tải dữ liệu Excel phù hợp.")}</div>
                 )}
               </div>
             )}
 
             {/* Print Quantity summary metadata info bar */}
-            <div className="text-[9.5px] text-slate-500 font-bold py-1 bg-slate-50 px-2 rounded-lg border border-slate-150 flex justify-between select-none">
+            <div className="text-slate-500 font-bold py-1 bg-slate-50 px-2 rounded-lg border border-slate-150 flex justify-between select-none kl-t-note">
               <span>{t("Tổng số bản in:")}</span>
               <span className="text-kiot-navy font-black font-mono">
                 {printQuantityMode === "excel_column" && excelData && excelData.length > 0 
@@ -968,7 +950,7 @@ export function LabelCanvas({
             {/* LƯU FILE IN SECTION FOR SMALL LABELS (BYPASS WEBVIEW SCALE LIMITATIONS) */}
             <div className="pt-2 border-t border-slate-200/80 space-y-2 font-sans">
               {/* THIẾT LẬP MỞ RỘNG (GOM TỐI ƯU IN NHIỆT & XẢ RAM / CACHE) */}
-              <div className="bg-slate-50/90 rounded-xl border border-slate-200/80 overflow-hidden text-[10.5px] shadow-2xs">
+              <div className="bg-slate-50/90 rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs kl-t-note">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -979,10 +961,10 @@ export function LabelCanvas({
                 >
                   <div className="flex items-center space-x-1.5 min-w-0">
                     <Settings className="w-3.5 h-3.5 text-kiot-cyan shrink-0" />
-                    <span className="uppercase tracking-wider text-[9.5px] text-slate-800">{t("Thiết lập mở rộng")}</span>
+                    <span className="uppercase tracking-wider text-slate-800 kl-t-group">{t("Thiết lập mở rộng")}</span>
                   </div>
                   <div className="flex items-center space-x-1 text-slate-400">
-                    <span className="text-[9px] font-medium text-slate-500">
+                    <span className="font-medium text-slate-500 kl-t-micro">
                       {isExtendedSettingsOpen ? t("Ẩn") : t("Hiện")}
                     </span>
                     {isExtendedSettingsOpen ? (
@@ -998,7 +980,7 @@ export function LabelCanvas({
                     {/* 1. TỐI ƯU IN NHIỆT (ĐƠN SẮC NÉT) */}
                     <div className="flex items-center justify-between bg-slate-50 p-1.5 rounded-lg border border-slate-200/60">
                       <div className="flex items-center space-x-1 min-w-0">
-                        <label htmlFor="quick-optimize-thermal-toggle" className="text-[9.5px] font-black text-slate-700 uppercase tracking-wide cursor-pointer select-none truncate">
+                        <label htmlFor="quick-optimize-thermal-toggle" className="font-black text-slate-700 uppercase tracking-wide cursor-pointer select-none truncate kl-t-group">
                           {t("Tối ưu in nhiệt (Đơn sắc nét)")}</label>
                         <span title={t("Tính năng binarize ảnh đơn sắc: Loại bỏ hoàn toàn điểm mờ anti-aliasing, giúp bản in trên máy in nhiệt đen tuyền tuyệt đối và cực kỳ sắc nét!")}>
                           <Info className="w-3 h-3 text-slate-400 hover:text-kiot-cyan cursor-help shrink-0" />
@@ -1017,19 +999,19 @@ export function LabelCanvas({
                     </div>
 
                     {/* 2. ĐỘ ỔN ĐỊNH RAM & XẢ CACHE */}
-                    <div className="p-2 bg-sky-50/50 border border-sky-100 rounded-lg space-y-1.5 text-[10px]">
+                    <div className="p-2 bg-sky-50/50 border border-sky-100 rounded-lg space-y-1.5 kl-t-note">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                          <span className="font-extrabold text-slate-700 uppercase tracking-wider text-[9px]">{t("Độ ổn định RAM/Bộ nhớ")}</span>
+                          <span className="font-extrabold text-slate-700 uppercase tracking-wider kl-t-micro">{t("Độ ổn định RAM/Bộ nhớ")}</span>
                         </div>
-                        <span className="font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.2 rounded text-[9px]">
+                        <span className="font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.2 rounded kl-t-micro">
                           {t("Cache: {n} trang", { n: cachedPagesCount })}
                         </span>
                       </div>
                       
                       <div className="flex items-center justify-between">
-                        <label htmlFor="quick-auto-release-ram-toggle" className="text-[9.5px] font-bold text-slate-600 cursor-pointer select-none">
+                        <label htmlFor="quick-auto-release-ram-toggle" className="font-bold text-slate-600 cursor-pointer select-none kl-t-label">
                           {t("Tự động xả RAM sau khi in")}</label>
                         <input
                           id="quick-auto-release-ram-toggle"
@@ -1050,7 +1032,7 @@ export function LabelCanvas({
                           onClearCanvasMemory?.();
                           alert(t("Đã giải phóng toàn bộ RAM cache ảnh thành công! Bộ nhớ trình duyệt đã được đưa về trạng thái tối ưu."));
                         }}
-                        className="w-full py-1 px-1.5 text-center text-[9.5px] font-extrabold text-white bg-kiot-cyan hover:bg-sky-600 transition-colors rounded cursor-pointer select-none active:scale-[0.98]"
+                        className="w-full py-1 px-1.5 text-center font-extrabold text-white bg-kiot-cyan hover:bg-sky-600 transition-colors rounded cursor-pointer select-none active:scale-[0.98] kl-t-btn-sm"
                         title={t("Giải phóng ngay bộ nhớ đệm canvas để tránh giật lag khi in hàng loạt")}
                       >
                         {t("⚡ XẢ RAM & DỌN CACHED CANVASES")}</button>
@@ -1061,13 +1043,13 @@ export function LabelCanvas({
 
               {desktopPrint && (
                 <div className="space-y-1.5">
-                  <label htmlFor="quick-desktop-printer" className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">{t("Máy in")}</label>
+                  <label htmlFor="quick-desktop-printer" className="block font-extrabold text-slate-600 uppercase tracking-wider kl-t-section">{t("Máy in")}</label>
                   <select
                     id="quick-desktop-printer"
                     value={desktopPrint.target}
                     onClick={(e) => e.stopPropagation()}
                     onChange={(e) => desktopPrint.onChangeTarget(e.target.value)}
-                    className="w-full px-2 py-1.5 text-xs font-bold bg-white border border-gray-300 rounded-lg text-slate-800 focus:border-kiot-cyan focus:outline-none cursor-pointer"
+                    className="w-full px-2 py-1.5 font-bold bg-white border border-gray-300 rounded-lg text-slate-800 focus:border-kiot-cyan focus:outline-none cursor-pointer kl-t-value"
                   >
                     <option value={desktopPrint.pdfValue}>{t("💾 Lưu thành PDF (không in)")}</option>
                     {desktopPrint.printers.map((p) => (
@@ -1075,7 +1057,7 @@ export function LabelCanvas({
                     ))}
                   </select>
                   {desktopPrint.message && (
-                    <p className={`text-[10px] font-bold rounded-md px-2 py-1 border ${desktopPrint.message.ok ? "text-emerald-800 bg-emerald-50 border-emerald-200" : "text-red-800 bg-red-50 border-red-200"}`}>
+                    <p className={`font-bold rounded-md px-2 py-1 border ${desktopPrint.message.ok ? "text-emerald-800 bg-emerald-50 border-emerald-200" : "text-red-800 bg-red-50 border-red-200"} kl-t-note`}>
                       {desktopPrint.message.text}
                     </p>
                   )}
@@ -1090,11 +1072,7 @@ export function LabelCanvas({
                     onSavePrintFile?.('pdf');
                   }}
                   disabled={isSavingFile}
-                  className={`w-full py-2.5 px-2 rounded-lg flex items-center justify-center space-x-2 text-[11px] font-black border transition-all duration-150 cursor-pointer ${
-                    isSavingFile
-                      ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
-                      : "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 hover:shadow-sm active:scale-[0.98]"
-                  }`}
+                  className={`w-full py-2.5 px-2 rounded-lg flex items-center justify-center space-x-2 font-black border transition-all duration-150 cursor-pointer ${ isSavingFile ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 hover:shadow-sm active:scale-[0.98]" } kl-t-btn`}
                   title={t("Lưu dưới dạng tệp PDF với kích thước gốc (mm)")}
                 >
                   {isSavingFile && saveFileProgress.includes("PDF") ? (
@@ -1107,7 +1085,7 @@ export function LabelCanvas({
               </div>
 
               {isSavingFile && (
-                <div className="flex items-center space-x-1.5 p-1.5 bg-slate-50 border border-slate-150 rounded-lg text-[9.5px] text-slate-600 font-mono font-bold leading-normal">
+                <div className="flex items-center space-x-1.5 p-1.5 bg-slate-50 border border-slate-150 rounded-lg text-slate-600 font-mono font-bold leading-normal kl-t-note">
                   <RefreshCw className="w-3 h-3 animate-spin text-kiot-cyan shrink-0" />
                   <span>{saveFileProgress}<span data-live-progress></span></span>
                 </div>
@@ -1122,11 +1100,7 @@ export function LabelCanvas({
                 e.stopPropagation();
                 onPrintLabel?.();
               }}
-              className={`w-full py-3 flex items-center justify-center space-x-1.5 text-[13.2px] font-black tracking-wide transition-all duration-150 border-b-[3px] rounded-xl ${
-                isPreparingPrint
-                  ? "bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed opacity-75 shadow-none"
-                  : "border-sky-600 bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white cursor-pointer hover:scale-[1.01] active:scale-[0.98] hover:shadow-lg shadow-md"
-              }`}
+              className={`w-full py-3 flex items-center justify-center space-x-1.5 font-black tracking-wide transition-all duration-150 border-b-[3px] rounded-xl ${ isPreparingPrint ? "bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed opacity-75 shadow-none" : "border-sky-600 bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white cursor-pointer hover:scale-[1.01] active:scale-[0.98] hover:shadow-lg shadow-md" } kl-t-btn`}
               title={isPreparingPrint ? t("Đang chuẩn bị vẽ nhãn & mã vạch...") : t("Truyền và gọi hộp thoại in tem nhãn")}
             >
               {isPreparingPrint ? (
@@ -2130,7 +2104,7 @@ export function LabelCanvas({
         >
         {/* On screen preview header badge */}
         <div className="bg-white/95 rounded-lg border border-gray-200 p-3 mb-5 shadow-sm text-center max-w-xl z-20 no-print">
-          <p className="text-[12px] font-bold text-[#1E293B] flex items-center justify-center space-x-1.5">
+          <p className="font-bold text-[#1E293B] flex items-center justify-center space-x-1.5 kl-t-group">
             <LayoutGrid className="w-4 h-4 text-emerald-600 animate-pulse" />
             <span>
               {t("Trang xem trước bản in (")}{sheetConfig.paperSize === "custom"
@@ -2141,11 +2115,11 @@ export function LabelCanvas({
               )
             </span>
           </p>
-          <p className="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
+          <p className="text-gray-500 mt-0.5 leading-relaxed kl-t-note">
             {t("Áp dụng ma trận lề lề trên: {marginTop}mm, trái:", { marginTop: sheetConfig.marginTop })}{" "}
             {t("{marginLeft}mm | {cols} cột x", { marginLeft: sheetConfig.marginLeft, cols: sheetConfig.cols })}{" "}
             {t("{rows} hàng.", { rows: sheetConfig.rows })}</p>
-          <div className="text-[10px] bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md font-bold mt-1.5 inline-block border border-gray-200">
+          <div className="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md font-bold mt-1.5 inline-block border border-gray-200 kl-t-note">
             {hasExcel
               ? t("Liên kết Excel: {totalItems} hàng ({totalSheets} trang)", { totalItems, totalSheets })
               : t("Số nhãn lặp đầy ô: {totalItems} ({totalSheets} trang)", { totalItems, totalSheets })}
@@ -2387,7 +2361,7 @@ export function LabelCanvas({
                             } as React.CSSProperties
                           }
                         >
-                          <span className="text-[9px] text-gray-300 font-mono no-print">
+                          <span className="text-gray-300 font-mono no-print kl-t-micro">
                             {t("Trống")}</span>
                         </div>
                       );
@@ -2428,14 +2402,14 @@ export function LabelCanvas({
 
         {limitPreview && totalSheets > 3 && (
           <div className="mt-4 mb-2 p-3.5 bg-amber-50/95 border border-amber-250/70 rounded-xl shadow-md text-center max-w-lg mx-auto no-print flex flex-col items-center justify-center space-y-2 select-none animate-fadeIn">
-            <p className="text-[11.5px] text-amber-950 font-bold leading-relaxed">
+            <p className="text-amber-950 font-bold leading-relaxed kl-t-info">
               {t("⚡ Đang chỉ hiển thị trước 3 / {totalSheets} trang thiết kế để giữ tốc độ phản hồi siêu mượt.", { totalSheets })}</p>
-            <p className="text-[10px] text-amber-900 leading-normal font-medium">
+            <p className="text-amber-900 leading-normal font-medium kl-t-note">
               {t("Toàn bộ {totalSheets} trang sẽ tự động được gửi và xuất đầy đủ khi bạn in ấn (Print / Ctrl+P)!", { totalSheets })}</p>
             <button
               type="button"
               onClick={() => setShowAllPagesOnScreen(true)}
-              className="mt-1 px-4 py-1.5 bg-amber-600 hover:bg-amber-750 text-white font-bold rounded-lg text-xs leading-none transition-all shadow-sm border border-amber-600 cursor-pointer"
+              className="mt-1 px-4 py-1.5 bg-amber-600 hover:bg-amber-750 text-white font-bold rounded-lg leading-none transition-all shadow-sm border border-amber-600 cursor-pointer kl-t-btn"
             >
               {t("Hiển thị tất cả {totalSheets} trang thiết kế ngay", { totalSheets })}</button>
           </div>
@@ -2513,15 +2487,15 @@ export function LabelCanvas({
         >
         {/* On screen preview header badge */}
         <div className="bg-white/95 rounded-lg border border-gray-200 p-3 mb-5 shadow-sm text-center max-w-xl z-20 no-print">
-          <p className="text-[12px] font-bold text-[#1E293B] flex items-center justify-center space-x-1.5">
+          <p className="font-bold text-[#1E293B] flex items-center justify-center space-x-1.5 kl-t-group">
             <LayoutGrid className="w-4 h-4 text-emerald-600 animate-pulse" />
             <span>{t("Xem trước bản in cuộn ({cols} tem 1 hàng)", { cols })}</span>
           </p>
-          <p className="text-[10px] text-gray-400 mt-0.5 leading-relaxed font-semibold">
+          <p className="text-gray-400 mt-0.5 leading-relaxed font-semibold kl-t-note">
             {t("Chiều rộng phôi cuộn: {backingWidth}mm | Khoảng cách cột: {colGap}mm | Khoảng trống hàng (Gap): {rowGap}mm (~{v}", { backingWidth, colGap, rowGap, v: (rowGap / 25.4).toFixed(3) })}{" "}
             inch)
           </p>
-          <div className="text-[10px] bg-sky-50 text-kiot-navy px-2.5 py-0.5 rounded-md font-bold mt-1.5 inline-block border border-kiot-cyan/35 ring-1 ring-kiot-cyan/5">
+          <div className="bg-sky-50 text-kiot-navy px-2.5 py-0.5 rounded-md font-bold mt-1.5 inline-block border border-kiot-cyan/35 ring-1 ring-kiot-cyan/5 kl-t-note">
             {hasExcel
               ? t("Liên kết Excel: {totalItems} hàng ({totalRows} hàng tem)", { totalItems, totalRows })
               : t("Số nhãn in thử: {totalItems} ({totalRows} hàng tem)", { totalItems, totalRows })}
@@ -2748,7 +2722,7 @@ export function LabelCanvas({
                           } as React.CSSProperties
                         }
                       >
-                        <span className="text-[9px] text-gray-300 font-mono no-print">
+                        <span className="text-gray-300 font-mono no-print kl-t-micro">
                           {t("Trống")}</span>
                       </div>
                     );
@@ -2788,14 +2762,14 @@ export function LabelCanvas({
 
         {limitPreview && totalRows > 20 && (
           <div className="mt-4 mb-2 p-3.5 bg-sky-50/95 border border-sky-200/70 rounded-xl shadow-md text-center max-w-lg mx-auto no-print flex flex-col items-center justify-center space-y-2 select-none animate-fadeIn">
-            <p className="text-[11.5px] text-sky-950 font-bold leading-relaxed">
+            <p className="text-sky-950 font-bold leading-relaxed kl-t-info">
               {t("⚡ Đang chỉ hiển thị trước 20 / {totalRows} hàng tem để đảm bảo trình duyệt cuộn mượt mà.", { totalRows })}</p>
-            <p className="text-[10px] text-sky-900 leading-normal font-medium">
+            <p className="text-sky-900 leading-normal font-medium kl-t-note">
               {t("Toàn bộ {totalRows} hàng ({totalItems} tem) sẽ tự động được gửi và xuất đầy đủ khi bạn in ấn (Print / Ctrl+P)!", { totalRows, totalItems })}</p>
             <button
               type="button"
               onClick={() => setShowAllPagesOnScreen(true)}
-              className="mt-1 px-4 py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white font-bold rounded-lg text-xs leading-none transition-all shadow-sm border border-kiot-cyan cursor-pointer"
+              className="mt-1 px-4 py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white font-bold rounded-lg leading-none transition-all shadow-sm border border-kiot-cyan cursor-pointer kl-t-btn"
             >
               {t("Hiển thị tất cả {totalRows} hàng tem ngay", { totalRows })}</button>
           </div>
@@ -2848,7 +2822,7 @@ export function LabelCanvas({
       >
         {/* CORNER RULER ANCHOR */}
         <div
-          className="absolute bg-gray-200 border-r border-b border-gray-350 text-[10px] text-gray-550 font-bold select-none z-10 flex items-center justify-center select-none no-print"
+          className="absolute bg-gray-200 border-r border-b border-gray-350 text-gray-550 font-bold select-none z-10 flex items-center justify-center select-none no-print kl-t-note"
           style={{
             width: "24px",
             height: "24px",
@@ -2885,7 +2859,7 @@ export function LabelCanvas({
                 }}
               >
                 {isMajor && (
-                  <span className="text-[9px] font-mono text-gray-500 pl-1 pt-0.5 leading-none select-none">
+                  <span className="font-mono text-gray-500 pl-1 pt-0.5 leading-none select-none kl-t-micro">
                     {valueMm}
                   </span>
                 )}
@@ -2921,7 +2895,7 @@ export function LabelCanvas({
                   }}
                 >
                   {isMajor && (
-                    <span className="text-[9px] font-mono text-gray-500 pr-1 pb-1 leading-none absolute right-3 rotate-270 origin-right select-none">
+                    <span className="font-mono text-gray-500 pr-1 pb-1 leading-none absolute right-3 rotate-270 origin-right select-none kl-t-micro">
                       {valueMm}
                     </span>
                   )}
@@ -3113,7 +3087,7 @@ export function LabelCanvas({
                         }}
                         onKeyUp={(e) => e.stopPropagation()}
                         onMouseDown={(e) => e.stopPropagation()}
-                        className="w-full h-full p-1 border-0 rounded-none bg-sky-50/90 text-slate-900 outline-none resize-none overflow-auto focus:ring-0 whitespace-pre-wrap select-text leading-normal z-50 text-[13px] font-semibold"
+                        className="w-full h-full p-1 border-0 rounded-none bg-sky-50/90 text-slate-900 outline-none resize-none overflow-auto focus:ring-0 whitespace-pre-wrap select-text leading-normal z-50 font-semibold kl-t-value"
                         style={{
                           fontFamily:
                             obj.fontFamily === "Arial"
@@ -3426,7 +3400,7 @@ export function LabelCanvas({
       </div>
 
       {/* Grid Alignment Status and helpful guides */}
-      <div className="absolute bottom-4 left-6 right-6 flex justify-between text-[11px] text-gray-500 pointer-events-none font-sans no-print">
+      <div className="absolute bottom-4 left-6 right-6 flex justify-between text-gray-500 pointer-events-none font-sans no-print kl-t-note">
         <div className="flex items-center space-x-3 bg-white/90 backdrop-blur-sm shadow border border-gray-100 py-1 px-2.5 rounded-full pointer-events-auto">
           <span className="flex items-center space-x-1">
             <LayoutGrid className="w-3.5 h-3.5 text-kiot-cyan" />
@@ -3445,7 +3419,7 @@ export function LabelCanvas({
             <select
               value={gridSnapSize}
               onChange={(e) => onUpdateGridSnapSize?.(parseFloat(e.target.value))}
-              className="bg-sky-50 border border-kiot-cyan/20 outline-none text-[11px] py-px px-1.5 text-kiot-navy font-bold rounded-full cursor-pointer hover:bg-sky-100 transition"
+              className="bg-sky-50 border border-kiot-cyan/20 outline-none py-px px-1.5 text-kiot-navy font-bold rounded-full cursor-pointer hover:bg-sky-100 transition kl-t-value"
             >
               <option value={0}>{t("Tắt")}</option>
               <option value={0.5}>{t("Mịn (0.5mm)")}</option>
@@ -3459,24 +3433,24 @@ export function LabelCanvas({
         <div className="flex items-center space-x-2">
           {currentFilePath ? (
             <div 
-              className="relative flex items-center space-x-1.5 text-[10.5px] font-bold text-emerald-600 bg-white/95 backdrop-blur-sm shadow border border-emerald-250/50 px-2.5 py-1 rounded-full cursor-pointer pointer-events-auto"
+              className="relative flex items-center space-x-1.5 font-bold text-emerald-600 bg-white/95 backdrop-blur-sm shadow border border-emerald-250/50 px-2.5 py-1 rounded-full cursor-pointer pointer-events-auto kl-t-note"
               onMouseEnter={() => setShowLogsPopupBottom(true)}
               onMouseLeave={() => setShowLogsPopupBottom(false)}
               onClick={() => setShowLogsPopupBottom(!showLogsPopupBottom)}
               title={t("Nhấp để xem chi tiết liên kết tệp mẫu này")}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <span className="font-mono text-[9px] uppercase font-extrabold text-emerald-800 shrink-0">{t("LIÊN KẾT:")}</span>
+              <span className="font-mono uppercase font-extrabold text-emerald-800 shrink-0 kl-t-micro">{t("LIÊN KẾT:")}</span>
               <span className="truncate max-w-[130px]" title={`File: ${currentFilePath}`}>{currentFilePath.split(/[\\/]/).pop()}</span>
               
               {showLogsPopupBottom && (
                 <div className="absolute bottom-full right-0 mb-2 w-64 bg-white text-slate-800 rounded-lg shadow-xl border border-gray-250 p-2 text-left z-50 pointer-events-auto select-all">
-                  <h5 className="font-extrabold text-[10px] text-zinc-500 uppercase tracking-wider border-b border-gray-150 pb-1 mb-1.5">{t("Nhật ký liên kết file")}</h5>
-                  <div className="text-[9.5px] space-y-1 max-h-32 overflow-y-auto font-mono text-slate-600">
-                    <div><strong className="text-emerald-700 font-extrabold text-[9px] uppercase">{t("Đường dẫn đầy đủ:")}</strong></div>
-                    <div className="break-all select-all font-semibold text-[10px] text-slate-700 bg-slate-50 p-1 rounded border border-slate-200/50 mb-1.5">{currentFilePath}</div>
+                  <h5 className="font-extrabold text-zinc-500 uppercase tracking-wider border-b border-gray-150 pb-1 mb-1.5 kl-t-group">{t("Nhật ký liên kết file")}</h5>
+                  <div className="space-y-1 max-h-32 overflow-y-auto font-mono text-slate-600 kl-t-note">
+                    <div><strong className="text-emerald-700 font-extrabold uppercase kl-t-micro">{t("Đường dẫn đầy đủ:")}</strong></div>
+                    <div className="break-all select-all font-semibold text-slate-700 bg-slate-50 p-1 rounded border border-slate-200/50 mb-1.5 kl-t-base">{currentFilePath}</div>
                     
-                    <div className="font-extrabold text-slate-500 text-[8.5px] uppercase tracking-wider mb-1">{t("Cập nhật gần đây:")}</div>
+                    <div className="font-extrabold text-slate-500 uppercase tracking-wider mb-1 kl-t-base">{t("Cập nhật gần đây:")}</div>
                     {!saveLogs || saveLogs.length === 0 ? (
                       <div className="text-gray-400 italic py-0.5">{t("Chưa ghi nhận hoạt động nào")}</div>
                     ) : (
@@ -3495,25 +3469,25 @@ export function LabelCanvas({
             </div>
           ) : currentLocalStorageKey ? (
             <div 
-              className="relative flex items-center space-x-1.5 text-[10.5px] font-bold text-indigo-600 bg-white/95 backdrop-blur-sm shadow border border-indigo-200/40 px-2.5 py-1 rounded-full cursor-pointer pointer-events-auto"
+              className="relative flex items-center space-x-1.5 font-bold text-indigo-600 bg-white/95 backdrop-blur-sm shadow border border-indigo-200/40 px-2.5 py-1 rounded-full cursor-pointer pointer-events-auto kl-t-note"
               onMouseEnter={() => setShowLogsPopupBottom(true)}
               onMouseLeave={() => setShowLogsPopupBottom(false)}
               onClick={() => setShowLogsPopupBottom(!showLogsPopupBottom)}
               title={t("Nhấp để xem chi tiết bộ lưu trữ này")}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse shrink-0" />
-              <span className="font-mono text-[9px] uppercase font-extrabold text-indigo-800 shrink-0">{t("BẢN LƯU WEB:")}</span>
+              <span className="font-mono uppercase font-extrabold text-indigo-800 shrink-0 kl-t-note">{t("BẢN LƯU WEB:")}</span>
               <span className="truncate max-w-[130px]" title={t("Mẫu lưu trình duyệt: {currentLocalStorageKey}", { currentLocalStorageKey })}>{currentLocalStorageKey}</span>
               
               {showLogsPopupBottom && (
                 <div className="absolute bottom-full right-0 mb-2 w-64 bg-white text-slate-800 rounded-lg shadow-xl border border-gray-250 p-2 text-left z-50 pointer-events-auto select-all">
-                  <h5 className="font-extrabold text-[10px] text-zinc-500 uppercase tracking-wider border-b border-gray-150 pb-1 mb-1.5">{t("Trạng thái bộ lưu mẫu")}</h5>
-                  <div className="text-[9.5px] space-y-1 font-mono text-slate-600">
-                    <div><strong className="text-indigo-700 font-extrabold text-[9px] uppercase">{t("Tên mẫu lưu trữ:")}</strong></div>
-                    <div className="break-all font-semibold text-[10px] text-slate-700 bg-slate-50 p-1 rounded border border-slate-200/50 mb-1.5">{currentLocalStorageKey}</div>
-                    <p className="text-[9px] text-slate-400 font-sans leading-normal">{t("Bản vẽ này được lưu đè trực tiếp trên trình duyệt bằng phím tắt")+" "}<strong>Ctrl + S</strong> {" "+t("thay vì mở dialog lựa chọn mới.")}</p>
+                  <h5 className="font-extrabold text-zinc-500 uppercase tracking-wider border-b border-gray-150 pb-1 mb-1.5 kl-t-group">{t("Trạng thái bộ lưu mẫu")}</h5>
+                  <div className="space-y-1 font-mono text-slate-600 kl-t-note">
+                    <div><strong className="text-indigo-700 font-extrabold uppercase kl-t-micro">{t("Tên mẫu lưu trữ:")}</strong></div>
+                    <div className="break-all font-semibold text-slate-700 bg-slate-50 p-1 rounded border border-slate-200/50 mb-1.5 kl-t-base">{currentLocalStorageKey}</div>
+                    <p className="text-slate-400 font-sans leading-normal kl-t-note">{t("Bản vẽ này được lưu đè trực tiếp trên trình duyệt bằng phím tắt")+" "}<strong>Ctrl + S</strong> {" "+t("thay vì mở dialog lựa chọn mới.")}</p>
                     
-                    <div className="font-extrabold text-slate-500 text-[8.5px] uppercase tracking-wider mb-1">{t("Cập nhật gần đây:")}</div>
+                    <div className="font-extrabold text-slate-500 uppercase tracking-wider mb-1 kl-t-base">{t("Cập nhật gần đây:")}</div>
                     {!saveLogs || saveLogs.length === 0 ? (
                       <div className="text-gray-400 italic py-0.5">{t("Chưa ghi nhận hoạt động nào")}</div>
                     ) : (
@@ -3556,7 +3530,7 @@ export function LabelCanvas({
                 alert(t("Tính năng Inspect chỉ khả dụng trên ứng dụng bản Offline cài đặt. Trên trình duyệt web này, vui lòng nhấn phím F12 hoặc nhấp chuột phải chọn 'Inspect' (Kiểm tra) để xem."));
               }
             }}
-            className="flex items-center space-x-1 py-1 px-2.5 rounded-full bg-slate-50 border border-slate-200 text-[10.5px] font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-100/90 hover:border-slate-300 transition pointer-events-auto shadow-sm cursor-pointer select-none"
+            className="flex items-center space-x-1 py-1 px-2.5 rounded-full bg-slate-50 border border-slate-200 font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-100/90 hover:border-slate-300 transition pointer-events-auto shadow-sm cursor-pointer select-none kl-t-btn-sm"
             title={t("Kiểm tra phản hồi & nhật ký lỗi hoạt động")}
           >
             <Terminal className="w-3 h-3 text-slate-400" />

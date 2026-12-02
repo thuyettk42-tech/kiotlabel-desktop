@@ -98,7 +98,7 @@ export const QRCodeRenderer = memo(function QRCodeRenderer({
   if (error) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center p-1 border border-dashed border-red-300 bg-red-50 text-red-500 rounded text-center select-none overflow-hidden">
-        <span className="font-bold text-[10px] select-none">⚠️ {error}</span>
+        <span className="font-bold select-none kl-t-note">⚠️ {error}</span>
       </div>
     );
   }

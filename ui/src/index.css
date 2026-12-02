@@ -299,26 +299,6 @@
   .no-print .text-2xl { font-size: 25.33px !important; }
   .no-print .text-3xl { font-size: 31.33px !important; }
 
-  /* Tên mục (label, h2-h4) và nút (button): chữ lớn thêm 2px so với chữ chú thích (p, div, ghi chú). Chữ chú thích giữ cỡ ở trên. */
-  .no-print :is(label,button,h2,h3,h4).text-\[9px\], .no-print :is(label,button,h2,h3,h4) .text-\[9px\]:not(.pointer-events-none) { font-size: 12.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[9\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[9\.5px\]:not(.pointer-events-none) { font-size: 12.83px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[10px\], .no-print :is(label,button,h2,h3,h4) .text-\[10px\]:not(.pointer-events-none) { font-size: 13.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[10\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[10\.5px\]:not(.pointer-events-none) { font-size: 13.83px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[11px\], .no-print :is(label,button,h2,h3,h4) .text-\[11px\]:not(.pointer-events-none) { font-size: 14.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[11\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[11\.5px\]:not(.pointer-events-none) { font-size: 14.83px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[12px\], .no-print :is(label,button,h2,h3,h4) .text-\[12px\]:not(.pointer-events-none) { font-size: 15.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[12\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[12\.5px\]:not(.pointer-events-none) { font-size: 15.83px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[13px\], .no-print :is(label,button,h2,h3,h4) .text-\[13px\]:not(.pointer-events-none) { font-size: 16.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[14px\], .no-print :is(label,button,h2,h3,h4) .text-\[14px\]:not(.pointer-events-none) { font-size: 17.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[14\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[14\.5px\]:not(.pointer-events-none) { font-size: 17.83px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[15px\], .no-print :is(label,button,h2,h3,h4) .text-\[15px\]:not(.pointer-events-none) { font-size: 18.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-\[16px\], .no-print :is(label,button,h2,h3,h4) .text-\[16px\]:not(.pointer-events-none) { font-size: 19.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-xs, .no-print :is(label,button,h2,h3,h4) .text-xs:not(.pointer-events-none) { font-size: 15.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-sm, .no-print :is(label,button,h2,h3,h4) .text-sm:not(.pointer-events-none) { font-size: 17.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-base, .no-print :is(label,button,h2,h3,h4) .text-base:not(.pointer-events-none) { font-size: 19.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-lg, .no-print :is(label,button,h2,h3,h4) .text-lg:not(.pointer-events-none) { font-size: 21.33px !important; }
-  .no-print :is(label,button,h2,h3,h4).text-xl, .no-print :is(label,button,h2,h3,h4) .text-xl:not(.pointer-events-none) { font-size: 23.33px !important; }
-
   /* Đảm bảo chiều cao của dòng hiển thị rộng rãi, cân đối khi cỡ chữ được nâng lên */
   .no-print select,
   .no-print input,
@@ -327,4 +307,32 @@
   }
 }
 
-
+/* ===========================================================================
+   BỘ TIÊU CHUẨN CỠ CHỮ KIOTLABEL (D99). Chỉ dùng các cỡ này cho chữ giao diện:
+   16 / 14 / 13 / 12 / 11 / 10 px. Mọi chữ giao diện gắn MỘT lớp kl-t-<cấp>;
+   không dùng text-[..px] / text-xs... nữa (xem docs/DECISIONS.md D99).
+   =========================================================================== */
+:root {
+  --kl-fs-step: 16px;     /* Cấp 1: tên bước (BƯỚC 1..4) */
+  --kl-fs-section: 14px;  /* Cấp 2: đề mục tính năng trong bước */
+  --kl-fs-group: 13px;    /* Cấp 3: phân loại / nhóm con trong tính năng */
+  --kl-fs-label: 12px;    /* Cấp 4: tên thuộc tính (nhãn trường) */
+  --kl-fs-value: 13px;    /* Cấp 5: giá trị thuộc tính, giá trị điều chỉnh */
+  --kl-fs-btn: 14px;      /* Nút */
+  --kl-fs-btn-sm: 12px;   /* Nút nhỏ, lựa chọn nhỏ */
+  --kl-fs-note: 11px;     /* Cấp 6: mô tả, ghi chú, chú thích */
+  --kl-fs-micro: 10px;    /* Cấp 7: nhãn rất nhỏ (thước, thẻ) */
+}
+.kl-t-step { font-size: var(--kl-fs-step); }
+.kl-t-tab { font-size: var(--kl-fs-section); }
+.kl-t-section { font-size: var(--kl-fs-section); }
+.kl-t-group { font-size: var(--kl-fs-group); }
+.kl-t-label { font-size: var(--kl-fs-label); }
+.kl-t-chip { font-size: var(--kl-fs-label); }
+.kl-t-info { font-size: var(--kl-fs-label); }
+.kl-t-value { font-size: var(--kl-fs-value); }
+.kl-t-base { font-size: var(--kl-fs-value); }
+.kl-t-btn { font-size: var(--kl-fs-btn); }
+.kl-t-btn-sm { font-size: var(--kl-fs-btn-sm); }
+.kl-t-note { font-size: var(--kl-fs-note); }
+.kl-t-micro { font-size: var(--kl-fs-micro); }

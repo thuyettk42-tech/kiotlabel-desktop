@@ -156,7 +156,7 @@ const TOMY_TEMPLATES_DATA: TomyTemplate[] = [
 const InfoTooltip = ({ content }: { content: React.ReactNode }) => (
   <span className="group relative inline-flex items-center ml-1.5 cursor-help select-none align-middle">
     <Info className="w-3.5 h-3.5 text-sky-500 hover:text-sky-600 transition-colors duration-150" />
-    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-64 -translate-x-1/2 rounded-lg bg-slate-900 p-2.5 text-[10.5px] font-normal leading-relaxed text-slate-100 opacity-0 shadow-xl transition-all duration-150 scale-95 origin-bottom group-hover:pointer-events-auto group-hover:opacity-100 group-hover:scale-100 font-sans normal-case tracking-normal text-left">
+    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-64 -translate-x-1/2 rounded-lg bg-slate-900 p-2.5 font-normal leading-relaxed text-slate-100 opacity-0 shadow-xl transition-all duration-150 scale-95 origin-bottom group-hover:pointer-events-auto group-hover:opacity-100 group-hover:scale-100 font-sans normal-case tracking-normal text-left kl-t-note">
       {content}
       <span className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-slate-900" />
     </span>
@@ -4299,7 +4299,7 @@ export default function App() {
           <div className="hidden sm:block">
             <h1 className="text-lg md:text-[26px] font-black tracking-tight text-kiot-navy flex items-center space-x-2 leading-none">
               <span className="text-kiot-cyan">KiotLabel</span>
-              <span className="text-[11.5px] font-mono font-black text-white bg-kiot-green px-2 py-0.5 rounded-full shadow-md">Web V3.6</span>
+              <span className="font-mono font-black text-white bg-kiot-green px-2 py-0.5 rounded-full shadow-md kl-t-chip">Web V3.6</span>
             </h1>
           </div>
         </div>
@@ -4329,16 +4329,12 @@ export default function App() {
                   setShowPresetDropdown(true);
                 }
               }}
-              className={`h-7 px-2 rounded-lg text-[11px] font-black tracking-wide flex items-center space-x-1.5 border transition cursor-pointer shadow-xs active:scale-[0.98] ${
-                isPresetDropdownPinned 
-                  ? "bg-amber-100 text-amber-950 border-amber-500 ring-1 ring-amber-500/20" 
-                  : "bg-white hover:bg-amber-50 text-amber-850 border-amber-300 hover:border-amber-500"
-              }`}
+              className={`h-7 px-2 rounded-lg font-black tracking-wide flex items-center space-x-1.5 border transition cursor-pointer shadow-xs active:scale-[0.98] ${ isPresetDropdownPinned ? "bg-amber-100 text-amber-950 border-amber-500 ring-1 ring-amber-500/20" : "bg-white hover:bg-amber-50 text-amber-850 border-amber-300 hover:border-amber-500" } kl-t-btn`}
               title={t("Chọn mẫu thiết kế ứng dụng có sẵn (Click để ghim hiển thị)")}
             >
               <BookOpen className={`w-3.5 h-3.5 shrink-0 ${isPresetDropdownPinned ? "text-amber-800 animate-pulse" : "text-amber-600"}`} />
               <span>{t("Chọn Mẫu có sẵn")}</span>
-              <span className={`text-[8.5px] px-1 py-0.5 rounded font-mono font-black ${isPresetDropdownPinned ? "bg-amber-200 text-amber-950" : "bg-amber-100 text-amber-900"}`}>
+              <span className={`px-1 py-0.5 rounded font-mono font-black ${isPresetDropdownPinned ? "bg-amber-200 text-amber-950" : "bg-amber-100 text-amber-900"} kl-t-micro`}>
                 {isPresetDropdownPinned ? t("Ghim") : "Preset"}
               </span>
             </button>
@@ -4353,7 +4349,7 @@ export default function App() {
           <div ref={savedListContainerRef} className="relative border-r border-gray-150 pr-2">
             <button
               onClick={() => setShowSavedList(!showSavedList)}
-              className="h-7 px-2 rounded-lg bg-white hover:bg-emerald-50 text-[11px] font-black text-emerald-850 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-500 transition cursor-pointer shadow-xs active:scale-[0.98]"
+              className="h-7 px-2 rounded-lg bg-white hover:bg-emerald-50 font-black text-emerald-850 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-500 transition cursor-pointer shadow-xs active:scale-[0.98] kl-t-btn"
               title={t("Danh sách thiết kế của bạn đã lưu")}
             >
               <FolderHeart className="w-3.5 h-3.5 text-rose-500" />
@@ -4362,12 +4358,12 @@ export default function App() {
             
             {showSavedList && (
               <div className="absolute right-0 mt-2 w-76 bg-white text-slate-800 rounded-lg shadow-2xl border border-gray-200/85 p-3 z-50 text-left max-h-[300px] overflow-y-auto animate-fadeIn">
-                <h4 className="font-extrabold text-xs pb-2 border-b border-gray-150 text-kiot-navy uppercase tracking-wider flex items-center space-x-1.5">
+                <h4 className="font-extrabold pb-2 border-b border-gray-150 text-kiot-navy uppercase tracking-wider flex items-center space-x-1.5 kl-t-group">
                   <FolderHeart className="w-4 h-4 text-rose-500" />
                   <span>{t("Bộ sưu tập mẫu đã lưu")}</span>
                 </h4>
                 {savedDesigns.length === 0 ? (
-                  <p className="text-xs text-gray-400 py-4 text-center italic">{t("Chưa có bản ghi lưu nào trên máy này!")}</p>
+                  <p className="text-gray-400 py-4 text-center italic kl-t-info">{t("Chưa có bản ghi lưu nào trên máy này!")}</p>
                 ) : (
                   <div className="divide-y divide-gray-100 mt-1.5">
                     {savedDesigns.map((sd, i) => (
@@ -4377,8 +4373,8 @@ export default function App() {
                         className="p-2 hover:bg-slate-50 rounded-md cursor-pointer transition flex items-center justify-between"
                       >
                         <div className="min-w-0 pr-2">
-                           <p className="font-bold text-xs text-slate-800 truncate">{sd.name}</p>
-                           <p className="text-[10px] text-gray-450 font-mono mt-0.5">{sd.config.width}x{sd.config.height}mm • {sd.timestamp}</p>
+                           <p className="font-bold text-slate-800 truncate kl-t-info">{sd.name}</p>
+                           <p className="text-gray-450 font-mono mt-0.5 kl-t-note">{sd.config.width}x{sd.config.height}mm • {sd.timestamp}</p>
                         </div>
                         <button
                           onClick={(e) => handleDeleteSavedDesign(e, i)}
@@ -4404,7 +4400,7 @@ export default function App() {
                 setSaveLocation(null);
                 setShowSaveDialog(true);
               }}
-              className="h-7 px-2 bg-indigo-600 hover:bg-indigo-700 text-white transition rounded-lg text-[11px] font-black uppercase flex items-center space-x-1 cursor-pointer shadow-md shadow-indigo-600/20 shrink-0 hover:scale-[1.02] active:scale-[0.98]"
+              className="h-7 px-2 bg-indigo-600 hover:bg-indigo-700 text-white transition rounded-lg font-black uppercase flex items-center space-x-1 cursor-pointer shadow-md shadow-indigo-600/20 shrink-0 hover:scale-[1.02] active:scale-[0.98] kl-t-btn"
               title={t("Lưu bản thiết kế này sang loại khác hoặc tên mới hoàn toàn (Save As)")}
             >
               <Save className="w-3.5 h-3.5" />
@@ -4415,7 +4411,7 @@ export default function App() {
           {/* Offline Import File Group (Export button removed per request) */}
           <div className="flex items-center space-x-1.5 border-l border-gray-150 pl-2">
             <label
-              className="h-7 px-2 rounded-lg bg-white hover:bg-emerald-50 text-[11px] font-black text-emerald-900 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-450 transition cursor-pointer shadow-sm shrink-0 hover:scale-[1.02] active:scale-[0.98]"
+              className="h-7 px-2 rounded-lg bg-white hover:bg-emerald-50 font-black text-emerald-900 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-450 transition cursor-pointer shadow-sm shrink-0 hover:scale-[1.02] active:scale-[0.98] kl-t-label"
               title={t("Chọn file thiết kế .kvl để khôi phục lại mẫu tem, khổ tem, khổ giấy và dữ liệu Excel đã lưu")}
               onClick={(e) => {
                 // @ts-ignore
@@ -4437,7 +4433,7 @@ export default function App() {
             </label>
           </div>
         </div>
-        <div id="lang-switch" role="group" aria-label={t("Ngôn ngữ")} className="flex items-center rounded-lg border border-gray-300 overflow-hidden text-[11px] font-black shrink-0">
+        <div id="lang-switch" role="group" aria-label={t("Ngôn ngữ")} className="flex items-center rounded-lg border border-gray-300 overflow-hidden font-black shrink-0 kl-t-note">
           {(["vi", "en"] as const).map((l) => (
             <button key={l} type="button" aria-pressed={uiLang === l} onClick={() => setLang(l)} className={`px-2 py-1 cursor-pointer transition ${uiLang === l ? "bg-kiot-cyan text-white" : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l === "vi" ? "VI" : "EN"}</button>
           ))}
@@ -4445,7 +4441,7 @@ export default function App() {
       </header>
 
       {/* 2. MAIN SPLIT AREA (LEFT SIDEBAR & RIGHT WORKSPACE CANVAS) */}
-      <div className="md:hidden flex shrink-0 no-print border-b border-gray-200 bg-white text-[12px] font-extrabold" role="tablist" id="mobile-pane-tabs">
+      <div className="md:hidden flex shrink-0 no-print border-b border-gray-200 bg-white font-extrabold kl-t-group" role="tablist" id="mobile-pane-tabs">
         <button type="button" role="tab" aria-selected={mobilePane === "panel"} onClick={() => setMobilePane("panel")}
           className={`flex-1 py-2 ${mobilePane === "panel" ? "text-kiot-cyan border-b-2 border-kiot-cyan" : "text-slate-500"}`}>{t("Thiết lập")}</button>
         <button type="button" role="tab" aria-selected={mobilePane === "canvas"} onClick={() => setMobilePane("canvas")}
@@ -4461,13 +4457,13 @@ export default function App() {
               {/* Header Taskbar of the properties sidebar column */}
               <div className="h-[44px] border-b border-gray-200 bg-slate-50 px-3 flex items-center justify-between select-none shrink-0">
                 <div className="flex items-center space-x-1.5 text-kiot-navy">
-                  <span className="font-extrabold text-[11.5px] uppercase text-kiot-navy tracking-wider select-none shrink-0">
+                  <span className="font-extrabold uppercase text-kiot-navy tracking-wider select-none shrink-0 kl-t-section">
                     {t("THUỘC TÍNH")}</span>
                   {selectedIds.length > 1 ? (
-                    <span className="text-[9.5px] bg-amber-50 text-amber-700 border border-amber-200 font-bold px-1.5 py-0.5 rounded-md uppercase shrink-0 animate-pulse">
+                    <span className="bg-amber-50 text-amber-700 border border-amber-200 font-bold px-1.5 py-0.5 rounded-md uppercase shrink-0 animate-pulse kl-t-note">
                       {t("Đã chọn {length} phần tử (Ctrl+Click)", { length: selectedIds.length })}</span>
                   ) : (
-                    <span className="text-[9px] bg-sky-50 text-kiot-cyan border border-kiot-cyan/20 font-extrabold px-1.5 py-0.5 rounded-md uppercase shrink-0">
+                    <span className="bg-sky-50 text-kiot-cyan border border-kiot-cyan/20 font-extrabold px-1.5 py-0.5 rounded-md uppercase shrink-0 kl-t-micro">
                       {selectedObject.type === 'text' ? t("Văn bản") : selectedObject.type === 'barcode' ? t("Mã vạch") : selectedObject.type === 'qrcode' ? 'QR Code' : t("Hình ảnh")}
                     </span>
                   )}
@@ -4476,7 +4472,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleSelectObject(null)}
-                  className="py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 hover:border-emerald-800 font-black text-[11px] rounded-lg transition-all duration-150 flex items-center justify-center space-x-1 cursor-pointer shadow-sm hover:shadow-md hover:scale-[1.04] active:scale-[0.96] focus:outline-none select-none"
+                  className="py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 hover:border-emerald-800 font-black rounded-lg transition-all duration-150 flex items-center justify-center space-x-1 cursor-pointer shadow-sm hover:shadow-md hover:scale-[1.04] active:scale-[0.96] focus:outline-none select-none kl-t-btn"
                   title={t("Đóng thuộc tính & Hủy chọn (Trở về Menu công cụ)")}
                 >
                   <X className="w-3.5 h-3.5 stroke-[3]" />
@@ -4506,7 +4502,7 @@ export default function App() {
               </div>
 
               {/* Sticky bottom guide inside Properties panel */}
-              <footer className="p-2 bg-gray-50 border-t border-gray-200 text-[9.5px] text-gray-500 leading-normal flex items-start space-x-1 shrink-0">
+              <footer className="p-2 bg-gray-50 border-t border-gray-200 text-gray-500 leading-normal flex items-start space-x-1 shrink-0 kl-t-note">
                 <Info className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {t("Thay đổi vị trí, kích thước, căn lề và thuộc tính liên kết Excel của đối tượng. Nhấp")+" "}<strong>{t("ĐÓNG")}</strong> {" "+t("hoặc click vùng trống để lưu & quay lại Menu Công cụ.")}</p>
@@ -4526,14 +4522,10 @@ export default function App() {
               }`}
             >
               <div className="flex items-center space-x-2">
-                <span className={`w-5.5 h-5.5 rounded-full flex items-center justify-center text-[11.5px] font-black transition-all ${
-                  activeSidebarTab === 'layout'
-                    ? 'bg-white text-[#0070F4] ring-4 ring-white/10 scale-105'
-                    : 'bg-sky-200 text-sky-850 font-black'
-                }`}>1</span>
-                <span className={`text-[13.5px] md:text-[14.5px] font-black tracking-wide leading-none ${activeSidebarTab === 'layout' ? 'text-white' : 'text-slate-750 font-black'}`}>{t("KHỔ TEM & GIẤY")}</span>
+                <span className={`w-5.5 h-5.5 rounded-full flex items-center justify-center font-black transition-all ${ activeSidebarTab === 'layout' ? 'bg-white text-[#0070F4] ring-4 ring-white/10 scale-105' : 'bg-sky-200 text-sky-850 font-black' } kl-t-chip`}>1</span>
+                <span className={`font-black tracking-wide leading-none ${activeSidebarTab === 'layout' ? 'text-white' : 'text-slate-750 font-black'} kl-t-tab`}>{t("KHỔ TEM & GIẤY")}</span>
               </div>
-              <span className={`text-[10.5px] font-extrabold normal-case leading-none mt-0.5 ${activeSidebarTab === 'layout' ? 'text-sky-100' : 'text-slate-500'}`}>{t("Thiết lập khổ tem in")}</span>
+              <span className={`font-extrabold normal-case leading-none mt-0.5 ${activeSidebarTab === 'layout' ? 'text-sky-100' : 'text-slate-500'} kl-t-note`}>{t("Thiết lập khổ tem in")}</span>
             </button>
             <button
               data-tour="tab-design"
@@ -4545,14 +4537,10 @@ export default function App() {
               }`}
             >
               <div className="flex items-center space-x-2">
-                <span className={`w-5.5 h-5.5 rounded-full flex items-center justify-center text-[11.5px] font-black transition-all ${
-                  activeSidebarTab === 'design'
-                    ? 'bg-white text-[#00B63E] ring-4 ring-white/10 scale-105'
-                    : 'bg-emerald-200 text-emerald-850 font-black'
-                }`}>2</span>
-                <span className={`text-[13.5px] md:text-[14.5px] font-black tracking-wide leading-none ${activeSidebarTab === 'design' ? 'text-white' : 'text-slate-750 font-black'}`}>{t("THIẾT KẾ TEM")}</span>
+                <span className={`w-5.5 h-5.5 rounded-full flex items-center justify-center font-black transition-all ${ activeSidebarTab === 'design' ? 'bg-white text-[#00B63E] ring-4 ring-white/10 scale-105' : 'bg-emerald-200 text-emerald-850 font-black' } kl-t-chip`}>2</span>
+                <span className={`font-black tracking-wide leading-none ${activeSidebarTab === 'design' ? 'text-white' : 'text-slate-750 font-black'} kl-t-tab`}>{t("THIẾT KẾ TEM")}</span>
               </div>
-              <span className={`text-[10.5px] font-extrabold normal-case leading-none mt-0.5 ${activeSidebarTab === 'design' ? 'text-emerald-100' : 'text-slate-500'}`}>{t("Vẽ & chỉnh sửa chi tiết")}</span>
+              <span className={`font-extrabold normal-case leading-none mt-0.5 ${activeSidebarTab === 'design' ? 'text-emerald-100' : 'text-slate-500'} kl-t-note`}>{t("Vẽ & chỉnh sửa chi tiết")}</span>
             </button>
           </div>
 
@@ -4575,13 +4563,9 @@ export default function App() {
                     title={t("Cấu hình kích thước của tem nhãn dán, độ bo góc, đường viền")}
                   >
                     <div className="flex items-center space-x-2.5">
-                      <span className={`px-2 py-0.5 rounded font-extrabold text-[10px] tracking-wide shrink-0 transition-colors border ${
-                        isStep1Expanded ? "bg-sky-600 text-white border-sky-700" : "bg-sky-100 text-sky-800 border-sky-200"
-                      }`}>
+                      <span className={`px-2 py-0.5 rounded font-extrabold tracking-wide shrink-0 transition-colors border ${ isStep1Expanded ? "bg-sky-600 text-white border-sky-700" : "bg-sky-100 text-sky-800 border-sky-200" } kl-t-chip`}>
                         {t("BƯỚC 1")}</span>
-                      <span className={`font-extrabold text-[12.5px] uppercase tracking-wider transition-colors font-sans ${
-                        isStep1Expanded ? "text-sky-950" : "text-sky-900 group-hover:text-sky-950"
-                      }`}>
+                      <span className={`font-extrabold uppercase tracking-wider transition-colors font-sans ${ isStep1Expanded ? "text-sky-950" : "text-sky-900 group-hover:text-sky-950" } kl-t-step`}>
                         {t("Xác định khổ tem")}</span>
                     </div>
                     <div className={`transition-transform duration-150 ${isStep1Expanded ? "rotate-180 text-sky-600" : "text-sky-500 group-hover:text-sky-650"}`}>
@@ -4593,23 +4577,23 @@ export default function App() {
                     <div className="p-3 bg-white border border-slate-150 rounded-xl space-y-4 shadow-3xs">
                       {/* MODULE 1: CONTROL PANEL DIMENSIONS */}
                       <section className="pb-1 space-y-2.5">
-                        <h2 className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider flex items-center space-x-2 select-none">
+                        <h2 className="font-bold text-[#64748B] uppercase tracking-wider flex items-center space-x-2 select-none kl-t-section">
                           <Compass className="w-3.5 h-3.5 text-blue-500" />
                           <span>{t("Kích thước tem nhãn ( 1 tem )")}</span>
                         </h2>
 
                       <div className="flex items-baseline gap-1.5 select-none no-print" data-testid="size-block-1.1">
-                        <span className="text-[10.5px] font-black text-white bg-sky-500 rounded px-1.5 py-0.5">1.1</span>
-                        <span className="text-[12px] font-black text-slate-700">{t("Thiết lập nhanh")}</span>
+                        <span className="font-black text-white bg-sky-500 rounded px-1.5 py-0.5 kl-t-group">1.1</span>
+                        <span className="font-black text-slate-700 kl-t-group">{t("Thiết lập nhanh")}</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 font-semibold -mt-1 select-none no-print">{t("Chọn nhanh khổ tem/loại giấy Tomy sẵn để tự động thiết lập kích cỡ tem")}</p>
+                      <p className="text-slate-400 font-semibold -mt-1 select-none no-print kl-t-note">{t("Chọn nhanh khổ tem/loại giấy Tomy sẵn để tự động thiết lập kích cỡ tem")}</p>
                   {/* Quick Preset Dropdown List with Checkmark indicators */}
                   <div className="space-y-1.5 pt-1 relative">
                     
                     <button
                       type="button"
                       onClick={() => setIsQuickSizeOpen(!isQuickSizeOpen)}
-                      className="w-full flex items-center justify-between bg-white border border-gray-300 hover:border-kiot-cyan rounded-lg px-2.5 py-2 text-sm font-bold text-slate-800 focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none text-left cursor-pointer transition shadow-xs"
+                      className="w-full flex items-center justify-between bg-white border border-gray-300 hover:border-kiot-cyan rounded-lg px-2.5 py-2 font-bold text-slate-800 focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none text-left cursor-pointer transition shadow-xs kl-t-btn"
                     >
                       <span className="truncate">
                         {labelConfig.width === 65 && labelConfig.height === 45 ? t("65x45mm (Tem Kệ)") :
@@ -4632,7 +4616,7 @@ export default function App() {
                           onClick={() => setIsQuickSizeOpen(false)} 
                         />
                         
-                        <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-40 text-sm max-h-60 overflow-y-auto">
+                        <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-40 max-h-60 overflow-y-auto kl-t-group">
                           <button
                             type="button"
                             onClick={() => {
@@ -4645,7 +4629,7 @@ export default function App() {
                           >
                             <span>{t("65x45mm (Tem Kệ - Nhãn Siêu Thị)")}</span>
                             {labelConfig.width === 65 && labelConfig.height === 45 && (
-                              <span className="text-kiot-cyan font-bold text-sm">✓</span>
+                              <span className="text-kiot-cyan font-bold kl-t-base">✓</span>
                             )}
                           </button>
 
@@ -4661,7 +4645,7 @@ export default function App() {
                           >
                             <span>{t("75x100mm (Shipping Trung)")}</span>
                             {labelConfig.width === 75 && labelConfig.height === 100 && (
-                              <span className="text-kiot-cyan font-bold text-sm">✓</span>
+                              <span className="text-kiot-cyan font-bold kl-t-base">✓</span>
                             )}
                           </button>
 
@@ -4677,7 +4661,7 @@ export default function App() {
                           >
                             <span>{t("100x150mm (Shipping Lớn - TMĐT)")}</span>
                             {labelConfig.width === 100 && labelConfig.height === 150 && (
-                              <span className="text-kiot-cyan font-bold text-sm">✓</span>
+                              <span className="text-kiot-cyan font-bold kl-t-base">✓</span>
                             )}
                           </button>
 
@@ -4693,7 +4677,7 @@ export default function App() {
                           >
                             <span>{t("40x30mm (Nhãn Giá Bán)")}</span>
                             {labelConfig.width === 40 && labelConfig.height === 30 && (
-                              <span className="text-kiot-cyan font-bold text-sm">✓</span>
+                              <span className="text-kiot-cyan font-bold kl-t-base">✓</span>
                             )}
                           </button>
 
@@ -4709,7 +4693,7 @@ export default function App() {
                           >
                             <span>{t("50x30mm (Mã Tài Sản)")}</span>
                             {labelConfig.width === 50 && labelConfig.height === 30 && (
-                              <span className="text-kiot-cyan font-bold text-sm">✓</span>
+                              <span className="text-kiot-cyan font-bold kl-t-base">✓</span>
                             )}
                           </button>
 
@@ -4725,7 +4709,7 @@ export default function App() {
                           >
                             <span>{t("50x50mm (Mã QR Thanh Toán)")}</span>
                             {labelConfig.width === 50 && labelConfig.height === 50 && (
-                              <span className="text-kiot-cyan font-bold text-sm">✓</span>
+                              <span className="text-kiot-cyan font-bold kl-t-base">✓</span>
                             )}
                           </button>
                         </div>
@@ -4734,7 +4718,7 @@ export default function App() {
                   </div>
                       <div className="flex items-center gap-2 select-none no-print" data-testid="size-or-divider">
                         <span className="flex-1 h-px bg-slate-200" />
-                        <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">{t("Hoặc")}</span>
+                        <span className="font-black text-slate-400 uppercase tracking-wider kl-t-note">{t("Hoặc")}</span>
                         <span className="flex-1 h-px bg-slate-200" />
                       </div>
 
@@ -4752,18 +4736,18 @@ export default function App() {
                               className="sr-only peer"
                             />
                             <div className="w-8 h-4.5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
-                            <span className="ml-2.5 text-[12px] font-black text-slate-700">{t("Sử dụng tem Tomy phổ biến")}</span>
+                            <span className="ml-2.5 font-black text-slate-700 kl-t-group">{t("Sử dụng tem Tomy phổ biến")}</span>
                           </label>
                         </div>
 
                         {usePopularTomy && (
                           <div className="relative space-y-1 pt-0.5 select-none no-print">
-                            <label className="block text-[11px] text-slate-500 font-bold mb-0.5">{t("Chọn dòng tem Tomy:")}</label>
+                            <label className="block text-slate-500 font-bold mb-0.5 kl-t-label">{t("Chọn dòng tem Tomy:")}</label>
                             <div className="relative col-span-2">
                               <button
                                 type="button"
                                 onClick={() => setIsTomyDropdownOpen(!isTomyDropdownOpen)}
-                                className="w-full flex items-center justify-between pl-3 pr-2 py-1.5 text-[12px] bg-slate-50 border border-slate-250 hover:border-[#00B63E] rounded-lg text-slate-800 font-bold transition shadow-3xs cursor-pointer focus:ring-1 focus:ring-[#00B63E] text-left"
+                                className="w-full flex items-center justify-between pl-3 pr-2 py-1.5 bg-slate-50 border border-slate-250 hover:border-[#00B63E] rounded-lg text-slate-800 font-bold transition shadow-3xs cursor-pointer focus:ring-1 focus:ring-[#00B63E] text-left kl-t-btn"
                               >
                                 <span className="truncate">
                                   {TOMY_TEMPLATES_DATA.find(item => item.name === labelConfig.name)?.name || t("Bấm chọn dòng tem...")}
@@ -4781,7 +4765,7 @@ export default function App() {
                                       placeholder={t("Nhập mã Tomy (ví dụ: 138, 105, A4...)")}
                                       value={tomySearchQuery}
                                       onChange={(e) => setTomySearchQuery(e.target.value)}
-                                      className="w-full bg-transparent border-0 text-xs focus:ring-0 focus:outline-none font-bold text-slate-700"
+                                      className="w-full bg-transparent border-0 focus:ring-0 focus:outline-none font-bold text-slate-700 kl-t-value"
                                       onClick={(e) => e.stopPropagation()}
                                     />
                                     {tomySearchQuery && (
@@ -4808,7 +4792,7 @@ export default function App() {
 
                                       if (filtered.length === 0) {
                                         return (
-                                          <div className="py-4 px-3 text-xs text-slate-450 font-semibold text-center italic">
+                                          <div className="py-4 px-3 text-slate-450 font-semibold text-center italic kl-t-info">
                                             {t("Không tìm thấy dòng tem nào")}</div>
                                         );
                                       }
@@ -4820,18 +4804,14 @@ export default function App() {
                                             key={item.name}
                                             type="button"
                                             onClick={() => handleSelectTomyTemplate(item)}
-                                            className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                                              isSelected 
-                                                ? "bg-slate-100 text-[#00B63E] font-black" 
-                                                : "hover:bg-slate-50 text-slate-700 font-semibold"
-                                            }`}
+                                            className={`w-full text-left px-3 py-2 flex items-center justify-between transition-colors cursor-pointer ${ isSelected ? "bg-slate-100 text-[#00B63E] font-black" : "hover:bg-slate-50 text-slate-700 font-semibold" } kl-t-btn`}
                                           >
                                             <div className="flex flex-col">
                                               <span className="font-extrabold">{item.name}</span>
-                                              <span className="text-[10px] text-slate-400 font-medium">
+                                              <span className="text-slate-400 font-medium kl-t-note">
                                                 {t("Giấy {paperSize} • {rows} hàng x {cols} cột ({width}x{height} mm)", { paperSize: item.paperSize, rows: item.rows, cols: item.cols, width: item.width, height: item.height })}</span>
                                             </div>
-                                            {isSelected && <span className="text-[10px] bg-[#00B63E] text-white px-1 py-0.5 rounded font-black shrink-0 ml-1.5">{t("Đã chọn")}</span>}
+                                            {isSelected && <span className="bg-[#00B63E] text-white px-1 py-0.5 rounded font-black shrink-0 ml-1.5 kl-t-chip">{t("Đã chọn")}</span>}
                                           </button>
                                         );
                                       });
@@ -4844,12 +4824,12 @@ export default function App() {
                         )}
                       </div>
                       <div className="flex items-baseline gap-1.5 select-none no-print" data-testid="size-block-1.2">
-                        <span className="text-[10.5px] font-black text-white bg-sky-500 rounded px-1.5 py-0.5">1.2</span>
-                        <span className="text-[12px] font-black text-slate-700">{t("Tùy chỉnh khổ tem")}</span>
+                        <span className="font-black text-white bg-sky-500 rounded px-1.5 py-0.5 kl-t-group">1.2</span>
+                        <span className="font-black text-slate-700 kl-t-group">{t("Tùy chỉnh khổ tem")}</span>
                       </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[13.5px] text-black font-bold mb-1">{t("Chiều rộng (mm)")}</label>
+                      <label className="block text-black font-bold mb-1 kl-t-label">{t("Chiều rộng (mm)")}</label>
                       <div className="relative">
                         <input
                           id="width-input"
@@ -4872,14 +4852,14 @@ export default function App() {
                             setSizeError(null);
                             setWidthInput(String(labelConfig.width));
                           }}
-                          className="w-full pl-2 pr-7 py-1.5 text-[13.5px] bg-white border border-gray-300 rounded-lg text-black font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                          className="w-full pl-2 pr-7 py-1.5 bg-white border border-gray-300 rounded-lg text-black font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none kl-t-value"
                         />
-                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
+                        <span className="absolute right-2 top-2 text-gray-400 font-extrabold select-none kl-t-note">mm</span>
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[13.5px] text-black font-bold mb-1">{t("Chiều cao (mm)")}</label>
+                      <label className="block text-black font-bold mb-1 kl-t-label">{t("Chiều cao (mm)")}</label>
                       <div className="relative">
                         <input
                           id="height-input"
@@ -4901,15 +4881,15 @@ export default function App() {
                             setSizeError(null);
                             setHeightInput(String(labelConfig.height));
                           }}
-                          className="w-full pl-2 pr-7 py-1.5 text-[13.5px] bg-white border border-gray-300 rounded-lg text-black font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                          className="w-full pl-2 pr-7 py-1.5 bg-white border border-gray-300 rounded-lg text-black font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none kl-t-value"
                         />
-                        <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">mm</span>
+                        <span className="absolute right-2 top-2 text-gray-400 font-extrabold select-none kl-t-note">mm</span>
                       </div>
                     </div>
                   </div>
 
                   {sizeError && (
-                    <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1">
+                    <p className="font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 kl-t-note">
                       ⚠️ {sizeError}
                     </p>
                   )}
@@ -4918,7 +4898,7 @@ export default function App() {
 
                 {/* VIỀN TEM & BO GÓC */}
                 <section data-tour="border" className="space-y-3.5 pt-4 border-t border-gray-150">
-                  <h2 className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider flex items-center space-x-2 select-none">
+                  <h2 className="font-bold text-[#64748B] uppercase tracking-wider flex items-center space-x-2 select-none kl-t-section">
                     <CheckSquare className="w-3.5 h-3.5 text-kiot-cyan" />
                     <span>{t("Viền tem & Bo góc")}</span>
                   </h2>
@@ -4933,25 +4913,25 @@ export default function App() {
                         className="sr-only peer"
                       />
                       <div className="w-8 h-4.5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
-                      <span className="ml-2.5 text-[12px] font-black text-slate-700">{t("Viền tem nhãn")}</span>
+                      <span className="ml-2.5 font-black text-slate-700 kl-t-group">{t("Viền tem nhãn")}</span>
                     </label>
                   </div>
 
                   {sheetConfig.showBorder && (
-                    <div className="grid grid-cols-2 gap-3 text-xs pl-6 transition-all duration-150">
+                    <div className="grid grid-cols-2 gap-3 pl-6 transition-all duration-150 kl-t-info">
                       <div>
-                        <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Hình dáng viền")}</label>
+                        <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Hình dáng viền")}</label>
                         <select
                           value={sheetConfig.borderRadius === 0 ? "square" : "rounded"}
                           onChange={(e) => setSheetConfig(prev => ({ ...prev, borderRadius: e.target.value === "square" ? 0 : 2 }))}
-                          className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan"
+                          className="w-full bg-white border border-gray-300 rounded-lg p-1.5 outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan kl-t-value"
                         >
                           <option value="square">{t("Vuông góc")}</option>
                           <option value="rounded">{t("Bo tròn")}</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Độ bo góc (Radius)")}</label>
+                        <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Độ bo góc (Radius)")}</label>
                         <input
                           id="border-radius-input"
                           type="text"
@@ -4975,11 +4955,11 @@ export default function App() {
                               setBorderRadiusInput(String(parsed));
                             }
                           }}
-                          className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold disabled:opacity-50"
+                          className="w-full bg-white border border-gray-300 rounded-lg p-1.5 outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold disabled:opacity-50 kl-t-note"
                         />
                       </div>
                       <div className="col-span-2">
-                        <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Màu đường viền")}</label>
+                        <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Màu đường viền")}</label>
                         <div className="flex items-center space-x-2">
                           <input
                             type="color"
@@ -4991,7 +4971,7 @@ export default function App() {
                             type="text"
                             value={sheetConfig.borderColor || "#9ca3af"}
                             onChange={(e) => setSheetConfig(prev => ({ ...prev, borderColor: e.target.value }))}
-                            className="w-28 px-2 py-1.5 text-xs border border-gray-200 rounded-md focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan focus:outline-none bg-white font-mono text-slate-800 font-bold"
+                            className="w-28 px-2 py-1.5 border border-gray-200 rounded-md focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan focus:outline-none bg-white font-mono text-slate-800 font-bold kl-t-value"
                             placeholder="#9ca3af"
                           />
                           <div className="flex space-x-1">
@@ -5015,7 +4995,7 @@ export default function App() {
                         </div>
                       </div>
                       <div className="col-span-2">
-                        <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Độ dày nét kẻ viền (px)")}</label>
+                        <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Độ dày nét kẻ viền (px)")}</label>
                         <input
                           type="range"
                           min={1}
@@ -5025,7 +5005,7 @@ export default function App() {
                           onChange={(e) => setSheetConfig(prev => ({ ...prev, borderWidth: parseInt(e.target.value) || 1 }))}
                           className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer mt-1"
                         />
-                        <div className="flex justify-between text-[10.5px] text-gray-500 font-bold mt-1 select-none">
+                        <div className="flex justify-between text-gray-500 font-bold mt-1 select-none kl-t-note">
                           <span>{t("Mỏng (1px)")}</span>
                           <span>{t("Dày ({borderWidth}px)", { borderWidth: sheetConfig.borderWidth })}</span>
                           <span>{t("Dày nhất (4px)")}</span>
@@ -5057,13 +5037,9 @@ export default function App() {
                     title={t("Cấu hình kích thước khổ giấy văn phòng (A4/A5) hoặc thiết lập cuộn tem nhiệt")}
                   >
                     <div className="flex items-center space-x-2.5">
-                      <span className={`px-2 py-0.5 rounded font-extrabold text-[10px] tracking-wide shrink-0 transition-colors border ${
-                        isStep2Expanded ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-100 text-indigo-800 border-indigo-200"
-                      }`}>
+                      <span className={`px-2 py-0.5 rounded font-extrabold tracking-wide shrink-0 transition-colors border ${ isStep2Expanded ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-100 text-indigo-800 border-indigo-200" } kl-t-chip`}>
                         {t("BƯỚC 2")}</span>
-                      <span className={`font-extrabold text-[12.5px] uppercase tracking-wider transition-colors font-sans ${
-                        isStep2Expanded ? "text-indigo-950" : "text-indigo-900 group-hover:text-indigo-950"
-                      }`}>
+                      <span className={`font-extrabold uppercase tracking-wider transition-colors font-sans ${ isStep2Expanded ? "text-indigo-950" : "text-indigo-900 group-hover:text-indigo-950" } kl-t-step`}>
                         {t("Thiết lập khổ giấy và máy in")}</span>
                     </div>
                     <div className={`transition-transform duration-150 ${isStep2Expanded ? "rotate-180 text-indigo-600" : "text-indigo-500 group-hover:text-indigo-600"}`}>
@@ -5074,11 +5050,11 @@ export default function App() {
                    {isStep2Expanded && (
                     <div className="p-3 bg-white border border-slate-150 rounded-xl space-y-4 shadow-3xs">
                       {isTomyLayout && (
-                        <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11.5px] rounded-lg font-semibold flex items-start space-x-1.5 shadow-3xs animate-fadeIn no-print" data-testid="tomy-layout-note">
-                          <span className="text-sm mt-0.5">⚡</span>
+                        <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg font-semibold flex items-start space-x-1.5 shadow-3xs animate-fadeIn no-print kl-t-info" data-testid="tomy-layout-note">
+                          <span className="mt-0.5 kl-t-base">⚡</span>
                           <div className="flex-1">
-                            <span className="text-emerald-950 font-extrabold block text-xs">{t("Bố cục trang đã được cập nhật theo mẫu Tomy ở BƯỚC 1.")}</span>
-                            <span className="text-emerald-700 text-[10.5px] leading-tight block mt-0.5"><strong className="text-emerald-950 font-bold">{labelConfig.name}</strong></span>
+                            <span className="text-emerald-950 font-extrabold block kl-t-group">{t("Bố cục trang đã được cập nhật theo mẫu Tomy ở BƯỚC 1.")}</span>
+                            <span className="text-emerald-700 leading-tight block mt-0.5 kl-t-note"><strong className="text-emerald-950 font-bold">{labelConfig.name}</strong></span>
                           </div>
                         </div>
                       )}
@@ -5086,11 +5062,11 @@ export default function App() {
                       {/* 1. PRINT MODE SELECTOR (ẩn khi dùng mẫu Tomy ở BƯỚC 1) */}
                       {!isTomyLayout && (
                       <section className="space-y-2.5" data-tour="mode">
-                        <h2 className="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center space-x-1.5 select-none mb-1">
+                        <h2 className="font-black text-slate-500 uppercase tracking-widest flex items-center space-x-1.5 select-none mb-1 kl-t-section">
                           <Grid3X3 className="w-3.5 h-3.5 text-slate-400" />
                           <span>{t("Khổ giấy và máy in")}</span>
                         </h2>
-                  <div className="grid grid-cols-2 gap-3 text-[12px]">
+                  <div className="grid grid-cols-2 gap-3 kl-t-note">
                     <button
                       type="button"
                       onClick={() => setSheetConfig(prev => ({ ...prev, mode: 'thermal', rowGap: 0 }))}
@@ -5101,10 +5077,10 @@ export default function App() {
                       }`}
                       title={t("Sử dụng máy in nhãn chuyên dụng / máy in chuyển nhiệt in 1 nhãn liên tiếp trên cuộn giấy dán.")}
                     >
-                      <span className="text-base shrink-0">📠</span>
+                      <span className="shrink-0 kl-t-base">📠</span>
                       <div className="min-w-0 flex-1">
-                        <p className="font-extrabold text-[12.5px] leading-tight text-slate-800">{t("In nhãn cuộn")}</p>
-                        <p className="text-[10px] text-slate-400 font-medium truncate mt-1">Xprinter/Zebra...</p>
+                        <p className="font-extrabold leading-tight text-slate-800 kl-t-group">{t("In nhãn cuộn")}</p>
+                        <p className="text-slate-400 font-medium truncate mt-1 kl-t-note">Xprinter/Zebra...</p>
                       </div>
                     </button>
                     <button
@@ -5117,10 +5093,10 @@ export default function App() {
                       }`}
                       title={t("Sử dụng máy in văn phòng tiêu chuẩn (A4/A5...). Nhãn được sắp xếp thành mạng lưới cột/hàng trên tờ giấy dán.")}
                     >
-                      <span className="text-base shrink-0">🖨️</span>
+                      <span className="shrink-0 kl-t-base">🖨️</span>
                       <div className="min-w-0 flex-1">
-                        <p className="font-extrabold text-[12.5px] leading-tight text-slate-800">{t("In văn phòng")}</p>
-                        <p className="text-[10px] text-slate-400 font-medium truncate mt-1">{t("Giấy Decal A4/A5")}</p>
+                        <p className="font-extrabold leading-tight text-slate-800 kl-t-group">{t("In văn phòng")}</p>
+                        <p className="text-slate-400 font-medium truncate mt-1 kl-t-note">{t("Giấy Decal A4/A5")}</p>
                       </div>
                     </button>
                   </div>
@@ -5131,11 +5107,11 @@ export default function App() {
                   <>
                     {isTomyLayout && (
                       <section className="border-b border-gray-150 pb-4 space-y-2" data-testid="tomy-orientation">
-                        <label className="block text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">{t("Chiều giấy")}</label>
+                        <label className="block font-black text-[#475569] uppercase tracking-wider select-none kl-t-label">{t("Chiều giấy")}</label>
                         <select
                           value={sheetConfig.orientation}
                           onChange={(e) => setSheetConfig(prev => ({ ...prev, orientation: e.target.value as any }))}
-                          className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan"
+                          className="w-full bg-white border border-gray-300 rounded-lg p-1.5 outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan kl-t-value"
                         >
                           <option value="portrait">{t("Khổ dọc")}</option>
                           <option value="landscape">{t("Khổ ngang")}</option>
@@ -5144,15 +5120,15 @@ export default function App() {
                     )}
                     {!isTomyLayout && (<>
                     <section className="border-b border-gray-150 pb-4 space-y-3.5" data-tour="paper-size">
-                      <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
+                      <h2 className="font-black text-[#475569] uppercase tracking-wider select-none kl-t-section">
                         {t("Khổ giấy văn phòng")}</h2>
-                      <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="grid grid-cols-2 gap-3 kl-t-info">
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Khổ giấy")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Khổ giấy")}</label>
                           <select
                             value={sheetConfig.paperSize}
                             onChange={(e) => setSheetConfig(prev => ({ ...prev, paperSize: e.target.value as any }))}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan"
+                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan kl-t-value"
                           >
                             <option value="A4">A4 (210x297mm)</option>
                             <option value="A5">A5 (148x210mm)</option>
@@ -5161,11 +5137,11 @@ export default function App() {
                         </div>
 
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Chiều giấy")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Chiều giấy")}</label>
                           <select
                             value={sheetConfig.orientation}
                             onChange={(e) => setSheetConfig(prev => ({ ...prev, orientation: e.target.value as any }))}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan"
+                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 outline-none cursor-pointer text-slate-800 font-bold focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan kl-t-value"
                           >
                             <option value="portrait">{t("Khổ dọc")}</option>
                             <option value="landscape">{t("Khổ ngang")}</option>
@@ -5174,9 +5150,9 @@ export default function App() {
                       </div>
 
                       {sheetConfig.paperSize === 'custom' && (
-                        <div className="grid grid-cols-2 gap-3 text-xs">
+                        <div className="grid grid-cols-2 gap-3 kl-t-info">
                           <div>
-                            <label className="block text-[11px] text-slate-500 font-bold mb-1">{t("Ch.rộng giấy")}</label>
+                            <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Ch.rộng giấy")}</label>
                             <UnitMmInput
                             id="custom-width-input"
                             valueMm={sheetConfig.customWidth || 210}
@@ -5186,7 +5162,7 @@ export default function App() {
                           />
                           </div>
                           <div>
-                            <label className="block text-[11px] text-slate-500 font-bold mb-1">{t("Ch.cao giấy")}</label>
+                            <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Ch.cao giấy")}</label>
                             <UnitMmInput
                             id="custom-height-input"
                             valueMm={sheetConfig.customHeight || 297}
@@ -5201,11 +5177,11 @@ export default function App() {
 
                     {/* 3. BỐ CỤC LƯỚI */}
                     <section className="border-b border-gray-150 pb-4 space-y-3.5" data-tour="layout">
-                      <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
+                      <h2 className="font-black text-[#475569] uppercase tracking-wider select-none kl-t-section">
                         {t("Bố cục tem nhãn")}</h2>
-                      <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="grid grid-cols-2 gap-3 kl-t-info">
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Số Cột")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Số Cột")}</label>
                           <input
                             id="cols-input"
                             type="text"
@@ -5228,11 +5204,11 @@ export default function App() {
                                 setColsInput("15");
                               }
                             }}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold kl-t-note"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Số Hàng")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Số Hàng")}</label>
                           <input
                             id="rows-input"
                             type="text"
@@ -5255,12 +5231,12 @@ export default function App() {
                                 setRowsInput("30");
                               }
                             }}
-                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 text-sm outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold"
+                            className="w-full bg-white border border-gray-300 rounded-lg p-1.5 outline-none font-mono focus:border-kiot-cyan text-slate-800 font-bold kl-t-note"
                           />
                         </div>
                       </div>
 
-                      <div className="p-3 border border-blue-100 bg-blue-50/25 text-[12px] text-blue-900 rounded-lg font-bold flex items-center justify-between shadow-2xs">
+                      <div className="p-3 border border-blue-100 bg-blue-50/25 text-blue-900 rounded-lg font-bold flex items-center justify-between shadow-2xs kl-t-info">
                         <span>{t("Số lượng tem tối đa trên trang:")+" "}<strong className="text-blue-600 font-black">{sheetConfig.cols * sheetConfig.rows} {t("tem")}</strong></span>
                       </div>
 
@@ -5277,7 +5253,7 @@ export default function App() {
                         const maxCols = Math.max(0, Math.floor((netW + sheetConfig.colGap) / (labelConfig.width + sheetConfig.colGap)));
                         const maxRows = Math.max(0, Math.floor((netH + sheetConfig.rowGap) / (labelConfig.height + sheetConfig.rowGap)));
                         return (
-                          <div className="p-2.5 border border-amber-200 bg-amber-50 text-[11.5px] text-amber-900 rounded-lg font-bold leading-snug" role="alert">
+                          <div className="p-2.5 border border-amber-200 bg-amber-50 text-amber-900 rounded-lg font-bold leading-snug kl-t-info" role="alert">
                             {t("⚠️ Lưới {cols} cột × {rows} hàng cần {v} × {v2} mm nhưng vùng in chỉ có {v3} × {v4} mm", { cols: sheetConfig.cols, rows: sheetConfig.rows, v: needW.toFixed(1), v2: needH.toFixed(1), v3: netW.toFixed(1), v4: netH.toFixed(1) })}{maxCols === 0 || maxRows === 0
                               ? t(" — tem {width} × {height} mm lớn hơn vùng in, hãy đổi khổ giấy, hướng giấy hoặc giảm lề.", { width: labelConfig.width, height: labelConfig.height })
                               : t(" — khổ giấy này chỉ đủ tối đa {maxCols} cột × {maxRows} hàng ({v} tem).", { maxCols, maxRows, v: maxCols * maxRows })}
@@ -5303,7 +5279,7 @@ export default function App() {
                             t("Khớp Lưới {cols}x{rows}", { cols: sheetConfig.cols, rows: sheetConfig.rows })
                           );
                         }}
-                        className="w-full py-2 bg-kiot-cyan hover:bg-sky-600 text-white rounded-lg text-[11.5px] font-black text-center select-none cursor-pointer transition border border-kiot-cyan flex items-center justify-center space-x-1.5 shadow-sm"
+                        className="w-full py-2 bg-kiot-cyan hover:bg-sky-600 text-white rounded-lg font-black text-center select-none cursor-pointer transition border border-kiot-cyan flex items-center justify-center space-x-1.5 shadow-sm kl-t-btn"
                         title={t("Tính toán kích thước Chiều rộng và Chiều cao của tem nhãn dán tối ưu nhất dựa theo lề giấy và khe hở, giúp nhãn khít khịt với tờ đề can in ấn sẵn.")}
                       >
                         ⚡ <span>{t("Khớp vừa nhãn vào lưới giấy")}</span>
@@ -5313,11 +5289,11 @@ export default function App() {
 
                     {/* 4. KHOẢNG CÁCH LỀ GIẤY */}
                     <section className="border-b border-gray-150 pb-4 space-y-3" data-tour="margin">
-                      <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
+                      <h2 className="font-black text-[#475569] uppercase tracking-wider select-none kl-t-section">
                         {t("Lề trang")}</h2>
-                      <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="grid grid-cols-2 gap-3 kl-t-info">
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề trái")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Lề trái")}</label>
                           <UnitMmInput
                             id="margin-left-input"
                             valueMm={sheetConfig.marginLeft}
@@ -5327,7 +5303,7 @@ export default function App() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề phải")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Lề phải")}</label>
                           <UnitMmInput
                             id="margin-right-input"
                             valueMm={sheetConfig.marginRight}
@@ -5337,7 +5313,7 @@ export default function App() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề trên")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Lề trên")}</label>
                           <UnitMmInput
                             id="margin-top-input"
                             valueMm={sheetConfig.marginTop}
@@ -5347,7 +5323,7 @@ export default function App() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Lề dưới")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Lề dưới")}</label>
                           <UnitMmInput
                             id="margin-bottom-input"
                             valueMm={sheetConfig.marginBottom}
@@ -5361,11 +5337,11 @@ export default function App() {
 
                     {/* 5. KHE HỞ GIỮA CÁC Ô */}
                     <section className="space-y-3" data-tour="gap">
-                      <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
+                      <h2 className="font-black text-[#475569] uppercase tracking-wider select-none kl-t-section">
                         {t("Khoảng cách giữa các tem")}</h2>
-                      <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="grid grid-cols-2 gap-3 kl-t-info">
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Khoảng cách cột")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Khoảng cách cột")}</label>
                           <UnitMmInput
                             id="col-gap-office-input"
                             valueMm={sheetConfig.colGap}
@@ -5375,7 +5351,7 @@ export default function App() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11.5px] text-slate-500 font-bold mb-1">{t("Khoảng cách hàng")}</label>
+                          <label className="block text-slate-500 font-bold mb-1 kl-t-label">{t("Khoảng cách hàng")}</label>
                           <UnitMmInput
                             id="row-gap-office-input"
                             valueMm={sheetConfig.rowGap}
@@ -5391,16 +5367,16 @@ export default function App() {
                 ) : (
                   <div className="space-y-4">
                     {/* INFO BOX */}
-                    <div className="p-3 bg-sky-50/50 border border-kiot-cyan/25 rounded-lg text-kiot-navy text-[12px] leading-relaxed shadow-xs">
-                      <p className="font-bold text-kiot-navy flex items-center mb-1 text-[12.5px]">
-                        <span className="mr-1.5 text-base">📠</span> {" "+t("Thiết lập khổ tem nhãn cuộn")}</p>
-                      <p className="text-[10.5px]">
+                    <div className="p-3 bg-sky-50/50 border border-kiot-cyan/25 rounded-lg text-kiot-navy leading-relaxed shadow-xs kl-t-note">
+                      <p className="font-bold text-kiot-navy flex items-center mb-1 kl-t-group">
+                        <span className="mr-1.5 kl-t-group">📠</span> {" "+t("Thiết lập khổ tem nhãn cuộn")}</p>
+                      <p className="kl-t-note">
                         {t("Dùng cho máy in mã vạch chuyên dụng in cuộn chuyển nhiệt. Hỗ trợ chia cột tem tự do và khoảng trống gap đứt dòng.")}</p>
                     </div>
 
                     {/* SET COLS */}
                     <div className="flex items-center gap-2" data-testid="roll-cols-row">
-                      <label htmlFor="cols-roll-input" className="text-[11px] text-slate-900 font-black uppercase tracking-wider select-none whitespace-nowrap">
+                      <label htmlFor="cols-roll-input" className="text-slate-900 font-black uppercase tracking-wider select-none whitespace-nowrap kl-t-group">
                         {t("Thiết lập số tem")}</label>
                       <input
                           id="cols-roll-input"
@@ -5424,16 +5400,16 @@ export default function App() {
                               setColsInput("20");
                             }
                           }}
-                          className="w-16 px-2 py-1.5 text-[13.5px] bg-white border border-gray-300 rounded-lg text-black font-bold font-mono text-center focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                          className="w-16 px-2 py-1.5 bg-white border border-gray-300 rounded-lg text-black font-bold font-mono text-center focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none kl-t-value"
                           placeholder={t("Nhập số tem ví dụ: 1, 2, 3, 4...")}
                         />
-                      <span className="text-[12px] font-extrabold text-slate-600 select-none whitespace-nowrap">{t("/ 1 hàng")}</span>
+                      <span className="font-extrabold text-slate-600 select-none whitespace-nowrap kl-t-value">{t("/ 1 hàng")}</span>
                     </div>
 
                     {/* BỀ RỘNG CUỘN + KHOẢNG GIỮA TEM (cùng một hàng) */}
                     <div className="grid grid-cols-2 gap-2.5" data-testid="roll-width-gap-row">
                       <div className="space-y-1">
-                        <label htmlFor="roll-width-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                        <label htmlFor="roll-width-input" className="text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1 kl-t-label">
                           <span>{t("Bề rộng cuộn tem")}</span>
                           <InfoTooltip content={t("Tổng chiều rộng của cuộn giấy. Khi nhập số này, lề 2 bên sẽ tự động tính toán ngược lại.")} />
                         </label>
@@ -5454,7 +5430,7 @@ export default function App() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label htmlFor="col-gap-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                        <label htmlFor="col-gap-input" className="text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1 kl-t-label">
                           <span>{t("Khoảng giữa tem")}</span>
                           <InfoTooltip content={t("Khoảng hở ngang giữa các tem cạnh nhau trên cùng một dòng.")} />
                         </label>
@@ -5471,7 +5447,7 @@ export default function App() {
                     {/* LỀ TRÁI + LỀ PHẢI (cùng một hàng) */}
                     <div className="grid grid-cols-2 gap-2.5" data-testid="roll-margins-row">
                       <div className="space-y-1">
-                        <label htmlFor="roll-side-margin-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                        <label htmlFor="roll-side-margin-input" className="text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1 kl-t-label">
                           <span>{t("Lề trái")}</span>
                           <InfoTooltip content={t("Khoảng trống lề từ hai viền mép ngoài của phôi cuộn giấy đến viền ngoài của tem dán.")} />
                         </label>
@@ -5484,7 +5460,7 @@ export default function App() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label htmlFor="roll-margin-right-input" className="text-[10px] text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1">
+                        <label htmlFor="roll-margin-right-input" className="text-gray-500 font-bold uppercase tracking-wider select-none flex items-center gap-1 kl-t-label">
                           <span>{t("Lề phải")}</span>
                         </label>
                         <UnitMmInput
@@ -5504,9 +5480,9 @@ export default function App() {
                         const totalLabelWidth = Math.round((colCount * labelConfig.width + actualGaps) * 10) / 10;
                         if (sheetConfig.mode === "thermal" && desiredRollWidth < totalLabelWidth) {
                           return (
-                            <div className="mt-2.5 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-[11px] leading-relaxed">
+                            <div className="mt-2.5 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 leading-relaxed kl-t-note">
                               <p className="flex items-center text-amber-955 font-black mb-1 select-none">
-                                <span className="mr-1.5 text-xs text-amber-600">⚠️</span> {" "+t("Cảnh báo kích thước")}</p>
+                                <span className="mr-1.5 text-amber-600 kl-t-note">⚠️</span> {" "+t("Cảnh báo kích thước")}</p>
                               <span>
                                 {t("Bề rộng cuộn tem (")}<strong>{desiredRollWidth}mm</strong>{t(") đang nhỏ hơn tổng chiều rộng hàng tem dán (")}<strong>{totalLabelWidth}mm</strong>{t("). Vui lòng điều chỉnh lại bề rộng cuộn tem lớn hơn!")}</span>
                             </div>
@@ -5529,7 +5505,7 @@ export default function App() {
                           t("Khớp Cuộn {cols} Tem", { cols: sheetConfig.cols })
                         );
                       }}
-                      className="w-full py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white rounded text-[11px] font-bold text-center select-none cursor-pointer transition border border-kiot-cyan flex items-center justify-center space-x-1 shadow-xs font-sans"
+                      className="w-full py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white rounded font-bold text-center select-none cursor-pointer transition border border-kiot-cyan flex items-center justify-center space-x-1 shadow-xs font-sans kl-t-btn"
                       title={t("Tính toán kích thước Chiều rộng của tem nhãn dán tối ưu nhất dựa theo số cột tem và khoảng cách để khít với cuộn decal.")}
                     >
                       ⚡ <span>{t("Khớp vừa khổ giấy")}</span>
@@ -5553,15 +5529,11 @@ export default function App() {
                     title={t("Nhận diện mẫu tem thông minh bằng AI từ ảnh chụp hoặc sao chép")}
                   >
                     <div className="flex items-center space-x-2.5 font-sans">
-                      <span className={`px-2 py-0.5 rounded font-extrabold text-[10px] tracking-wide shrink-0 transition-colors border flex items-center space-x-1 ${
-                        isAiRecognizerExpanded ? "bg-orange-600 text-white border-orange-700" : "bg-orange-100 text-orange-800 border-orange-200"
-                      }`}>
+                      <span className={`px-2 py-0.5 rounded font-extrabold tracking-wide shrink-0 transition-colors border flex items-center space-x-1 ${ isAiRecognizerExpanded ? "bg-orange-600 text-white border-orange-700" : "bg-orange-100 text-orange-800 border-orange-200" } kl-t-chip`}>
                         <Sparkles className="w-3 h-3" />
                         <span>{t("NÂNG CAO")}</span>
                       </span>
-                      <span className={`font-extrabold text-[12.5px] uppercase tracking-wider transition-colors leading-none ${
-                        isAiRecognizerExpanded ? "text-orange-955" : "text-orange-900 group-hover:text-orange-955"
-                      }`}>
+                      <span className={`font-extrabold uppercase tracking-wider transition-colors leading-none ${ isAiRecognizerExpanded ? "text-orange-955" : "text-orange-900 group-hover:text-orange-955" } kl-t-step`}>
                         {t("Nhận diện mẫu tem AI")}</span>
                     </div>
                     <div className={`transition-transform duration-150 ${isAiRecognizerExpanded ? "rotate-180 text-orange-600" : "text-orange-500 group-hover:text-orange-600"}`}>
@@ -5580,13 +5552,13 @@ export default function App() {
                       >
                         <div className="p-3 bg-white border border-slate-150 rounded-xl space-y-4 shadow-3xs">
                           {/* Compact secure config frame */}
-                          <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs">
+                          <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2 kl-t-info">
                             <div className="flex items-center justify-between">
-                              <span className="font-extrabold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
+                              <span className="font-extrabold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider kl-t-section">
                                 <Key className="w-3.5 h-3.5 text-orange-600" />
                                 <span>{t("Cấu hình Gemini API Key")}</span>
                               </span>
-                              <span className="text-[10px] text-orange-500 font-bold">{t("Tự động lưu")}</span>
+                              <span className="text-orange-500 font-bold kl-t-note">{t("Tự động lưu")}</span>
                             </div>
                             <div className="flex gap-2">
                               <div className="relative flex-1">
@@ -5603,7 +5575,7 @@ export default function App() {
                                     }
                                   }}
                                   placeholder={t("Dán API Key của bạn tại đây để dùng hạn ngạch riêng...")}
-                                  className="w-full pl-2 pr-8 py-1.5 text-xs bg-white border border-gray-300 rounded-md text-slate-800 font-medium font-mono focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+                                  className="w-full pl-2 pr-8 py-1.5 bg-white border border-gray-300 rounded-md text-slate-800 font-medium font-mono focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none kl-t-value"
                                 />
                                 <button
                                   type="button"
@@ -5629,14 +5601,14 @@ export default function App() {
                                     alert(t("✓ Đã xóa API Key cá nhân. Hệ thống sẽ sử dụng API của ứng dụng."));
                                   }
                                 }}
-                                className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-md text-[11px] font-extrabold select-none cursor-pointer transition border border-orange-600 shadow-sm shrink-0"
+                                className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-md font-extrabold select-none cursor-pointer transition border border-orange-600 shadow-sm shrink-0 kl-t-btn"
                               >
                                 {t("Lưu Key")}</button>
                             </div>
 
                             {/* Hướng dẫn cách lấy API Key chi tiết theo yêu cầu của người dùng */}
-                            <div className="bg-orange-50/70 border border-orange-100 rounded-lg p-2.5 space-y-1.5 text-[10px] text-orange-950 font-medium">
-                              <p className="font-extrabold text-[10.5px] text-orange-850 flex items-center gap-1">
+                            <div className="bg-orange-50/70 border border-orange-100 rounded-lg p-2.5 space-y-1.5 text-orange-950 font-medium kl-t-note">
+                              <p className="font-extrabold text-orange-850 flex items-center gap-1 kl-t-note">
                                 {t("🔑 Hướng dẫn cách lấy API Key:")}</p>
                               <ol className="list-decimal pl-3.5 space-y-1 leading-relaxed text-orange-900">
                                 <li>
@@ -5653,9 +5625,9 @@ export default function App() {
                                 <li>{t("Đăng nhập bằng")+" "}<strong>{t("tài khoản Google")}</strong> {" "+t("của bạn.")}</li>
                                 <li>{t("Click nút")+" "}<strong className="bg-orange-100 px-1 py-0.5 rounded text-orange-950">"Create API Key"</strong> {" "+t("(Tạo khóa API mới).")}</li>
                                 <li>{t("Chọn một Google Cloud Project bất kỳ rồi bấm")+" "}<strong className="bg-orange-100 px-1 py-0.5 rounded text-orange-950">"Create API key in existing project"</strong>.</li>
-                                <li>{t("Sao chép chuỗi mã (bắt đầu bằng")+" "}<code className="bg-slate-100 text-slate-800 px-1 font-mono text-[9px] rounded">AIzaSy...</code>{t(") và dán vào ô bên trên.")}</li>
+                                <li>{t("Sao chép chuỗi mã (bắt đầu bằng")+" "}<code className="bg-slate-100 text-slate-800 px-1 font-mono rounded kl-t-note">AIzaSy...</code>{t(") và dán vào ô bên trên.")}</li>
                               </ol>
-                              <p className="text-[9.5px] text-slate-500 font-bold leading-normal pt-1 border-t border-orange-100/60">
+                              <p className="text-slate-500 font-bold leading-normal pt-1 border-t border-orange-100/60 kl-t-note">
                                 💡 <strong>{t("Mẹo cực hay:")}</strong> {" "+t("Hệ thống tự động lưu Key của bạn vào trình duyệt ngay khi bạn dán/gõ. Hãy mở tab mới nếu đang chạy trong khung AI Studio để tránh các giới hạn bảo mật!")}</p>
                             </div>
                           </div>
@@ -5663,7 +5635,7 @@ export default function App() {
                           {/* Elegant Drag-and-Drop / Input Options */}
                           <div className="space-y-3">
                             {/* Hàng trên: 2 Lựa chọn cực kỳ đơn giản */}
-                            <div className="space-y-2 text-[11px] text-slate-600 font-bold">
+                            <div className="space-y-2 text-slate-600 font-bold kl-t-note">
                               {/* Dòng 1: Tải tệp ảnh từ máy tính */}
                               <div className="flex items-center justify-between gap-3 bg-slate-50/50 px-2.5 py-1.5 rounded-lg border border-slate-100">
                                 <span className="flex items-center gap-1.5">
@@ -5692,7 +5664,7 @@ export default function App() {
                                     };
                                     input.click();
                                   }}
-                                  className="px-2.5 py-1 bg-orange-600 hover:bg-orange-700 text-white rounded-md text-[10px] font-black select-none cursor-pointer transition border border-orange-600 shadow-3xs flex items-center gap-1 shrink-0"
+                                  className="px-2.5 py-1 bg-orange-600 hover:bg-orange-700 text-white rounded-md font-black select-none cursor-pointer transition border border-orange-600 shadow-3xs flex items-center gap-1 shrink-0 kl-t-btn-sm"
                                 >
                                   <CloudUpload className="w-3 h-3" />
                                   <span>{t("Chọn tệp ảnh")}</span>
@@ -5717,7 +5689,7 @@ export default function App() {
                                         setTimeout(() => setShowSuccessBadge(false), 3500);
                                       }
                                     }}
-                                    className="w-full px-2 py-1 text-[10px] font-semibold text-slate-800 bg-white border border-slate-200 rounded-md outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-550 placeholder-slate-400 truncate"
+                                    className="w-full px-2 py-1 font-semibold text-slate-800 bg-white border border-slate-200 rounded-md outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-550 placeholder-slate-400 truncate kl-t-value"
                                   />
                                   <button
                                     type="button"
@@ -5728,7 +5700,7 @@ export default function App() {
                                         setTimeout(() => setShowSuccessBadge(false), 3500);
                                       }
                                     }}
-                                    className="px-2 py-1 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 rounded-md text-[9px] font-black transition select-none cursor-pointer shrink-0"
+                                    className="px-2 py-1 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 rounded-md font-black transition select-none cursor-pointer shrink-0 kl-t-btn-sm"
                                   >
                                     {t("Lưu")}</button>
                                 </div>
@@ -5851,7 +5823,7 @@ export default function App() {
                               }`}
                             >
                               {showSuccessBadge && (
-                                <div className="absolute top-2 right-2 bg-emerald-500 text-white font-extrabold text-[9px] px-2 py-0.5 rounded-full flex items-center space-x-1 shadow-sm animate-bounce z-10">
+                                <div className="absolute top-2 right-2 bg-emerald-500 text-white font-extrabold px-2 py-0.5 rounded-full flex items-center space-x-1 shadow-sm animate-bounce z-10 kl-t-note">
                                   <span>{t("✓ Đã tải ảnh mẫu tem!")}</span>
                                 </div>
                               )}
@@ -5875,13 +5847,13 @@ export default function App() {
                                   >
                                     <X className="w-3 h-3" />
                                   </button>
-                                  <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-slate-900/80 backdrop-blur-xs text-white text-[8px] font-black px-2 py-0.5 rounded-full select-none shadow-sm pointer-events-none opacity-80 whitespace-nowrap">
+                                  <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-slate-900/80 backdrop-blur-xs text-white font-black px-2 py-0.5 rounded-full select-none shadow-sm pointer-events-none opacity-80 whitespace-nowrap kl-t-note">
                                     {t("Thả hoặc Ctrl + V để thay đổi")}</div>
                                 </div>
                               ) : (
                                 <div className="text-center select-none w-full flex flex-col items-center justify-center space-y-1">
                                   <CloudUpload className={`w-6 h-6 transition-colors ${isHoveringDropzone ? 'text-orange-600 animate-pulse' : 'text-slate-400'}`} />
-                                  <p className={`font-black text-xs transition-colors ${isHoveringDropzone ? 'text-orange-600' : 'text-slate-600'}`}>
+                                  <p className={`font-black transition-colors ${isHoveringDropzone ? 'text-orange-600' : 'text-slate-600'} kl-t-info`}>
                                     {isHoveringDropzone ? t("Sẵn sàng dán! Ấn Ctrl + V") : t("Kéo thả hoặc Dán ảnh (Ctrl + V)")}
                                   </p>
                                 </div>
@@ -5897,8 +5869,8 @@ export default function App() {
                                   <RefreshCw className="w-4 h-4 text-orange-600 animate-spin" />
                                 </div>
                                 <div className="flex-1 text-left min-w-0">
-                                  <p className="font-black text-orange-950 text-xs">{t("AI Gemini đang bóc tách mẫu tem...")}</p>
-                                  <p className="text-[10.5px] text-orange-700 font-medium leading-relaxed truncate mt-0.5">
+                                  <p className="font-black text-orange-950 kl-t-info">{t("AI Gemini đang bóc tách mẫu tem...")}</p>
+                                  <p className="text-orange-700 font-medium leading-relaxed truncate mt-0.5 kl-t-note">
                                     {aiStatusMessage || t("Đang kết nối tới máy chủ...")}
                                   </p>
                                 </div>
@@ -6080,11 +6052,7 @@ export default function App() {
                                   setIsAiAnalyzing(false);
                                 }
                               }}
-                              className={`w-full py-3 rounded-xl font-extrabold text-sm text-center select-none cursor-pointer transition border flex items-center justify-center space-x-2 shadow-md outline-none ${
-                                !aiImage || isAiAnalyzing
-                                  ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-                                  : "bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white border-orange-600 transform active:scale-[0.99]"
-                              }`}
+                              className={`w-full py-3 rounded-xl font-extrabold text-center select-none cursor-pointer transition border flex items-center justify-center space-x-2 shadow-md outline-none ${ !aiImage || isAiAnalyzing ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white border-orange-600 transform active:scale-[0.99]" } kl-t-group`}
                             >
                               <Sparkles className={`w-4 h-4 ${isAiAnalyzing ? "animate-pulse" : ""}`} />
                               <span>{t("⚡ Bắt đầu Phân tích mẫu tem AI")}</span>
@@ -6109,8 +6077,8 @@ export default function App() {
                       <div className="bg-amber-100 text-amber-800 p-2.5 rounded-full border border-amber-200/65 shadow-xs mb-2">
                         <Lock className="w-4 h-4 text-amber-600" />
                       </div>
-                      <p className="font-extrabold text-[11px] text-amber-950 uppercase tracking-widest text-center">{t("Bàn thiết kế tạm khóa")}</p>
-                      <p className="text-[10px] text-amber-900 text-center max-w-[210px] mt-1.5 font-medium leading-relaxed">
+                      <p className="font-extrabold text-amber-950 uppercase tracking-widest text-center kl-t-group">{t("Bàn thiết kế tạm khóa")}</p>
+                      <p className="text-amber-900 text-center max-w-[210px] mt-1.5 font-medium leading-relaxed kl-t-note">
                         {t("Vui lòng chuyển sang chế độ")+" "}<strong>{t("\"Bàn Thiết Kế (1 Tem)\"")}</strong> {" "+t("phía trên để chỉnh sửa nội dung hoặc thêm đối tượng mới!")}</p>
                     </div>
                   )}
@@ -6128,13 +6096,9 @@ export default function App() {
                       title={t("Cấu hình nội dung thiết kế, thêm văn bản, mã vạch, QR, ảnh nền, watermark")}
                     >
                       <div className="flex items-center space-x-2.5 font-sans">
-                        <span className={`px-2 py-0.5 rounded font-extrabold text-[10px] tracking-wide shrink-0 transition-colors border ${
-                          isStep3Expanded ? "bg-emerald-600 text-white border-emerald-700" : "bg-emerald-100 text-emerald-800 border-emerald-200"
-                        }`}>
+                        <span className={`px-2 py-0.5 rounded font-extrabold tracking-wide shrink-0 transition-colors border ${ isStep3Expanded ? "bg-emerald-600 text-white border-emerald-700" : "bg-emerald-100 text-emerald-800 border-emerald-200" } kl-t-chip`}>
                           {t("BƯỚC 3")}</span>
-                        <span className={`font-extrabold text-[12.5px] uppercase tracking-wider transition-colors leading-none ${
-                          isStep3Expanded ? "text-emerald-950" : "text-emerald-900 group-hover:text-emerald-950"
-                        }`}>
+                        <span className={`font-extrabold uppercase tracking-wider transition-colors leading-none ${ isStep3Expanded ? "text-emerald-950" : "text-emerald-900 group-hover:text-emerald-950" } kl-t-step`}>
                           {t("Thiết kế mẫu tem")}</span>
                       </div>
                       <div className={`transition-transform duration-150 ${isStep3Expanded ? "rotate-180 text-emerald-650" : "text-emerald-500 group-hover:text-emerald-600"}`}>
@@ -6149,7 +6113,7 @@ export default function App() {
                           <div className="grid grid-cols-1 gap-1.5">
                             <button
                               onClick={() => handleAddObject("text")}
-                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400 kl-t-btn"
                               title={t("Thêm một đoạn dòng văn bản mới ở giữa nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6163,7 +6127,7 @@ export default function App() {
 
                             <button
                               onClick={() => handleAddObject("barcode")}
-                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400 kl-t-btn"
                               title={t("Thêm một hình vẽ mã vạch chuẩn 1D ở giữa nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6177,7 +6141,7 @@ export default function App() {
 
                             <button
                               onClick={() => handleAddObject("qrcode")}
-                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400 kl-t-btn"
                               title={t("Thêm một hình vẽ mã QR code ở giữa nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6191,7 +6155,7 @@ export default function App() {
 
                             <button
                               onClick={() => setShowImageImportModal(true)}
-                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400 kl-t-btn"
                               title={t("Chèn logo, con dấu hoặc hình ảnh bất kỳ vào nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6205,7 +6169,7 @@ export default function App() {
 
                             <button
                               onClick={() => handleAddObject("shape", "line")}
-                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan text-[13px] font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400"
+                              className="group py-1.5 px-3 bg-white hover:bg-slate-50 border border-gray-200 hover:border-kiot-cyan text-kiot-charcoal hover:text-kiot-cyan font-extrabold rounded-lg transition duration-150 flex items-center justify-between cursor-pointer shadow-xs focus:ring-1 focus:ring-kiot-cyan focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:border-gray-200 disabled:text-gray-400 kl-t-btn"
                               title={t("Thêm nét kẻ ngang / dọc hoặc hình khối bất kỳ vào nhãn")}
                             >
                               <span className="flex items-center space-x-2">
@@ -6245,12 +6209,12 @@ export default function App() {
                         />
                         <div className="w-8 h-4.5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#00B63E]"></div>
                         <Palette className="ml-2.5 w-4 h-4 text-kiot-cyan" />
-                        <span className="ml-1.5 font-extrabold text-[12px] text-[#1E293B] uppercase tracking-wider font-sans">{t("Chế độ nền & Watermark")}</span>
+                        <span className="ml-1.5 font-extrabold text-[#1E293B] uppercase tracking-wider font-sans kl-t-section">{t("Chế độ nền & Watermark")}</span>
                       </label>
                     </div>
 
                     {showBgPanel && (
-                    <div className="space-y-3 pt-2 text-[13px] border-t border-slate-200/80">
+                    <div className="space-y-3 pt-2 border-t border-slate-200/80 kl-t-note">
                       {/* 1. Background Color selector */}
                       <div className="flex items-center justify-between">
                         <label className="font-bold text-[#475569] select-none">{t("Màu nền tem nhãn:")}</label>
@@ -6339,7 +6303,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => document.getElementById("bg-image-uploader")?.click()}
-                            className="flex-1 py-1.5 px-2.5 border border-dashed border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-kiot-cyan rounded font-bold text-center transition flex items-center justify-center space-x-1 cursor-pointer select-none text-[12.5px]"
+                            className="flex-1 py-1.5 px-2.5 border border-dashed border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-kiot-cyan rounded font-bold text-center transition flex items-center justify-center space-x-1 cursor-pointer select-none kl-t-btn"
                           >
                             <Upload className="w-3.5 h-3.5 shrink-0" />
                             <span className="truncate">{labelConfig.bgImage ? t("Thay ảnh nền") : t("Tải ảnh nền/Watermark")}</span>
@@ -6372,7 +6336,7 @@ export default function App() {
                           <div className="space-y-1 bg-slate-50 p-2 rounded border border-slate-100 animate-fadeIn">
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-slate-500">{t("Độ mờ ảnh (Watermark):")}</span>
-                              <span className="font-mono text-[10px] font-bold text-slate-750 bg-slate-200 px-1.5 py-0.5 rounded leading-tight select-none">
+                              <span className="font-mono font-bold text-slate-750 bg-slate-200 px-1.5 py-0.5 rounded leading-tight select-none kl-t-note">
                                 {Math.round((labelConfig.bgImageOpacity !== undefined ? labelConfig.bgImageOpacity : 0.3) * 100)}%
                               </span>
                             </div>
@@ -6408,7 +6372,7 @@ export default function App() {
                             />
                             <span className="leading-snug">
                               <span className="font-bold text-slate-700">{t("In ảnh nền")}</span>
-                              <span className="block text-[10.5px] text-slate-500">
+                              <span className="block text-slate-500 kl-t-note">
                                 {labelConfig.bgImagePrint !== false
                                   ? t("Ảnh nền được in cùng tem (PDF, ZPL, TSPL).")
                                   : t("Chỉ hiện khi thiết kế để định vị, không in ra tem.")}
@@ -6428,7 +6392,7 @@ export default function App() {
                                     bgImageSize: e.target.value as any
                                   });
                                 }}
-                                className="appearance-none pl-2.5 pr-7 py-1 bg-white border border-slate-250 rounded text-[11.5px] font-bold text-slate-700 focus:outline-none cursor-pointer"
+                                className="appearance-none pl-2.5 pr-7 py-1 bg-white border border-slate-250 rounded font-bold text-slate-700 focus:outline-none cursor-pointer kl-t-value"
                               >
                                 <option value="contain">{t("Co giãn vừa (Contain)")}</option>
                                 <option value="cover">{t("Lấp đầy (Cover)")}</option>
@@ -6469,9 +6433,9 @@ export default function App() {
                     >
                       <FileSpreadsheet className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className="font-extrabold text-[12.5px] text-emerald-800 uppercase tracking-wider group-hover:text-emerald-950 transition-colors font-sans truncate">
+                        <span className="font-extrabold text-emerald-800 uppercase tracking-wider group-hover:text-emerald-950 transition-colors font-sans truncate kl-t-step">
                           {t("LIÊN KẾT FILE DỮ LIỆU")}</span>
-                        <span className="text-[11px] text-emerald-650 font-bold select-none leading-none mt-0.5 w-max">
+                        <span className="text-emerald-650 font-bold select-none leading-none mt-0.5 w-max kl-t-note">
                           {t("In hàng loạt (Lựa chọn)")}</span>
                       </div>
                       <ChevronDown className={`w-4 h-4 text-emerald-600 shrink-0 transition-transform duration-150 ${isExcelExpanded ? "rotate-180" : ""}`} />
@@ -6480,10 +6444,10 @@ export default function App() {
                     {/* Direct Upload button or clean row count badge inside the header bar */}
                     <div className="flex items-center space-x-2 ml-2 shrink-0">
                       {!excelFileName ? (
-                        <span className="text-[10.5px] font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded select-none">
+                        <span className="font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded select-none kl-t-note">
                           {t("Chưa liên kết")}</span>
                       ) : (
-                        <div className="flex items-center space-x-1.5 bg-emerald-650 text-white px-2 py-1 rounded shadow-inner text-[11px] font-mono font-bold select-none">
+                        <div className="flex items-center space-x-1.5 bg-emerald-650 text-white px-2 py-1 rounded shadow-inner font-mono font-bold select-none kl-t-note">
                           <span>{t("✓ {length} dòng", { length: excelData.length })}</span>
                         </div>
                       )}
@@ -6491,8 +6455,8 @@ export default function App() {
                   </div>
 
                   {/* Format Notice block */}
-                  <div className="mt-3 pt-3 border-t border-emerald-250/20 text-[11.5px] text-emerald-800 flex items-start space-x-1.5 shadow-2xs select-none">
-                    <span className="shrink-0 bg-emerald-600 text-white font-extrabold text-[9.5px] px-1.5 py-0.5 rounded uppercase tracking-wide">
+                  <div className="mt-3 pt-3 border-t border-emerald-250/20 text-emerald-800 flex items-start space-x-1.5 shadow-2xs select-none kl-t-note">
+                    <span className="shrink-0 bg-emerald-600 text-white font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wide kl-t-chip">
                       NOTE
                     </span>
                     <span className="leading-relaxed font-bold text-emerald-950">
@@ -6500,7 +6464,7 @@ export default function App() {
                   </div>
 
                   {isExcelExpanded && (
-                    <div className="space-y-4 text-sm bg-white border border-emerald-100 rounded-md p-3.5 mt-3 shadow-inner">
+                    <div className="space-y-4 bg-white border border-emerald-100 rounded-md p-3.5 mt-3 shadow-inner kl-t-group">
                       
                       {/* 1. EXCEL UPLOADER PORT */}
                       <section className="space-y-2.5">
@@ -6545,13 +6509,13 @@ export default function App() {
                               }}
                               className="flex flex-col items-center justify-center border-2 border-dashed border-emerald-250/70 rounded-xl p-5 bg-slate-50/50 cursor-pointer hover:bg-emerald-50/25 hover:border-emerald-400 transition-all text-center space-y-3"
                             >
-                              <div className="px-4.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[12px] rounded-lg shadow-md flex items-center justify-center space-x-2 transition-all transform hover:scale-[1.02] select-none active:scale-[0.98]">
+                              <div className="px-4.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg shadow-md flex items-center justify-center space-x-2 transition-all transform hover:scale-[1.02] select-none active:scale-[0.98] kl-t-group">
                                 <Upload className="w-4 h-4 text-white" />
                                 <span>Upload file</span>
                               </div>
                               <div className="space-y-1 pb-1">
-                                <span className="text-[13px] font-extrabold text-slate-850 block">{t("Chọn tệp Excel từ máy")}</span>
-                                <span className="text-[11.5px] text-slate-500 font-extrabold block">{t("Hoặc kéo thả file vào vùng upload")}</span>
+                                <span className="font-extrabold text-slate-850 block kl-t-group">{t("Chọn tệp Excel từ máy")}</span>
+                                <span className="text-slate-500 font-extrabold block kl-t-note">{t("Hoặc kéo thả file vào vùng upload")}</span>
                               </div>
                             </label>
                             
@@ -6560,7 +6524,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={handleDownloadExcelTemplate}
-                                className="text-[11.5px] font-bold text-emerald-600 hover:text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer transition select-none"
+                                className="font-bold text-emerald-600 hover:text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer transition select-none kl-t-btn"
                               >
                                 {t("📥 Tải File Excel Mẫu để Điền Dữ Liệu")}</button>
                             </div>
@@ -6569,12 +6533,12 @@ export default function App() {
                           <div className="p-3.5 bg-emerald-50 border border-emerald-250/70 rounded-lg space-y-3 shadow-2xs">
                             <div className="flex items-start justify-between">
                               <div className="min-w-0 pr-2 flex-1">
-                                <p className="font-extrabold text-emerald-950 truncate text-[13px] flex items-center gap-1.5 leading-tight">
+                                <p className="font-extrabold text-emerald-950 truncate flex items-center gap-1.5 leading-tight kl-t-group">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                                   <span>{t("Đã liên kết dữ liệu Excel")}</span>
                                 </p>
-                                <p className="text-[11px] text-emerald-850 truncate font-black font-mono mt-1 border-b border-emerald-200/50 pb-1.5" title={excelFileName}>{excelFileName}</p>
-                                <p className="text-[11px] text-zinc-650 font-bold mt-2">
+                                <p className="text-emerald-850 truncate font-black font-mono mt-1 border-b border-emerald-200/50 pb-1.5 kl-t-note" title={excelFileName}>{excelFileName}</p>
+                                <p className="text-zinc-650 font-bold mt-2 kl-t-note">
                                   {t("Sẵn sàng in hàng loạt:")+" "}<span className="text-emerald-700 font-extrabold font-mono">{t("{length} dòng dữ liệu", { length: excelData.length })}</span>.
                                 </p>
                               </div>
@@ -6594,13 +6558,13 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={handleDirectExcelSync}
-                                  className="w-full text-[10.5px] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-1.5 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.98] cursor-pointer select-none border border-emerald-700"
+                                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-1.5 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.98] cursor-pointer select-none border border-emerald-700 kl-t-btn-sm"
                                   title={t("Tự động đồng bộ / làm mới tất cả thông tin trực tiếp từ tệp tin mà không hiển thị lại hộp thoại thoại")}
                                 >
                                   <RefreshCw className="w-3 h-3 text-white animate-[spin_10s_linear_infinite]" />
                                   <span>{t("Đồng bộ dữ liệu")}</span>
                                 </button>
-                                <p className="text-[9.5px] text-zinc-500 font-bold leading-normal pl-1.5 border-l border-emerald-400">
+                                <p className="text-zinc-500 font-bold leading-normal pl-1.5 border-l border-emerald-400 kl-t-note">
                                   {t("Hệ thống tự động phát hiện, cập nhật dữ liệu ngầm và giữ nguyên liên kết.")}</p>
                               </div>
 
@@ -6609,13 +6573,13 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={() => triggerExcelLoadDialog('new')}
-                                  className="w-full text-[10.5px] bg-white hover:bg-slate-50 text-slate-800 font-bold py-1.5 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 transition-all shadow-3xs active:scale-[0.98] border border-slate-300 cursor-pointer select-none"
+                                  className="w-full bg-white hover:bg-slate-50 text-slate-800 font-bold py-1.5 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 transition-all shadow-3xs active:scale-[0.98] border border-slate-300 cursor-pointer select-none kl-t-btn-sm"
                                   title={t("Thay đổi bằng file Excel hoàn toàn mới")}
                                 >
                                   <Upload className="w-3 h-3 text-zinc-650" />
                                   <span>{t("Cập nhật File mới")}</span>
                                 </button>
-                                <p className="text-[9.5px] text-zinc-500 font-bold leading-normal pl-1.5 border-l border-slate-300">
+                                <p className="text-zinc-500 font-bold leading-normal pl-1.5 border-l border-slate-300 kl-t-note">
                                   {t("Nếu chọn file khác, các liên kết tem với cột cũ sẽ bị xóa hết.")}</p>
                               </div>
 
@@ -6624,7 +6588,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={handleDownloadExcelTemplate}
-                                  className="w-full text-[10px] bg-emerald-100/60 hover:bg-emerald-100 text-emerald-800 font-extrabold py-1 px-2 rounded inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer select-none border border-emerald-200/50"
+                                  className="w-full bg-emerald-100/60 hover:bg-emerald-100 text-emerald-800 font-extrabold py-1 px-2 rounded inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer select-none border border-emerald-200/50 kl-t-btn-sm"
                                   title={t("Tải tệp Excel đang chạy trong mẫu thiết kế này")}
                                 >
                                   <Download className="w-2.5 h-2.5 text-emerald-700" />
@@ -6647,7 +6611,7 @@ export default function App() {
                         type="button"
                         onClick={handleFitObjectsToLabel}
                         disabled={objects.length === 0}
-                        className="w-full py-2.5 bg-gradient-to-r from-kiot-cyan to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white rounded-lg text-xs font-black text-center select-none cursor-pointer transition flex items-center justify-center space-x-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transform active:scale-[0.98]"
+                        className="w-full py-2.5 bg-gradient-to-r from-kiot-cyan to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white rounded-lg font-black text-center select-none cursor-pointer transition flex items-center justify-center space-x-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transform active:scale-[0.98] kl-t-btn"
                         title={t("Tự động co giãn tất cả đối tượng vừa vặn vào khổ tem và giữ nguyên vị trí cân đối")}
                       >
                         ⚡ <span>{t("Khớp vừa với nhãn")}</span>
@@ -6676,17 +6640,17 @@ export default function App() {
                 title={t("Nhấn để thiết lập số lượng bản in và thực hiện in nhãn")}
               >
                 <div className="flex items-center space-x-2.5">
-                  <span className="px-2 py-0.5 rounded font-extrabold text-[10px] tracking-wide shrink-0 border bg-white/20 text-white border-white/30 group-hover:bg-white/30 transition-colors">
+                  <span className="px-2 py-0.5 rounded font-extrabold tracking-wide shrink-0 border bg-white/20 text-white border-white/30 group-hover:bg-white/30 transition-colors kl-t-chip">
                     {t("BƯỚC 4")}</span>
                   <div className="flex items-center space-x-1.5">
                     <Printer className="w-4 h-4 animate-pulse select-none shrink-0 text-white" />
-                    <span className="font-extrabold text-[12.5px] uppercase tracking-wider font-sans text-white leading-none">
+                    <span className="font-extrabold uppercase tracking-wider font-sans text-white leading-none kl-t-step">
                       {t("IN TEM")}
                     </span>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-[10px] px-2 py-0.5 rounded font-black border font-mono transition-colors duration-150 bg-white/20 text-white border-white/30">
+                  <span className="px-2 py-0.5 rounded font-black border font-mono transition-colors duration-150 bg-white/20 text-white border-white/30 kl-t-chip">
                     {printQuantityMode === "constant" ? t("{printCopies} bản", { printCopies }) : t("Theo Excel")}
                   </span>
                   <div className={`transition-transform duration-150 text-white ${isPrintExpanded ? "rotate-180" : ""}`}>
@@ -6700,7 +6664,7 @@ export default function App() {
                 <div className="mx-3 mb-3 p-4 space-y-3.5 bg-white border border-gray-200 rounded-xl shadow-sm animate-fadeIn">
                   <div className="space-y-2 pb-1.5">
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider select-none">
+                      <label className="block font-black text-slate-500 uppercase tracking-wider select-none kl-t-group">
                         {t("CHẾ ĐỘ SỐ LƯỢNG IN")}</label>
                     </div>
 
@@ -6711,11 +6675,7 @@ export default function App() {
                         onClick={() => {
                           setPrintQuantityMode('constant');
                         }}
-                        className={`px-1.5 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                          printQuantityMode === 'constant'
-                            ? "bg-white text-kiot-navy shadow-xs border border-gray-250 font-extrabold"
-                            : "text-slate-500 hover:text-slate-800 font-semibold"
-                        }`}
+                        className={`px-1.5 py-2 font-bold rounded-lg transition-all cursor-pointer ${ printQuantityMode === 'constant' ? "bg-white text-kiot-navy shadow-xs border border-gray-250 font-extrabold" : "text-slate-500 hover:text-slate-800 font-semibold" } kl-t-btn`}
                       >
                         {t("Số lượng cố định")}</button>
                       <button
@@ -6724,24 +6684,18 @@ export default function App() {
                         onClick={() => {
                           setPrintQuantityMode('excel_column');
                         }}
-                        className={`px-1.5 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-0.5 ${
-                          excelData.length === 0
-                            ? "opacity-55 cursor-not-allowed text-slate-400 font-semibold"
-                            : printQuantityMode === 'excel_column'
-                            ? "bg-white text-emerald-700 shadow-xs border border-emerald-250 font-extrabold"
-                            : "text-slate-500 hover:text-slate-800 cursor-pointer font-semibold"
-                        }`}
+                        className={`px-1.5 py-2 font-bold rounded-lg transition-all flex items-center justify-center space-x-0.5 ${ excelData.length === 0 ? "opacity-55 cursor-not-allowed text-slate-400 font-semibold" : printQuantityMode === 'excel_column' ? "bg-white text-emerald-700 shadow-xs border border-emerald-250 font-extrabold" : "text-slate-500 hover:text-slate-800 cursor-pointer font-semibold" } kl-t-btn`}
                         title={excelData.length === 0 ? t("Hãy tải dữ liệu Excel trước") : t("Lấy số bản in theo cột Excel")}
                       >
                         <span>{t("SL theo file")}</span>
-                        {excelData.length === 0 && <span className="text-[8px] bg-slate-200 text-slate-500 px-1 rounded font-bold">{t("Khóa")}</span>}
+                        {excelData.length === 0 && <span className="bg-slate-200 text-slate-500 px-1 rounded font-bold kl-t-micro">{t("Khóa")}</span>}
                       </button>
                     </div>
 
                     {/* Quantity configuration elements */}
                     {printQuantityMode === 'constant' ? (
                       <div className="space-y-1 pt-1">
-                        <label className="block text-[10px] text-slate-500 font-bold uppercase select-none mb-0.5">
+                        <label className="block text-slate-500 font-bold uppercase select-none mb-0.5 kl-t-label">
                           {t("Nhập số bản sao cần in:")}</label>
                         <div className="relative">
                           <input
@@ -6765,21 +6719,21 @@ export default function App() {
                                 setPrintCopiesInput(String(val));
                               }
                             }}
-                            className="w-full pl-2 pr-8 py-1.5 text-sm bg-white border border-gray-300 rounded-lg text-slate-800 font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none"
+                            className="w-full pl-2 pr-8 py-1.5 bg-white border border-gray-300 rounded-lg text-slate-800 font-bold font-mono focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none kl-t-note"
                           />
-                          <span className="absolute right-2 top-2 text-[11px] text-gray-400 font-extrabold select-none">{t("bản")}</span>
+                          <span className="absolute right-2 top-2 text-gray-400 font-extrabold select-none kl-t-note">{t("bản")}</span>
                         </div>
                       </div>
                     ) : (
                       <div className="space-y-1.5 pt-1">
                         {excelData.length > 0 ? (
                           <>
-                            <label className="block text-[10px] text-slate-500 font-bold uppercase select-none mb-0.5">
+                            <label className="block text-slate-500 font-bold uppercase select-none mb-0.5 kl-t-label">
                               {t("Chọn cột số lượng từ Excel:")}</label>
                             <select
                               value={printQuantityColumn || ""}
                               onChange={(e) => setPrintQuantityColumn(e.target.value || null)}
-                              className="w-full text-xs font-extrabold font-mono py-1.5 px-2 bg-white border border-gray-300 rounded-lg text-slate-800 focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none cursor-pointer"
+                              className="w-full font-extrabold font-mono py-1.5 px-2 bg-white border border-gray-300 rounded-lg text-slate-800 focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan outline-none cursor-pointer kl-t-value"
                             >
                               <option value="">{t("-- Tự động in mỗi dòng 1 tem --")}</option>
                               {numericExcelColumns.map((col) => (
@@ -6788,10 +6742,10 @@ export default function App() {
                               ))}
                             </select>
                             {numericExcelColumns.length === 0 ? (
-                              <span className="block text-[10px] text-amber-950 font-semibold leading-normal bg-amber-50 p-1.5 rounded-md border border-amber-200 mt-1">
+                              <span className="block text-amber-950 font-semibold leading-normal bg-amber-50 p-1.5 rounded-md border border-amber-200 mt-1 kl-t-note">
                                 {t("⚠️ Không tìm thấy cột số lượng phù hợp. Đảm bảo Excel chứa cột SL / Số lượng dạng số.")}</span>
                             ) : (
-                              <span className="block text-[10px] text-emerald-700 font-semibold leading-relaxed bg-emerald-50 p-1 rounded-md border border-emerald-150 mt-1">
+                              <span className="block text-emerald-700 font-semibold leading-relaxed bg-emerald-50 p-1 rounded-md border border-emerald-150 mt-1 kl-t-note">
                                 {printQuantityColumn
                                   ? t("In dựa vào cột: {printQuantityColumn}. Tổng in: {length} bản.", { printQuantityColumn, length: printManifest.length }) + ((printManifestData.skippedRows || 0) > 0 ? " " + t("Bỏ qua {n} dòng có SL = 0.", { n: printManifestData.skippedRows }) : "")
                                   : t("Mỗi dòng trong Excel sẽ được in đúng 1 bản. Tổng in: {length} bản.", { length: printManifest.length })}
@@ -6799,7 +6753,7 @@ export default function App() {
                             )}
                           </>
                         ) : (
-                          <div className="text-[10px] font-semibold text-yellow-850 bg-yellow-50 border border-yellow-250 p-1.5 rounded-md leading-normal">
+                          <div className="font-semibold text-yellow-850 bg-yellow-50 border border-yellow-250 p-1.5 rounded-md leading-normal kl-t-note">
                             {t("Cần liên kết file dữ liệu trước trong tab")+" "}<strong>{t("\"KHỔ TEM & GIẤY\"")}</strong>.
                           </div>
                         )}
@@ -6807,7 +6761,7 @@ export default function App() {
                     )}
 
                     {printLimitWarning && (
-                      <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-800 text-[11px] rounded-lg leading-relaxed font-semibold animate-pulse shadow-xs max-h-[140px] overflow-y-auto select-text font-sans">
+                      <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg leading-relaxed font-semibold animate-pulse shadow-xs max-h-[140px] overflow-y-auto select-text font-sans kl-t-note">
                         ⚠️ <span className="font-bold">{t("Cảnh báo an toàn:")}</span> {printLimitWarning}
                       </div>
                     )}
@@ -6816,7 +6770,7 @@ export default function App() {
                   {/* LƯU FILE IN SECTION FOR SMALL LABELS (BYPASS WEBVIEW SCALE LIMITATIONS) */}
                   <div className="pt-2.5 border-t border-slate-200/80 space-y-2.5 font-sans">
                     {/* THIẾT LẬP MỞ RỘNG (GOM TỐI ƯU IN NHIỆT & XẢ RAM / CACHE) */}
-                    <div className="bg-slate-50/90 rounded-xl border border-slate-200/80 overflow-hidden text-[10.5px] shadow-2xs">
+                    <div className="bg-slate-50/90 rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs kl-t-note">
                       <button
                         type="button"
                         onClick={() => setIsExtendedSettingsOpen(!isExtendedSettingsOpen)}
@@ -6824,10 +6778,10 @@ export default function App() {
                       >
                         <div className="flex items-center space-x-1.5 min-w-0">
                           <Settings className="w-3.5 h-3.5 text-kiot-cyan shrink-0" />
-                          <span className="uppercase tracking-wider text-[10px] text-slate-800">{t("Thiết lập mở rộng")}</span>
+                          <span className="uppercase tracking-wider text-slate-800 kl-t-group">{t("Thiết lập mở rộng")}</span>
                         </div>
                         <div className="flex items-center space-x-1 text-slate-400">
-                          <span className="text-[9px] font-medium text-slate-500">
+                          <span className="font-medium text-slate-500 kl-t-micro">
                             {isExtendedSettingsOpen ? t("Ẩn") : t("Hiện")}
                           </span>
                           {isExtendedSettingsOpen ? (
@@ -6843,7 +6797,7 @@ export default function App() {
                           {/* 1. TỐI ƯU IN NHIỆT (ĐƠN SẮC NÉT) */}
                           <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-200/60 shadow-2xs">
                             <div className="flex items-center space-x-1.5 min-w-0">
-                              <label htmlFor="sidebar-optimize-thermal-toggle" className="text-[10px] font-black text-slate-700 uppercase tracking-wide cursor-pointer select-none truncate">
+                              <label htmlFor="sidebar-optimize-thermal-toggle" className="font-black text-slate-700 uppercase tracking-wide cursor-pointer select-none truncate kl-t-group">
                                 {t("Tối ưu in nhiệt (Đơn sắc nét)")}</label>
                               <InfoTooltip content={
                                 <div>
@@ -6865,7 +6819,7 @@ export default function App() {
                           {/* Kiểu PDF: vector (khuyên dùng) hoặc ảnh (dự phòng) */}
                           <div className="p-2.5 bg-white border border-slate-200 rounded-lg space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
-                              <label htmlFor="sidebar-pdf-engine" className="text-[10px] font-black text-slate-700 uppercase tracking-wide select-none truncate">
+                              <label htmlFor="sidebar-pdf-engine" className="font-black text-slate-700 uppercase tracking-wide select-none truncate kl-t-group">
                                 {t("Kiểu PDF")}</label>
                               <select
                                 id="sidebar-pdf-engine"
@@ -6875,13 +6829,13 @@ export default function App() {
                                   setPdfEngine(v);
                                   safeLocalStorage.setItem("kiotlabel_pdf_engine", v);
                                 }}
-                                className="text-[10.5px] font-bold border border-slate-300 rounded px-1.5 py-1 bg-white"
+                                className="font-bold border border-slate-300 rounded px-1.5 py-1 bg-white kl-t-value"
                               >
                                 <option value="vector">{t("Vector (nét, nhẹ, nhanh)")}</option>
                                 <option value="raster">{t("Ảnh (dự phòng)")}</option>
                               </select>
                             </div>
-                            <p className="text-[10px] text-slate-500 leading-snug">
+                            <p className="text-slate-500 leading-snug kl-t-note">
                               {pdfEngine === "vector"
                                 ? t("Chữ, mã vạch, QR là nét vẽ thật (font Arial/Times khớp với bản thiết kế). Không phụ thuộc cỡ chữ tối thiểu của trình duyệt.")
                                 : t("Chụp màn hình thành ảnh, dùng khi PDF vector lệch bản thiết kế. Độ phân giải chọn ở ô bên dưới.")}
@@ -6890,7 +6844,7 @@ export default function App() {
 
                           {/* Độ phân giải PDF/PNG (chỉ dùng cho PDF ảnh và PNG) */}
                           <div className="flex items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg">
-                            <label htmlFor="sidebar-pdf-dpi" className="text-[10px] font-black text-slate-700 uppercase tracking-wide select-none truncate">
+                            <label htmlFor="sidebar-pdf-dpi" className="font-black text-slate-700 uppercase tracking-wide select-none truncate kl-t-group">
                               {t("Độ phân giải PDF/PNG")}</label>
                             <select
                               id="sidebar-pdf-dpi"
@@ -6900,7 +6854,7 @@ export default function App() {
                                 setPdfDpi(v);
                                 safeLocalStorage.setItem("kiotlabel_pdf_dpi", String(v));
                               }}
-                              className="text-[10.5px] font-bold border border-slate-300 rounded px-1.5 py-1 bg-white"
+                              className="font-bold border border-slate-300 rounded px-1.5 py-1 bg-white kl-t-value"
                             >
                               <option value={150}>{t("150 DPI (nhẹ)")}</option>
                               <option value={203}>{t("203 DPI (máy in 8 dot/mm)")}</option>
@@ -6911,19 +6865,19 @@ export default function App() {
                           </div>
 
                           {/* 2. BỘ LỌC GIẢI PHÓNG RAM & TỐI ƯU HIỆU NĂNG CHO IN ẤN DÀI HẠN */}
-                          <div className="p-2.5 bg-sky-50/50 border border-sky-100 rounded-lg space-y-2 text-[10.5px]">
+                          <div className="p-2.5 bg-sky-50/50 border border-sky-100 rounded-lg space-y-2 kl-t-note">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <span className="font-extrabold text-slate-700 uppercase tracking-wider text-[9.5px]">{t("Độ ổn định RAM/Bộ nhớ")}</span>
+                                <span className="font-extrabold text-slate-700 uppercase tracking-wider kl-t-note">{t("Độ ổn định RAM/Bộ nhớ")}</span>
                               </div>
-                              <span className="font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.5 rounded text-[10px]">
+                              <span className="font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.5 rounded kl-t-note">
                                 {t("Cache: {n} trang", { n: cachedPagesCount })}
                               </span>
                             </div>
                             
                             <div className="flex items-center justify-between">
-                              <label htmlFor="sidebar-auto-release-ram-toggle" className="text-[10px] font-bold text-slate-600 cursor-pointer select-none">
+                              <label htmlFor="sidebar-auto-release-ram-toggle" className="font-bold text-slate-600 cursor-pointer select-none kl-t-label">
                                 {t("Tự động xả RAM sau khi in")}</label>
                               <input
                                 id="sidebar-auto-release-ram-toggle"
@@ -6940,7 +6894,7 @@ export default function App() {
                                 clearCanvasMemory();
                                 alert(t("Đã giải phóng toàn bộ RAM cache ảnh thành công! Bộ nhớ trình duyệt đã được đưa về trạng thái tối ưu."));
                               }}
-                              className="w-full py-1 px-2 text-center text-[10px] font-extrabold text-white bg-kiot-cyan hover:bg-sky-600 transition-colors rounded-md cursor-pointer select-none active:scale-[0.98]"
+                              className="w-full py-1 px-2 text-center font-extrabold text-white bg-kiot-cyan hover:bg-sky-600 transition-colors rounded-md cursor-pointer select-none active:scale-[0.98] kl-t-btn-sm"
                               title={t("Giải phóng ngay lập tức toàn bộ bộ nhớ đệm GPU và RAM trình duyệt bằng cách dọn sạch các đối tượng canvas độ phân giải cao")}
                             >
                               {t("⚡ XẢ RAM & DỌN CACHED CANVASES")}</button>
@@ -6950,9 +6904,9 @@ export default function App() {
                     </div>
 
                     {desktop && (
-                      <div id="desktop-print-panel" className="rounded-xl border border-orange-200 bg-orange-50/70 p-2.5 space-y-2 text-[10.5px]">
+                      <div id="desktop-print-panel" className="rounded-xl border border-orange-200 bg-orange-50/70 p-2.5 space-y-2 kl-t-note">
                         <div className="flex items-center justify-between">
-                          <span className="font-extrabold text-slate-800 uppercase tracking-wider text-[10px]">{t("In trực tiếp ra máy in")}</span>
+                          <span className="font-extrabold text-slate-800 uppercase tracking-wider kl-t-group">{t("In trực tiếp ra máy in")}</span>
                           <button
                             type="button"
                             onClick={async () => {
@@ -6960,7 +6914,7 @@ export default function App() {
                               if (r.ok) { setDesktopPrinters(r.data || []); setDirectPrintMsg(null); }
                               else setDirectPrintMsg({ ok: false, text: r.error || t("Không đọc được danh sách máy in.") });
                             }}
-                            className="text-[9.5px] font-bold text-sky-700 hover:underline cursor-pointer"
+                            className="font-bold text-sky-700 hover:underline cursor-pointer kl-t-btn-sm"
                             title={t("Quét lại danh sách máy in của máy tính")}
                           >
                             {t("Làm mới")}</button>
@@ -6973,7 +6927,7 @@ export default function App() {
                             safeLocalStorage.setItem("kiotlabel_print_target", e.target.value);
                             setDirectPrintMsg(null);
                           }}
-                          className="w-full px-2 py-1.5 text-xs font-bold bg-white border border-gray-300 rounded-lg text-slate-800 focus:border-kiot-cyan focus:outline-none cursor-pointer"
+                          className="w-full px-2 py-1.5 font-bold bg-white border border-gray-300 rounded-lg text-slate-800 focus:border-kiot-cyan focus:outline-none cursor-pointer kl-t-value"
                         >
                           <option value={PDF_TARGET}>{t("💾 Lưu thành PDF (không in)")}</option>
                           {desktopPrinters.map((p) => (
@@ -6981,9 +6935,9 @@ export default function App() {
                           ))}
                         </select>
                         {effectivePrintTarget === PDF_TARGET ? (
-                          <p className="text-[9.5px] text-slate-600 leading-snug">{t("Xuất tệp PDF để lưu hoặc in bằng phần mềm khác.")}</p>
+                          <p className="text-slate-600 leading-snug kl-t-note">{t("Xuất tệp PDF để lưu hoặc in bằng phần mềm khác.")}</p>
                         ) : (
-                          <div id="desktop-mode-info" className="text-[9.5px] text-slate-600 leading-snug space-y-1">
+                          <div id="desktop-mode-info" className="text-slate-600 leading-snug space-y-1 kl-t-note">
                             <p title={printerProfile?.reason}>
                               <span className="font-black text-slate-800">{t("Tự chọn: {v}", { v: t(MODE_LABEL[printMode]) })}{printMode !== "sheet" ? ` · ${printDpi} DPI` : ""}</span>
                               {printerModes[effectivePrintTarget] ? t(" (do bạn chọn)") : ""}
@@ -6991,7 +6945,7 @@ export default function App() {
                               {!printerModes[effectivePrintTarget] && !isOfficeSheet && printerProfile ? ` · ${printerProfile.reason}` : ""}
                             </p>
                             {!isOfficeSheet && (
-                              <details id="desktop-mode-details" className="text-[9.5px]">
+                              <details id="desktop-mode-details" className="kl-t-note">
                                 <summary className="cursor-pointer font-bold text-sky-700 hover:underline select-none">{t("Đổi cách in")}</summary>
                                 <div className="grid grid-cols-2 gap-1 pt-1" role="radiogroup" aria-label={t("Cách in")}>
                                   {([[undefined, t("Tự động"), t("Theo máy in")], ["zpl", t("Lệnh ZPL"), t("Máy in Zebra")], ["tspl", t("Lệnh TSPL"), "TSC, Xprinter..."], ["sheet", t("Vẽ trang"), t("Mọi máy in")]] as const).map(([m, name, hint]) => (
@@ -7005,8 +6959,8 @@ export default function App() {
                                         printerModes[effectivePrintTarget] === m ? "bg-white border-orange-400 ring-1 ring-orange-300 text-slate-800" : "bg-white border-gray-200 text-slate-600 hover:border-gray-300"
                                       }`}
                                     >
-                                      <div className="font-black text-[10px]">{name}</div>
-                                      <div className="text-[8.5px] font-semibold text-slate-500 leading-tight">{hint}</div>
+                                      <div className="font-black kl-t-base">{name}</div>
+                                      <div className="font-semibold text-slate-500 leading-tight kl-t-base">{hint}</div>
                                     </button>
                                   ))}
                                 </div>
@@ -7018,18 +6972,14 @@ export default function App() {
                           type="button"
                           onClick={handleDirectPrint}
                           disabled={isDirectPrinting || isSavingFile}
-                          className={`w-full py-2.5 px-2 rounded-lg flex items-center justify-center space-x-2 text-[11px] font-black border transition-all duration-150 cursor-pointer ${
-                            isDirectPrinting || isSavingFile
-                              ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-                              : "bg-orange-500 text-white border-orange-500 hover:bg-orange-600 hover:shadow-sm active:scale-[0.98]"
-                          }`}
+                          className={`w-full py-2.5 px-2 rounded-lg flex items-center justify-center space-x-2 font-black border transition-all duration-150 cursor-pointer ${ isDirectPrinting || isSavingFile ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-orange-500 text-white border-orange-500 hover:bg-orange-600 hover:shadow-sm active:scale-[0.98]" } kl-t-btn`}
                         >
                           {isDirectPrinting ? <RefreshCw className="w-3.5 h-3.5 stroke-[3.5] animate-spin" /> : <Printer className="w-3.5 h-3.5 stroke-[2.5]" />}
                           <span className="uppercase tracking-wider">{isDirectPrinting ? t("Đang gửi lệnh in...") : effectivePrintTarget === PDF_TARGET ? t("Lưu PDF") : t("In ngay")}</span>
                         </button>
                         {directPrintMsg && (
                           <div className="space-y-1">
-                            <p className={`text-[10px] font-bold rounded-md px-2 py-1 border ${directPrintMsg.ok ? "text-emerald-800 bg-emerald-50 border-emerald-200" : "text-red-800 bg-red-50 border-red-200"}`}>
+                            <p className={`font-bold rounded-md px-2 py-1 border ${directPrintMsg.ok ? "text-emerald-800 bg-emerald-50 border-emerald-200" : "text-red-800 bg-red-50 border-red-200"} kl-t-note`}>
                               {directPrintMsg.text}
                             </p>
                             {/* Máy lạ nhận diện sai: một chạm để thử cách còn lại (lệnh gốc <-> vẽ trang), được nhớ theo từng máy in */}
@@ -7042,7 +6992,7 @@ export default function App() {
                                   choosePrinterMode(effectivePrintTarget, next);
                                   setDirectPrintMsg({ ok: true, text: t("Đã đổi sang \"{v}\" cho máy in này. Bấm In ngay để in lại.", { v: t(MODE_LABEL[next]) }) });
                                 }}
-                                className="text-[10px] font-bold text-sky-700 hover:underline cursor-pointer"
+                                className="font-bold text-sky-700 hover:underline cursor-pointer kl-t-btn-sm"
                               >
                                 {t("Tem in chưa đúng? Thử cách khác")}</button>
                             )}
@@ -7056,11 +7006,7 @@ export default function App() {
                         type="button"
                         onClick={() => handleSavePrintFile('pdf')}
                         disabled={isSavingFile}
-                        className={`${desktop ? "hidden " : ""}w-full py-2.5 px-2 rounded-lg flex items-center justify-center space-x-2 text-[11px] font-black border transition-all duration-150 cursor-pointer ${
-                          isSavingFile
-                            ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
-                            : "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 hover:shadow-sm active:scale-[0.98]"
-                        }`}
+                        className={`${desktop ? "hidden " : ""}w-full py-2.5 px-2 rounded-lg flex items-center justify-center space-x-2 font-black border transition-all duration-150 cursor-pointer ${ isSavingFile ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 hover:shadow-sm active:scale-[0.98]" } kl-t-btn`}
                         title={t("Lưu dưới dạng tệp PDF với kích thước gốc (mm)")}
                       >
                         {isSavingFile && saveFileProgress.includes("PDF") ? (
@@ -7072,13 +7018,13 @@ export default function App() {
                       </button>
 
                       {/* NÂNG CAO: tệp lệnh máy in nhiệt (ZPL / TSPL) cho kỹ thuật viên; người dùng thường không cần (in thẳng đã tự chọn đúng cách) */}
-                      <details id="advanced-printer-commands" className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-2.5 text-[10.5px]">
-                        <summary className="cursor-pointer select-none font-extrabold text-slate-500 uppercase tracking-wider text-[9.5px]">{t("Nâng cao: tệp lệnh máy in nhiệt")}</summary>
+                      <details id="advanced-printer-commands" className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-2.5 kl-t-note">
+                        <summary className="cursor-pointer select-none font-extrabold text-slate-500 uppercase tracking-wider kl-t-section">{t("Nâng cao: tệp lệnh máy in nhiệt")}</summary>
                         <div className="space-y-2 pt-2">
                         <div className="flex items-center justify-between">
-                          <span className="font-extrabold text-slate-800 uppercase tracking-wider text-[10px]">
+                          <span className="font-extrabold text-slate-800 uppercase tracking-wider kl-t-group">
                             {t("Xuất lệnh máy in nhiệt")}</span>
-                          <span className="text-[9.5px] font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.5 rounded">
+                          <span className="font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.5 rounded kl-t-micro">
                             {(() => {
                               const jobs = buildPrinterCommandJobs();
                               return t("{v} nhãn", { v: jobs.reduce((n, j) => n + j.copies, 0) });
@@ -7098,8 +7044,8 @@ export default function App() {
                                 printerLang === v ? "bg-white border-kiot-cyan ring-1 ring-kiot-cyan text-kiot-navy" : "bg-white border-gray-200 text-slate-600 hover:border-gray-300"
                               }`}
                             >
-                              <div className="font-black text-[11px]">{name}</div>
-                              <div className="text-[9px] font-semibold text-slate-500 leading-tight">{hint}</div>
+                              <div className="font-black kl-t-base">{name}</div>
+                              <div className="font-semibold text-slate-500 leading-tight kl-t-base">{hint}</div>
                             </button>
                           ))}
                         </div>
@@ -7112,9 +7058,7 @@ export default function App() {
                                 key={d}
                                 type="button"
                                 onClick={() => chooseDpi(d)}
-                                className={`px-2 py-0.5 rounded-md border text-[10px] font-black cursor-pointer ${
-                                  printerDpi === d ? "bg-kiot-cyan text-white border-kiot-cyan" : "bg-white text-slate-600 border-gray-200 hover:border-gray-300"
-                                }`}
+                                className={`px-2 py-0.5 rounded-md border font-black cursor-pointer ${ printerDpi === d ? "bg-kiot-cyan text-white border-kiot-cyan" : "bg-white text-slate-600 border-gray-200 hover:border-gray-300" } kl-t-btn-sm`}
                               >
                                 {d} DPI
                               </button>
@@ -7136,22 +7080,22 @@ export default function App() {
                                 const v = parseFloat(e.target.value);
                                 if (Number.isFinite(v)) chooseGap(Math.min(20, Math.max(0, v)));
                               }}
-                              className="w-16 px-2 py-0.5 text-xs border border-gray-200 rounded-md font-mono font-bold text-slate-800 focus:border-kiot-cyan focus:outline-none"
+                              className="w-16 px-2 py-0.5 border border-gray-200 rounded-md font-mono font-bold text-slate-800 focus:border-kiot-cyan focus:outline-none kl-t-value"
                             />
                           </div>
                         )}
 
                         {objects.some((o) => o.type === "image") && (
-                          <p className="text-[9.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1">
+                          <p className="font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 kl-t-note">
                             {t("⚠️ Hình ảnh không được xuất sang lệnh máy in (sẽ bị bỏ qua). Dùng PDF nếu tem có logo/ảnh.")}</p>
                         )}
-                        <p className="text-[9.5px] text-slate-500 leading-snug">
+                        <p className="text-slate-500 leading-snug kl-t-note">
                           {t("Chữ tiếng Việt có dấu cần máy in đã nạp font TrueType. Nếu máy in chưa có font, hãy dùng PDF.")}</p>
 
                         <button
                           type="button"
                           onClick={handleExportPrinterCommands}
-                          className="w-full py-2 px-2 rounded-lg flex items-center justify-center space-x-2 text-[11px] font-black border bg-slate-800 text-white border-slate-800 hover:bg-slate-900 hover:shadow-sm active:scale-[0.98] transition-all cursor-pointer"
+                          className="w-full py-2 px-2 rounded-lg flex items-center justify-center space-x-2 font-black border bg-slate-800 text-white border-slate-800 hover:bg-slate-900 hover:shadow-sm active:scale-[0.98] transition-all cursor-pointer kl-t-btn"
                           title={t("Tải tệp lệnh để gửi thẳng tới máy in nhiệt")}
                         >
                           <Printer className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -7162,7 +7106,7 @@ export default function App() {
                     </div>
 
                     {isSavingFile && (
-                      <div className="flex items-center space-x-1.5 p-1.5 bg-slate-50 border border-slate-150 rounded-lg text-[10px] text-slate-600 font-mono font-bold leading-normal">
+                      <div className="flex items-center space-x-1.5 p-1.5 bg-slate-50 border border-slate-150 rounded-lg text-slate-600 font-mono font-bold leading-normal kl-t-note">
                         <RefreshCw className="w-3 h-3 animate-spin text-kiot-cyan shrink-0" />
                         <span>{saveFileProgress}<span data-live-progress></span></span>
                       </div>
@@ -7172,11 +7116,7 @@ export default function App() {
                   <button
                     onClick={handlePrintLabel}
                     disabled={isPreparingPrint}
-                    className={`w-full py-3 rounded-xl flex items-center justify-center space-x-2 transition-all duration-150 text-xs font-black border-b-[3px] ${
-                      isPreparingPrint
-                        ? "bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed opacity-75 shadow-none scale-100"
-                        : "bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white cursor-pointer shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.98] border-sky-600"
-                    }`}
+                    className={`w-full py-3 rounded-xl flex items-center justify-center space-x-2 transition-all duration-150 font-black border-b-[3px] ${ isPreparingPrint ? "bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed opacity-75 shadow-none scale-100" : "bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white cursor-pointer shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.98] border-sky-600" } kl-t-btn`}
                     title={isPreparingPrint ? t("Đang chuẩn bị vẽ nhãn & mã vạch...") : t("Gọi lệnh in nhãn dán tiêu chuẩn (Ctrl + P)")}
                   >
                     {isPreparingPrint ? (
@@ -7192,7 +7132,7 @@ export default function App() {
                     )}
                   </button>
                   {!desktop && (
-                    <p id="offline-print-hint" className="text-[10px] text-slate-500 leading-snug text-center px-1">
+                    <p id="offline-print-hint" className="text-slate-500 leading-snug text-center px-1 kl-t-note">
                       {t("Muốn in thẳng ra máy in tem, tự chọn đúng chế độ theo máy in và không qua PDF?")}{" "}
                       <a href={OFFLINE_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-orange-600 hover:underline">{t("Tải bản offline")}</a>
                     </p>
@@ -7203,7 +7143,7 @@ export default function App() {
           )}
 
           {/* Quick instructions in Sidebar bottom */}
-          <footer className="p-2 bg-gray-50 border-t border-gray-200 text-[9.5px] text-gray-500 leading-normal flex items-start space-x-1 shrink-0">
+          <footer className="p-2 bg-gray-50 border-t border-gray-200 text-gray-500 leading-normal flex items-start space-x-1 shrink-0 kl-t-note">
             <Info className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
             {activeSidebarTab === 'design' ? (
               <p className="leading-relaxed">
@@ -7226,26 +7166,18 @@ export default function App() {
               
               {(sheetConfig.mode === 'office' || sheetConfig.mode === 'thermal') && (
                 <div className="flex items-center bg-gray-50 px-2 py-1 rounded-lg border border-gray-200 space-x-2 shrink-0 select-none">
-                  <span className="text-[10.5px] text-gray-400 font-extrabold uppercase select-none tracking-wider">{t("Chế độ xem")}</span>
+                  <span className="text-gray-400 font-extrabold uppercase select-none tracking-wider kl-t-note">{t("Chế độ xem")}</span>
                   <div className="flex bg-slate-100 p-0.5 rounded-md border border-gray-250">
                     <button
                       type="button"
                       onClick={() => setOfficePreviewMode('design')}
-                      className={`px-2 py-1 text-[11px] rounded transition-all font-black cursor-pointer ${
-                        officePreviewMode === 'design'
-                          ? 'bg-kiot-cyan text-white shadow-xs'
-                          : 'text-slate-550 hover:text-slate-800'
-                      }`}
+                      className={`px-2 py-1 rounded transition-all font-black cursor-pointer ${ officePreviewMode === 'design' ? 'bg-kiot-cyan text-white shadow-xs' : 'text-slate-550 hover:text-slate-800' } kl-t-btn`}
                     >
                       {t("Bàn Thiết Kế (1 Tem)")}</button>
                     <button
                       type="button"
                       onClick={() => setOfficePreviewMode('sheet')}
-                      className={`px-2 py-1 text-[11px] rounded transition-all font-black cursor-pointer ${
-                        officePreviewMode === 'sheet'
-                          ? 'bg-kiot-cyan text-white shadow-xs'
-                          : 'text-slate-550 hover:text-slate-800'
-                      }`}
+                      className={`px-2 py-1 rounded transition-all font-black cursor-pointer ${ officePreviewMode === 'sheet' ? 'bg-kiot-cyan text-white shadow-xs' : 'text-slate-550 hover:text-slate-800' } kl-t-btn`}
                     >
                       {sheetConfig.mode === 'office' 
                         ? t("Xem Trang In Lưới ({paperSize})", { paperSize: sheetConfig.paperSize }) 
@@ -7257,7 +7189,7 @@ export default function App() {
               
               {/* Display Zoom controls */}
               <div className="flex items-center bg-gray-50 px-2 py-1 rounded-lg border border-gray-200 space-x-1.5 font-sans shrink-0">
-                <span className="text-[10.5px] text-gray-400 font-extrabold uppercase select-none tracking-wider">{t("Zoom Tem")}</span>
+                <span className="text-gray-400 font-extrabold uppercase select-none tracking-wider kl-t-note">{t("Zoom Tem")}</span>
                 <button
                   type="button"
                   onClick={() => setPixelScale(Math.max(1.6983, pixelScale - 0.84915))}
@@ -7266,7 +7198,7 @@ export default function App() {
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-[12px] font-mono text-center w-11 text-gray-700 font-bold">
+                <span className="font-mono text-center w-11 text-gray-700 font-bold kl-t-value">
                   {Math.round((pixelScale / 8.4915) * 100)}%
                 </span>
                 <button
@@ -7281,7 +7213,7 @@ export default function App() {
 
               {/* Interface Zoom (UI Zoom) controls */}
               <div className="flex items-center bg-sky-50/70 px-2 py-1 rounded-lg border border-sky-200 space-x-1.5 font-sans shrink-0">
-                <span className="text-[10.5px] text-sky-700 font-extrabold uppercase select-none tracking-wider">
+                <span className="text-sky-700 font-extrabold uppercase select-none tracking-wider kl-t-note">
                   <span className="hidden sm:inline">{t("Zoom Giao Diện")}</span>
                   <span className="sm:hidden">Zoom UI</span>
                 </span>
@@ -7298,7 +7230,7 @@ export default function App() {
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-[12px] font-mono text-center w-12 text-sky-850 font-bold">
+                <span className="font-mono text-center w-12 text-sky-850 font-bold kl-t-value">
                   {Math.round(interfaceZoom * 100)}%
                 </span>
                 <button
@@ -7321,7 +7253,7 @@ export default function App() {
                       setIsZoomUserOverridden(false);
                       safeLocalStorage.removeItem("kiotlabel_interface_zoom_override");
                     }}
-                    className="text-[9px] bg-sky-200/80 hover:bg-sky-200 text-sky-900 font-black px-1.5 py-0.5 rounded transition select-none uppercase tracking-wide leading-none"
+                    className="bg-sky-200/80 hover:bg-sky-200 text-sky-900 font-black px-1.5 py-0.5 rounded transition select-none uppercase tracking-wide leading-none kl-t-btn-sm"
                     title={t("Khôi phục tự động scale theo độ phân giải màn hình của bạn")}
                   >
                     {t("Tự động")}</button>
@@ -7335,11 +7267,7 @@ export default function App() {
                 type="button"
                 onClick={handleUndo}
                 disabled={past.length === 0}
-                className={`px-2.5 md:px-3 py-1.5 transition-all duration-150 rounded-lg text-xs md:text-[13px] font-bold flex items-center space-x-1.5 leading-none shadow-xs border ${
-                  past.length === 0
-                    ? "bg-gray-55 border-gray-150 text-gray-300 cursor-not-allowed font-sans"
-                    : "bg-white hover:bg-slate-50 border-gray-200 hover:border-gray-300 text-slate-700 cursor-pointer hover:scale-[1.02] active:scale-[0.98] font-sans"
-                }`}
+                className={`px-2.5 md:px-3 py-1.5 transition-all duration-150 rounded-lg font-bold flex items-center space-x-1.5 leading-none shadow-xs border ${ past.length === 0 ? "bg-gray-55 border-gray-150 text-gray-300 cursor-not-allowed font-sans" : "bg-white hover:bg-slate-50 border-gray-200 hover:border-gray-300 text-slate-700 cursor-pointer hover:scale-[1.02] active:scale-[0.98] font-sans" } kl-t-btn`}
                 title={t("Hoàn tác thao tác trước (Ctrl + Z)")}
               >
                 <Undo2 className="w-4 h-4 shrink-0" />
@@ -7351,11 +7279,7 @@ export default function App() {
                 type="button"
                 onClick={handleRedo}
                 disabled={future.length === 0}
-                className={`px-2.5 md:px-3 py-1.5 transition-all duration-150 rounded-lg text-xs md:text-[13px] font-bold flex items-center space-x-1.5 leading-none shadow-xs border ${
-                  future.length === 0
-                    ? "bg-gray-55 border-gray-150 text-gray-300 cursor-not-allowed font-sans"
-                    : "bg-white hover:bg-slate-50 border-gray-200 hover:border-gray-300 text-slate-700 cursor-pointer hover:scale-[1.02] active:scale-[0.98] font-sans"
-                }`}
+                className={`px-2.5 md:px-3 py-1.5 transition-all duration-150 rounded-lg font-bold flex items-center space-x-1.5 leading-none shadow-xs border ${ future.length === 0 ? "bg-gray-55 border-gray-150 text-gray-300 cursor-not-allowed font-sans" : "bg-white hover:bg-slate-50 border-gray-200 hover:border-gray-300 text-slate-700 cursor-pointer hover:scale-[1.02] active:scale-[0.98] font-sans" } kl-t-btn`}
                 title={t("Làm lại thao tác vừa hoàn tác (Ctrl + Y)")}
               >
                 <Redo2 className="w-4 h-4 shrink-0" />
@@ -7365,7 +7289,7 @@ export default function App() {
               {/* Blank restart canvas button */}
               <button
                 onClick={handleClearCanvas}
-                className="px-2.5 md:px-3 py-1.5 bg-white hover:bg-red-50 border border-red-200 hover:border-red-300 text-red-600 transition-all duration-150 rounded-lg text-xs md:text-[13px] font-bold flex items-center space-x-1.5 leading-none cursor-pointer shadow-xs hover:scale-[1.02] active:scale-[0.98] font-sans"
+                className="px-2.5 md:px-3 py-1.5 bg-white hover:bg-red-50 border border-red-200 hover:border-red-300 text-red-600 transition-all duration-150 rounded-lg font-bold flex items-center space-x-1.5 leading-none cursor-pointer shadow-xs hover:scale-[1.02] active:scale-[0.98] font-sans kl-t-btn"
                 title={t("Xóa toàn bộ các đối tượng hiện tại để bắt đầu thiết kế mới")}
               >
                 <Trash2 className="w-4 h-4 shrink-0" />
@@ -7376,7 +7300,7 @@ export default function App() {
               {/* Reset to default template button */}
               <button
                 onClick={handleResetToDefault}
-                className="px-2.5 md:px-3 py-1.5 bg-white hover:bg-amber-50 border border-amber-200 hover:border-amber-300 text-amber-700 transition-all duration-150 rounded-lg text-xs md:text-[13px] font-bold flex items-center space-x-1.5 leading-none cursor-pointer shadow-xs hover:scale-[1.02] active:scale-[0.98] font-sans"
+                className="px-2.5 md:px-3 py-1.5 bg-white hover:bg-amber-50 border border-amber-200 hover:border-amber-300 text-amber-700 transition-all duration-150 rounded-lg font-bold flex items-center space-x-1.5 leading-none cursor-pointer shadow-xs hover:scale-[1.02] active:scale-[0.98] font-sans kl-t-btn"
                 title={t("Khôi phục thiết kế và dữ liệu Excel liên kết về mẫu mặc định ban đầu")}
               >
                 <RefreshCw className="w-4 h-4 shrink-0" />
@@ -7416,15 +7340,15 @@ export default function App() {
                 
                 <div className="flex items-center justify-between pb-1 border-b border-slate-100 pr-8">
                   <div className="flex items-center space-x-2">
-                    <span className="text-[12.3px] font-black text-slate-800 uppercase tracking-widest">{t("📌 HƯỚNG DẪN THIẾT KẾ VÀ IN TEM")}</span>
-                    <span className="text-[10.8px] bg-sky-50 text-kiot-cyan font-black px-1.5 py-0.5 rounded uppercase border border-kiot-cyan/15">{t("Tuần tự 4 bước")}</span>
+                    <span className="font-black text-slate-800 uppercase tracking-widest kl-t-section">{t("📌 HƯỚNG DẪN THIẾT KẾ VÀ IN TEM")}</span>
+                    <span className="bg-sky-50 text-kiot-cyan font-black px-1.5 py-0.5 rounded uppercase border border-kiot-cyan/15 kl-t-note">{t("Tuần tự 4 bước")}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <button
                       type="button"
                       id="start-product-tour"
                       onClick={startProductTour}
-                      className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white text-[11px] font-black uppercase tracking-wide shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+                      className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-black uppercase tracking-wide shadow-sm cursor-pointer transition-all active:scale-[0.98] kl-t-btn"
                       title={t("Xem demo từng bước làm một tem đơn giản ngay trên giao diện thật")}
                     >
                       <Play className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -7438,7 +7362,7 @@ export default function App() {
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-[11px] font-black uppercase tracking-wide shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+                      className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black uppercase tracking-wide shadow-sm cursor-pointer transition-all active:scale-[0.98] kl-t-btn"
                       title={t("Tải KiotLabel bản offline cho Windows (một tệp KiotLabel.exe, khoảng 16 MB): bấm đúp là chạy, không cần cài đặt hay giải nén, không cần Internet và in thẳng ra máy in tem")}
                     >
                       <Download className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -7458,10 +7382,10 @@ export default function App() {
                       className="w-full md:w-[130px] text-white bg-[#0070F4] hover:bg-[#0062d6] font-black py-2.5 px-2.5 flex items-center justify-center md:flex-col md:justify-center text-left md:text-center cursor-pointer transition-all active:scale-[0.99] border-0 outline-none shrink-0 rounded-t-xl md:rounded-tr-none md:rounded-l-xl rounded-b-none"
                       title={t("Chuyển sang tab Thiết lập Khổ tem & Giấy")}
                     >
-                      <div className="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[#0070F4] font-black text-[10.3px] shadow-sm shrink-0 mr-2 md:mr-0 md:mb-1 ring-2 ring-white/10">1</div>
+                      <div className="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[#0070F4] font-black shadow-sm shrink-0 mr-2 md:mr-0 md:mb-1 ring-2 ring-white/10 kl-t-note">1</div>
                       <div className="flex flex-col md:items-center">
-                        <span className="text-[11.8px] font-black tracking-wider uppercase font-sans leading-none">{t("KHỔ GIẤY IN")}</span>
-                        <span className="text-[9.3px] text-sky-100 font-bold normal-case leading-none mt-0.5 md:mt-1">{t("Thiết lập khổ")}</span>
+                        <span className="font-black tracking-wider uppercase font-sans leading-none kl-t-group">{t("KHỔ GIẤY IN")}</span>
+                        <span className="text-sky-100 font-bold normal-case leading-none mt-0.5 md:mt-1 kl-t-note">{t("Thiết lập khổ")}</span>
                       </div>
                     </button>
 
@@ -7469,19 +7393,19 @@ export default function App() {
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-2 items-stretch bg-white rounded-b-xl md:rounded-bl-none md:rounded-r-xl">
                       {/* Bước 1 */}
                       <div className="py-2 px-3 flex items-start space-x-2 transition-all hover:bg-slate-50/50">
-                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-sky-100 text-sky-700 font-extrabold text-[11.3px] tracking-wide shrink-0 border border-sky-200">{t("BƯỚC 1")}</span>
-                        <div className="text-[13.8px] leading-snug flex-1">
+                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-sky-100 text-sky-700 font-extrabold tracking-wide shrink-0 border border-sky-200 kl-t-chip">{t("BƯỚC 1")}</span>
+                        <div className="leading-snug flex-1 kl-t-group">
                           <p className="font-extrabold text-[#0F172A] mb-0.5">{t("Thiết lập kích thước khổ tem")}</p>
-                          <p className="text-slate-500 font-semibold text-[12.8px] leading-tight">{t("Cấu hình cỡ nhãn thực tế (Rộng x Cao) ở cột bên trái.")}</p>
+                          <p className="text-slate-500 font-semibold leading-tight kl-t-note">{t("Cấu hình cỡ nhãn thực tế (Rộng x Cao) ở cột bên trái.")}</p>
                         </div>
                       </div>
 
                       {/* Bước 2 */}
                       <div className="py-2 px-3 flex items-start space-x-2 transition-all hover:bg-slate-50/50 border-t md:border-t-0 md:border-l border-blue-100/60">
-                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-indigo-100 text-[#4338CA] font-extrabold text-[11.3px] tracking-wide shrink-0 border border-indigo-200">{t("BƯỚC 2")}</span>
-                        <div className="text-[13.8px] leading-snug flex-1">
+                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-indigo-100 text-[#4338CA] font-extrabold tracking-wide shrink-0 border border-indigo-200 kl-t-chip">{t("BƯỚC 2")}</span>
+                        <div className="leading-snug flex-1 kl-t-group">
                           <p className="font-extrabold text-[#0F172A] mb-0.5">{t("Thiết lập khổ giấy và máy in")}</p>
-                          <p className="text-slate-500 font-semibold text-[12.8px] leading-tight">{t("Chọn loại giấy lẻ hoặc A4/A5 và căn lề giấy phù hợp.")}</p>
+                          <p className="text-slate-500 font-semibold leading-tight kl-t-note">{t("Chọn loại giấy lẻ hoặc A4/A5 và căn lề giấy phù hợp.")}</p>
                         </div>
                       </div>
                     </div>
@@ -7496,10 +7420,10 @@ export default function App() {
                       className="w-full md:w-[130px] text-white bg-[#00B63E] hover:bg-[#009e35] font-black py-2 px-2.5 flex items-center justify-center md:flex-col md:justify-center text-left md:text-center cursor-pointer transition-all active:scale-[0.99] border-0 outline-none shrink-0 rounded-t-xl md:rounded-tr-none md:rounded-l-xl rounded-b-none"
                       title={t("Chuyển sang tab Thiết kế tem")}
                     >
-                      <div className="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[#00B63E] font-black text-[10.3px] shadow-sm shrink-0 mr-2 md:mr-0 md:mb-1 ring-2 ring-white/10">2</div>
+                      <div className="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[#00B63E] font-black shadow-sm shrink-0 mr-2 md:mr-0 md:mb-1 ring-2 ring-white/10 kl-t-note">2</div>
                       <div className="flex flex-col md:items-center">
-                        <span className="text-[11.8px] font-black tracking-wider uppercase font-sans leading-none">{t("THIẾT KẾ TEM")}</span>
-                        <span className="text-[9.3px] text-emerald-100 font-bold normal-case leading-none mt-0.5 md:mt-1 font-sans">{t("Vẽ & chỉnh sửa")}</span>
+                        <span className="font-black tracking-wider uppercase font-sans leading-none kl-t-group">{t("THIẾT KẾ TEM")}</span>
+                        <span className="text-emerald-100 font-bold normal-case leading-none mt-0.5 md:mt-1 font-sans kl-t-note">{t("Vẽ & chỉnh sửa")}</span>
                       </div>
                     </button>
 
@@ -7507,19 +7431,19 @@ export default function App() {
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-2 items-stretch bg-white rounded-b-xl md:rounded-bl-none md:rounded-r-xl">
                       {/* Bước 3 */}
                       <div className="py-2 px-3 flex items-start space-x-2 transition-all hover:bg-slate-50/50">
-                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[11.3px] tracking-wide shrink-0 border border-emerald-200">{t("BƯỚC 3")}</span>
-                        <div className="text-[13.8px] leading-snug flex-1">
+                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold tracking-wide shrink-0 border border-emerald-200 kl-t-chip">{t("BƯỚC 3")}</span>
+                        <div className="leading-snug flex-1 kl-t-group">
                           <p className="font-extrabold text-[#0F172A] mb-0.5">{t("Thiết kế mẫu tem")}</p>
-                          <p className="text-slate-500 font-semibold text-[12.8px] leading-tight">{t("Thêm nội dung, mã vạch, QR. Nhấp chọn để chỉnh tọa độ.")}</p>
+                          <p className="text-slate-500 font-semibold leading-tight kl-t-note">{t("Thêm nội dung, mã vạch, QR. Nhấp chọn để chỉnh tọa độ.")}</p>
                         </div>
                       </div>
 
                       {/* Bước 4 */}
                       <div className="py-2 px-3 flex items-start space-x-2 transition-all hover:bg-slate-50/50 border-t md:border-t-0 md:border-l border-emerald-100/60">
-                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-amber-100 text-amber-800 font-extrabold text-[11.3px] tracking-wide shrink-0 border border-amber-200">{t("BƯỚC 4")}</span>
-                        <div className="text-[13.8px] leading-snug flex-1">
+                        <span className="px-1.5 py-[1px] mt-0.5 rounded bg-amber-100 text-amber-800 font-extrabold tracking-wide shrink-0 border border-amber-200 kl-t-chip">{t("BƯỚC 4")}</span>
+                        <div className="leading-snug flex-1 kl-t-group">
                           <p className="font-extrabold text-[#0F172A] mb-0.5">{t("In nhãn tem")}</p>
-                          <p className="text-slate-500 font-semibold text-[12.8px] leading-tight font-sans">{t("Chọn số lượng in và bấm")+" "}<strong className="text-slate-700">{t("IN TEM")}</strong> {" "+t("hoặc")+" "}<strong className="text-slate-700">Ctrl+P</strong> {" "+t("ở góc trái.")}</p>
+                          <p className="text-slate-500 font-semibold leading-tight font-sans kl-t-note">{t("Chọn số lượng in và bấm")+" "}<strong className="text-slate-700">{t("IN TEM")}</strong> {" "+t("hoặc")+" "}<strong className="text-slate-700">Ctrl+P</strong> {" "+t("ở góc trái.")}</p>
                         </div>
                       </div>
                     </div>
@@ -7624,11 +7548,7 @@ export default function App() {
                         handleRenameTab(tab.id);
                       }
                     }}
-                    className={`group relative flex items-center space-x-2 px-3.5 py-1.5 text-[11px] rounded-lg transition-all duration-150 cursor-pointer border ${
-                      isActive
-                        ? "bg-white text-kiot-cyan font-black border-kiot-cyan shadow-sm scale-102 z-10"
-                        : "bg-slate-100 text-slate-600 hover:text-slate-800 hover:bg-white border-slate-300"
-                    }`}
+                    className={`group relative flex items-center space-x-2 px-3.5 py-1.5 rounded-lg transition-all duration-150 cursor-pointer border ${ isActive ? "bg-white text-kiot-cyan font-black border-kiot-cyan shadow-sm scale-102 z-10" : "bg-slate-100 text-slate-600 hover:text-slate-800 hover:bg-white border-slate-300" } kl-t-note`}
                     title={isEditing ? "" : t("Nháy đúp chuột (Double click) để đổi tên bản thiết kế")}
                   >
                     <FileText className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-kiot-cyan animate-pulse" : "text-slate-400"}`} />
@@ -7648,7 +7568,7 @@ export default function App() {
                         autoFocus
                         onClick={(e) => e.stopPropagation()}
                         onDoubleClick={(e) => e.stopPropagation()}
-                        className="bg-slate-50 border border-kiot-cyan text-slate-800 px-1 py-0.5 rounded outline-none w-[110px] font-sans text-[11px]"
+                        className="bg-slate-50 border border-kiot-cyan text-slate-800 px-1 py-0.5 rounded outline-none w-[110px] font-sans kl-t-value"
                       />
                     ) : (
                       <span className="truncate max-w-[130px] font-sans">
@@ -7658,7 +7578,7 @@ export default function App() {
                     
                     {/* Rename tooltip or button on hover */}
                     {!isEditing && (
-                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block bg-slate-900 text-white text-[9px] px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-50 font-bold">
+                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block bg-slate-900 text-white px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-50 font-bold kl-t-chip">
                         {t("Đúp chuột để đổi tên")}</span>
                     )}
 
@@ -7681,7 +7601,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleAddTab}
-                className="flex items-center space-x-1.5 px-3 py-1.5 text-[11px] font-bold text-slate-600 hover:text-kiot-cyan hover:bg-slate-100 rounded-lg transition border border-dashed border-slate-400 hover:border-kiot-cyan/50 cursor-pointer"
+                className="flex items-center space-x-1.5 px-3 py-1.5 font-bold text-slate-600 hover:text-kiot-cyan hover:bg-slate-100 rounded-lg transition border border-dashed border-slate-400 hover:border-kiot-cyan/50 cursor-pointer kl-t-btn"
                 title={t("Thêm Mẫu Thiết Kế Mới")}
               >
                 <Plus className="w-3.5 h-3.5 text-slate-500" />
@@ -7690,12 +7610,12 @@ export default function App() {
             </div>
             
             {/* Tab info text */}
-            <div className="hidden md:flex items-center space-x-2 text-[10px] text-slate-500 font-bold font-sans pr-1">
+            <div className="hidden md:flex items-center space-x-2 text-slate-500 font-bold font-sans pr-1 kl-t-note">
               <span className="flex items-center space-x-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-ping"></span>
                 <span>{t("Đa tab thiết kế hoạt động độc lập")}</span>
               </span>
-              <span className="bg-sky-50 text-kiot-cyan px-2 py-0.5 rounded border border-kiot-cyan/25 text-[9px]">{t("V3.6 - Ổn định")}</span>
+              <span className="bg-sky-50 text-kiot-cyan px-2 py-0.5 rounded border border-kiot-cyan/25 kl-t-micro">{t("V3.6 - Ổn định")}</span>
             </div>
           </div>
 
@@ -7715,25 +7635,25 @@ export default function App() {
                 <Printer className="w-5 h-5 text-blue-600" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-sm text-slate-900 leading-tight">{t("Hướng Dẫn In Nhãn Nhiệt Chính Xác")}</h3>
-                <p className="text-xs text-slate-500">{t("Mở ứng dụng rộng để được liên kết trực tiếp tới trình duyệt ẩn.")}</p>
+                <h3 className="font-bold text-slate-900 leading-tight kl-t-section">{t("Hướng Dẫn In Nhãn Nhiệt Chính Xác")}</h3>
+                <p className="text-slate-500 kl-t-info">{t("Mở ứng dụng rộng để được liên kết trực tiếp tới trình duyệt ẩn.")}</p>
               </div>
             </div>
 
             {/* Modal Body / Explanation */}
-            <div className="bg-amber-50/70 border border-amber-200/50 rounded-lg p-3 text-xs text-amber-900 flex items-start space-x-2.5">
+            <div className="bg-amber-50/70 border border-amber-200/50 rounded-lg p-3 text-amber-900 flex items-start space-x-2.5 kl-t-info">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-bold">{t("Hạn Chế Của Trình Duyệt Web (Sandbox Iframe)")}</p>
-                <p className="leading-normal text-[11px] text-amber-950">
+                <p className="leading-normal text-amber-950 kl-t-note">
                   {t("Bạn đang chạy ứng dụng trong màn hình Xem trước (Iframe) của Google AI Studio. Trình duyệt Chrome/Edge chặn lệnh in từ bên trong khung con này để bảo mật.")}</p>
               </div>
             </div>
 
-            <div className="text-xs text-gray-650 leading-relaxed font-normal space-y-2">
+            <div className="text-gray-650 leading-relaxed font-normal space-y-2 kl-t-info">
               <p>
                 {t("Để khởi chạy hộp thoại **Print Preview** của hệ điều hành Windows/macOS và in nhiệt trực tiếp ra máy in Brother/Xprinter/Zebra:")}</p>
-              <ol className="list-decimal list-inside space-y-1 pl-1 text-[11px] font-medium text-slate-700">
+              <ol className="list-decimal list-inside space-y-1 pl-1 font-medium text-slate-700 kl-t-note">
                 <li>{t("Bấm vào nút **Mở Tab Mới** bên dưới")}</li>
                 <li>{t("Ứng dụng sẽ hoạt động tại 1 tab độc lập đầy đủ chức năng")}</li>
                 <li>{t("Trình duyệt hỗ trợ gọi hộp thoại in dán ngay lập tức!")}</li>
@@ -7748,7 +7668,7 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setShowPrintModal(false)}
-                className="w-full flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm hover:shadow-md transition text-center text-xs tracking-wider uppercase cursor-pointer"
+                className="w-full flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm hover:shadow-md transition text-center tracking-wider uppercase cursor-pointer kl-t-btn"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>{t("Mở Trong Tab Mới Để In (Khuyên Dùng)")}</span>
@@ -7773,11 +7693,7 @@ export default function App() {
                     });
                   });
                 }}
-                className={`w-full py-2 border rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition ${
-                  isPreparingPrint
-                    ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-                    : "border-gray-300 hover:bg-slate-50 text-slate-700 cursor-pointer"
-                }`}
+                className={`w-full py-2 border rounded-lg font-semibold flex items-center justify-center space-x-1.5 transition ${ isPreparingPrint ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed" : "border-gray-300 hover:bg-slate-50 text-slate-700 cursor-pointer" } kl-t-btn`}
               >
                 {isPreparingPrint ? (
                   <>
@@ -7793,7 +7709,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowPrintModal(false)}
-                  className="py-1 px-3 border border-transparent rounded hover:bg-slate-100 text-slate-500 text-[11px] font-semibold transition cursor-pointer"
+                  className="py-1 px-3 border border-transparent rounded hover:bg-slate-100 text-slate-500 font-semibold transition cursor-pointer kl-t-btn"
                 >
                   {t("Bỏ qua")}</button>
               </div>
@@ -7815,13 +7731,13 @@ export default function App() {
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-sm text-slate-900 leading-tight">{t("Xác Nhận Đóng Thiết Kế")}</h3>
-                <p className="text-xs text-slate-500">{t("Mẫu:")+" "}<strong className="text-slate-800 font-bold">{tabToDelete.name}</strong></p>
+                <h3 className="font-bold text-slate-900 leading-tight kl-t-section">{t("Xác Nhận Đóng Thiết Kế")}</h3>
+                <p className="text-slate-500 kl-t-info">{t("Mẫu:")+" "}<strong className="text-slate-800 font-bold">{tabToDelete.name}</strong></p>
               </div>
             </div>
 
             {/* Modal Content */}
-            <div className="text-xs text-slate-600 leading-relaxed">
+            <div className="text-slate-600 leading-relaxed kl-t-info">
               <p>
                 {t("Bạn có chắc chắn muốn xóa bản thiết kế")+" "}<strong className="text-red-600 font-semibold">"{tabToDelete.name}"</strong>{t("? Hành động này sẽ xóa toàn bộ nội dung của mẫu thiết kế này và")+" "}<strong>{t("không thể hoàn tác")}</strong> {" "+t("lại.")}</p>
             </div>
@@ -7831,13 +7747,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setTabToDelete(null)}
-                className="py-2 px-4 border border-gray-300 rounded-lg hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                className="py-2 px-4 border border-gray-300 rounded-lg hover:bg-slate-50 text-slate-700 font-semibold transition cursor-pointer kl-t-btn"
               >
                 {t("Hủy bỏ (Giữ lại)")}</button>
               <button
                 type="button"
                 onClick={handleConfirmDeleteTab}
-                className="py-2 px-4 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition shadow-sm hover:shadow cursor-pointer flex items-center space-x-1"
+                className="py-2 px-4 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold transition shadow-sm hover:shadow cursor-pointer flex items-center space-x-1 kl-t-btn"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{t("Đồng ý xóa mẫu")}</span>
@@ -7861,10 +7777,10 @@ export default function App() {
                 {isPopupBlocked ? <AlertCircle className="w-5 h-5 animate-bounce" /> : <CheckCircle className="w-5 h-5" />}
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-sm text-slate-900 leading-tight">
+                <h3 className="font-bold text-slate-900 leading-tight kl-t-section">
                   {isPopupBlocked ? t("Yêu Cầu Cấp Quyền Mở Bản In PDF") : t("Đã Khởi Tạo Bản In PDF Thành Công")}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-slate-500 kl-t-info">
                   {isPopupBlocked ? t("Trình duyệt đã ngăn cửa sổ bật lên tự động") : t("Bản in PDF chất lượng cao 300 DPI đã sẵn sàng")}
                 </p>
               </div>
@@ -7872,25 +7788,25 @@ export default function App() {
 
             {/* Warning / Informative box */}
             {isPopupBlocked ? (
-              <div className="bg-amber-50 border border-amber-200/60 rounded-lg p-3 text-xs text-amber-900 space-y-2">
+              <div className="bg-amber-50 border border-amber-200/60 rounded-lg p-3 text-amber-900 space-y-2 kl-t-info">
                 <p className="font-semibold leading-normal flex items-center space-x-1">
                   <span>{t("⚠️ Phát hiện trình duyệt chặn mở liên kết mới (Pop-up)!")}</span>
                 </p>
-                <p className="leading-relaxed text-[11px] text-amber-950">
+                <p className="leading-relaxed text-amber-950 kl-t-note">
                   {t("Để tự động mở trực tiếp bản in trong những lần tiếp theo, bạn vui lòng bấm vào biểu tượng")+" "}<strong>{t("Chặn cửa sổ bật lên")}</strong> {" "+t("trên thanh địa chỉ trình duyệt (ở góc trên bên phải) và chọn")+" "}<strong>{t("\"Luôn cho phép...\"")}</strong> {" "+t("cho trang web này.")}</p>
               </div>
             ) : (
-              <div className="bg-emerald-50 border border-emerald-200/65 rounded-lg p-3 text-xs text-emerald-900 space-y-1.5">
+              <div className="bg-emerald-50 border border-emerald-200/65 rounded-lg p-3 text-emerald-900 space-y-1.5 kl-t-info">
                 <p className="font-semibold">
                   {t("🎉 Bản in đã được chuyển sang tab mới!")}</p>
-                <p className="leading-relaxed text-[11px] text-emerald-950">
+                <p className="leading-relaxed text-emerald-950 kl-t-note">
                   {t("Vui lòng chuyển sang tab trình duyệt mới vừa mở, kiểm tra nhãn dán hiển thị cực kỳ sắc nét và nhấn")+" "}<strong>Ctrl + P</strong> {" "+t("(hoặc Cmd + P trên Mac) để in dán ngay lập tức.")}</p>
               </div>
             )}
 
-            <div className="text-xs text-gray-500 leading-relaxed font-normal bg-slate-50 border border-slate-100 rounded-lg p-2.5">
+            <div className="text-gray-500 leading-relaxed font-normal bg-slate-50 border border-slate-100 rounded-lg p-2.5 kl-t-info">
               <p className="font-medium text-slate-700 mb-1">{t("Mẹo in tem chuẩn xác nhất:")}</p>
-              <ul className="list-disc list-inside space-y-0.5 text-[11px] pl-0.5">
+              <ul className="list-disc list-inside space-y-0.5 pl-0.5 kl-t-note">
                 <li>{t("Chọn đúng máy in tem (máy in nhiệt hoặc máy văn phòng).")}</li>
                 <li>{t("Phần kích thước giấy (Paper size) chọn đúng kích thước thực tế tem.")}</li>
                 <li>{t("Phần Tỷ lệ (Scale) đặt là")+" "}<strong>100%</strong> {" "+t("hoặc")+" "}<strong>{t("Fit to page (Vừa với trang)")}</strong>.</li>
@@ -7907,7 +7823,7 @@ export default function App() {
                   // If they click, we assume they are opening it manually
                   setIsPopupBlocked(false);
                 }}
-                className="w-full flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm transition text-center text-xs tracking-wider uppercase cursor-pointer"
+                className="w-full flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm transition text-center tracking-wider uppercase cursor-pointer kl-t-btn"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>{isPopupBlocked ? t("Mở Bản In Thủ Công") : t("Mở Lại Bản In (Tab Mới)")}</span>
@@ -7918,7 +7834,7 @@ export default function App() {
                 onClick={() => {
                   setShowPopupBlockedModal(false);
                 }}
-                className="w-full py-2 bg-white border border-gray-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs transition cursor-pointer"
+                className="w-full py-2 bg-white border border-gray-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-lg transition cursor-pointer kl-t-btn"
               >
                 {t("Đóng thông báo")}</button>
             </div>
@@ -7940,8 +7856,8 @@ export default function App() {
                   <Image className="w-5 h-5 text-rose-600" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 leading-tight">{t("Chèn Hình Ảnh Vào Nhãn Dán")}</h3>
-                  <p className="text-[10.5px] text-slate-500 font-medium">{t("Hỗ trợ tải lên logo, con dấu tròn, ký hiệu, ảnh sản phẩm...")}</p>
+                  <h3 className="font-bold text-slate-900 leading-tight kl-t-section">{t("Chèn Hình Ảnh Vào Nhãn Dán")}</h3>
+                  <p className="text-slate-500 font-medium kl-t-note">{t("Hỗ trợ tải lên logo, con dấu tròn, ký hiệu, ảnh sản phẩm...")}</p>
                 </div>
               </div>
               <button 
@@ -7957,7 +7873,7 @@ export default function App() {
             </div>
 
             {importError && (
-              <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 text-[11px] rounded-lg font-medium flex items-center space-x-2 animate-pulse">
+              <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 rounded-lg font-medium flex items-center space-x-2 animate-pulse kl-t-note">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{importError}</span>
               </div>
@@ -7965,7 +7881,7 @@ export default function App() {
 
             {/* Drag & Drop Zone */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider text-[10px]">{t("Cách 1: Tải lên từ máy tính (Khuyên dùng - Hoạt động Offline)")}</label>
+              <label className="block font-bold text-slate-700 uppercase tracking-wider kl-t-label">{t("Cách 1: Tải lên từ máy tính (Khuyên dùng - Hoạt động Offline)")}</label>
               <div 
                 className="border-2 border-dashed border-gray-200 hover:border-kiot-cyan bg-gray-50/50 hover:bg-sky-50/5 rounded-xl p-5 text-center transition duration-150 cursor-pointer relative"
                 onClick={() => {
@@ -8010,15 +7926,15 @@ export default function App() {
               >
                 <div className="flex flex-col items-center justify-center space-y-2 select-none">
                   <Upload className="w-7 h-7 text-gray-400 active:text-kiot-cyan inline-block shrink-0" />
-                  <p className="text-xs font-bold text-gray-700">{t("Kéo thả file hình ảnh vào đây hoặc click để chọn")}</p>
-                  <p className="text-[10px] text-gray-405">{t("Hỗ trợ các tệp: JPEG, PNG, JPG, SVG, WebP, GIF...")}</p>
+                  <p className="font-bold text-gray-700 kl-t-info">{t("Kéo thả file hình ảnh vào đây hoặc click để chọn")}</p>
+                  <p className="text-gray-405 kl-t-note">{t("Hỗ trợ các tệp: JPEG, PNG, JPG, SVG, WebP, GIF...")}</p>
                 </div>
               </div>
             </div>
 
             {/* Google Drive Link Option (cần Internet: ẩn ở bản desktop offline) */}
             <div className={desktop ? "hidden" : "space-y-2 border-t border-gray-150 pt-3"}>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider text-[10px]">{t("Cách 2: Chèn ảnh từ Google Drive")}</label>
+              <label className="block font-bold text-slate-700 uppercase tracking-wider kl-t-label">{t("Cách 2: Chèn ảnh từ Google Drive")}</label>
               
               <div className="flex items-center space-x-1.5">
                 <div className="relative flex-1">
@@ -8027,7 +7943,7 @@ export default function App() {
                     value={driveUrlInput}
                     onChange={(e) => setDriveUrlInput(e.target.value)}
                     placeholder={t("Dán link chia sẻ Google Drive (Bất kỳ ai có liên kết...)")}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan/50 bg-white"
+                    className="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan/50 bg-white kl-t-value"
                   />
                   <Link className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-gray-400" />
                 </div>
@@ -8061,17 +7977,17 @@ export default function App() {
                     setShowImageImportModal(false);
                     setImportError("");
                   }}
-                  className="px-4 py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white text-xs font-bold rounded-lg transition shrink-0 cursor-pointer"
+                  className="px-4 py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white font-bold rounded-lg transition shrink-0 cursor-pointer kl-t-btn"
                 >
                   {t("Xác nhận")}</button>
               </div>
-              <div className="bg-blue-50/70 border border-blue-100 rounded-lg p-2.5 text-[10px] text-blue-900 leading-relaxed select-none">
+              <div className="bg-blue-50/70 border border-blue-100 rounded-lg p-2.5 text-blue-900 leading-relaxed select-none kl-t-note">
                 <strong>{t("📝 Hướng dẫn:")}</strong> {" "+t("Trên Google Drive của bạn, click chuột phải vào ảnh ➡️ Chọn")+" "}<strong>{t("Chia sẻ (Share)")}</strong> {" "+t("➡️ Chuyển quyền truy cập chung thành")+" "}<strong>{t("Bất kỳ ai có liên kết (Anyone with link)")}</strong> {" "+t("➡️ Nhấp")+" "}<strong>{t("Sao chép liên kết")}</strong> {" "+t("rồi dán vào ô trên.")}</div>
             </div>
 
             {/* Custom Web Image Link (cần Internet: ẩn ở bản desktop offline) */}
             <div className={desktop ? "hidden" : "space-y-2 border-t border-gray-150 pt-3"}>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider text-[10px]">{t("Cách 3: Chèn đường dẫn ảnh trực tuyến công khai (Web URL)")}</label>
+              <label className="block font-bold text-slate-700 uppercase tracking-wider kl-t-label">{t("Cách 3: Chèn đường dẫn ảnh trực tuyến công khai (Web URL)")}</label>
               <div className="flex items-center space-x-1.5">
                 <div className="relative flex-1">
                   <input 
@@ -8079,7 +7995,7 @@ export default function App() {
                     value={webUrlInput}
                     onChange={(e) => setWebUrlInput(e.target.value)}
                     placeholder="https://example.com/logo.png"
-                    className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan/50 bg-white"
+                    className="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg focus:border-kiot-cyan focus:ring-1 focus:ring-kiot-cyan/50 bg-white kl-t-value"
                   />
                   <Link className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-gray-400" />
                 </div>
@@ -8099,7 +8015,7 @@ export default function App() {
                     setShowImageImportModal(false);
                     setImportError("");
                   }}
-                  className="px-4 py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white text-xs font-bold rounded-lg transition shrink-0 cursor-pointer"
+                  className="px-4 py-1.5 bg-kiot-cyan hover:bg-sky-600 text-white font-bold rounded-lg transition shrink-0 cursor-pointer kl-t-btn"
                 >
                   {t("Xác nhận")}</button>
               </div>
@@ -8120,8 +8036,8 @@ export default function App() {
                   <Save className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-[14px] text-slate-800 leading-tight">{t("Lưu mẫu thiết kế")}</h3>
-                  <p className="text-[11px] text-slate-400 font-semibold">{t("Chọn phương thức và đặt tên để lưu trữ")}</p>
+                  <h3 className="font-extrabold text-slate-800 leading-tight kl-t-section">{t("Lưu mẫu thiết kế")}</h3>
+                  <p className="text-slate-400 font-semibold kl-t-note">{t("Chọn phương thức và đặt tên để lưu trữ")}</p>
                 </div>
               </div>
               <button 
@@ -8138,7 +8054,7 @@ export default function App() {
 
             {/* Step 1: Destination Selection */}
             <div className="space-y-2">
-              <label className="block text-[10.5px] font-extrabold text-slate-450 uppercase tracking-wider">
+              <label className="block font-extrabold text-slate-450 uppercase tracking-wider kl-t-section">
                 {t("1. Chọn nơi lưu trữ thiết kế:")}</label>
               <div className="grid grid-cols-2 gap-2.5">
                 {/* Local Storage Option */}
@@ -8155,8 +8071,8 @@ export default function App() {
                     <Database className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-[11.5px] font-extrabold text-slate-800">{t("Bộ nhớ duyệt web")}</h4>
-                    <p className="text-[9.5px] text-slate-455 font-medium leading-normal mt-0.5">{t("Lưu trữ cục bộ, an toàn trên trình duyệt máy bạn")}</p>
+                    <h4 className="font-extrabold text-slate-800 kl-t-group">{t("Bộ nhớ duyệt web")}</h4>
+                    <p className="text-slate-455 font-medium leading-normal mt-0.5 kl-t-note">{t("Lưu trữ cục bộ, an toàn trên trình duyệt máy bạn")}</p>
                   </div>
                 </button>
 
@@ -8174,14 +8090,14 @@ export default function App() {
                     <Laptop className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-[11.5px] font-extrabold text-slate-800">{t("Bộ nhớ thiết bị")}</h4>
-                    <p className="text-[9.5px] text-slate-455 font-medium leading-normal mt-0.5">{t("Tải file cấu hình offline (.kvl) về ổ cứng")}</p>
+                    <h4 className="font-extrabold text-slate-800 kl-t-group">{t("Bộ nhớ thiết bị")}</h4>
+                    <p className="text-slate-455 font-medium leading-normal mt-0.5 kl-t-note">{t("Tải file cấu hình offline (.kvl) về ổ cứng")}</p>
                   </div>
                 </button>
               </div>
 
               {saveLocation === 'device' && typeof window !== 'undefined' && window.self !== window.top && (
-                <div className="mt-3 p-2.5 bg-amber-50 rounded-lg text-[10px] text-amber-800 leading-relaxed border border-amber-200/50 animate-fadeIn">
+                <div className="mt-3 p-2.5 bg-amber-50 rounded-lg text-amber-800 leading-relaxed border border-amber-200/50 animate-fadeIn kl-t-note">
                   💡 <strong>{t("Giới hạn của Iframe:")}</strong> {" "+t("Trình duyệt chặn quyền ghi đè trực tiếp file khi trang web nằm trong khung xem thử của AI Studio. Hệ thống sẽ tự động tải file xuống qua trình duyệt. Để mở khóa tính năng")+" "}<strong>{t("tự động lưu đè trực tiếp (Ctrl + S)")}</strong>{t(", bạn chỉ cần click nút")+" "}<strong>{t("\"Mở tab mới\"")}</strong> {" "+t("ở góc trên bên phải màn hình để chạy ứng dụng độc lập.")}</div>
               )}
             </div>
@@ -8190,19 +8106,19 @@ export default function App() {
             {saveLocation && (
               <div className="space-y-3.5 pt-3.5 border-t border-dashed border-slate-150 animate-fadeIn">
                 {/* Section title */}
-                <span className="block text-[10.5px] font-extrabold text-slate-450 uppercase tracking-wider">
+                <span className="block font-extrabold text-slate-450 uppercase tracking-wider kl-t-note">
                   {t("2. Cấu hình chi tiết:")}</span>
 
                 {/* Name Input */}
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-slate-600">
+                  <label className="block font-bold text-slate-600 kl-t-label">
                     {t("Tên mẫu nhãn dán:")}</label>
                   <input
                     type="text"
                     placeholder={t("VD: Tem Giá Rẻ, Nhãn Vận Đơn...")}
                     value={saveTemplateName}
                     onChange={(e) => setSaveTemplateName(e.target.value)}
-                    className="w-full px-3 py-1.5 border border-slate-200 rounded-lg focus:border-kiot-green focus:ring-1 focus:ring-kiot-green focus:outline-none font-bold text-slate-800 text-xs"
+                    className="w-full px-3 py-1.5 border border-slate-200 rounded-lg focus:border-kiot-green focus:ring-1 focus:ring-kiot-green focus:outline-none font-bold text-slate-800 kl-t-value"
                   />
                 </div>
 
@@ -8214,7 +8130,7 @@ export default function App() {
                       setShowSaveDialog(false);
                       setSaveLocation(null);
                     }}
-                    className="flex-1 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 text-xs font-bold text-slate-500 transition cursor-pointer"
+                    className="flex-1 py-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 font-bold text-slate-500 transition cursor-pointer kl-t-btn"
                   >
                     {t("Hủy bỏ")}</button>
                   <button
@@ -8235,7 +8151,7 @@ export default function App() {
                         });
                       }
                     }}
-                    className="flex-1 py-1.5 bg-kiot-green hover:bg-emerald-600 text-white rounded-lg text-xs font-extrabold uppercase transition cursor-pointer shadow-md flex items-center justify-center space-x-1"
+                    className="flex-1 py-1.5 bg-kiot-green hover:bg-emerald-600 text-white rounded-lg font-extrabold uppercase transition cursor-pointer shadow-md flex items-center justify-center space-x-1 kl-t-btn"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>{t("Xác nhận Lưu")}</span>
