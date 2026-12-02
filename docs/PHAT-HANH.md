@@ -47,7 +47,7 @@ Thử thủ công trước mỗi lần phát hành (bắt buộc, máy tự đ�
 ## 3. Phát hành lên GitHub Releases
 
 1. Cập nhật số phiên bản nếu cần (mục 5), commit, push lên `main`, chờ `ci.yml` xanh.
-2. Gắn nhãn và đẩy: `git tag v3.5.13 && git push origin v3.5.13` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
+2. Gắn nhãn và đẩy: `git tag v3.5.14 && git push origin v3.5.14` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
 3. `release.yml` dựng `KiotLabel.exe` trên máy chủ GitHub (windows-latest), chạy `check-release`, tạo **chứng thực nguồn gốc** (attestation), rồi tạo Release kèm
    `KiotLabel.exe` và `KiotLabel.exe.sha256`. Có thể chạy thủ công ở Actions → Release → Run workflow (chỉ dựng, không tạo Release nếu không có nhãn).
 4. Website trỏ tới `https://github.com/thuyettk42-tech/kiotlabel-desktop/releases/latest/download/KiotLabel.exe`: luôn là bản mới nhất,
@@ -66,7 +66,7 @@ Bài học khi dựng trên GitHub Actions (đã gặp ở v3.5.0 và v3.5.1, ph
 
 Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát triển giao diện. `ui/` ở repo này là bản sao, chỉ nhận **phần thay đổi**:
 
-> **Mốc đồng bộ gần nhất:** desktop 3.5.13 lấy giao diện web đến commit `2934a18` (Product tour, SL = 0 bỏ qua dòng, BƯỚC 4 thu gọn BƯỚC 3). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
+> **Mốc đồng bộ gần nhất:** desktop 3.5.14 lấy giao diện web đến commit `d3532cc` (Product tour, SL = 0 bỏ qua dòng, BƯỚC 4 thu gọn BƯỚC 3). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`

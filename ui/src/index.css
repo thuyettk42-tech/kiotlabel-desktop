@@ -299,6 +299,26 @@
   .no-print .text-2xl { font-size: 25.33px !important; }
   .no-print .text-3xl { font-size: 31.33px !important; }
 
+  /* Tên mục (label, h2-h4) và nút (button): chữ lớn thêm 2px so với chữ chú thích (p, div, ghi chú). Chữ chú thích giữ cỡ ở trên. */
+  .no-print :is(label,button,h2,h3,h4).text-\[9px\], .no-print :is(label,button,h2,h3,h4) .text-\[9px\]:not(.pointer-events-none) { font-size: 12.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[9\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[9\.5px\]:not(.pointer-events-none) { font-size: 12.83px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[10px\], .no-print :is(label,button,h2,h3,h4) .text-\[10px\]:not(.pointer-events-none) { font-size: 13.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[10\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[10\.5px\]:not(.pointer-events-none) { font-size: 13.83px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[11px\], .no-print :is(label,button,h2,h3,h4) .text-\[11px\]:not(.pointer-events-none) { font-size: 14.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[11\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[11\.5px\]:not(.pointer-events-none) { font-size: 14.83px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[12px\], .no-print :is(label,button,h2,h3,h4) .text-\[12px\]:not(.pointer-events-none) { font-size: 15.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[12\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[12\.5px\]:not(.pointer-events-none) { font-size: 15.83px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[13px\], .no-print :is(label,button,h2,h3,h4) .text-\[13px\]:not(.pointer-events-none) { font-size: 16.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[14px\], .no-print :is(label,button,h2,h3,h4) .text-\[14px\]:not(.pointer-events-none) { font-size: 17.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[14\.5px\], .no-print :is(label,button,h2,h3,h4) .text-\[14\.5px\]:not(.pointer-events-none) { font-size: 17.83px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[15px\], .no-print :is(label,button,h2,h3,h4) .text-\[15px\]:not(.pointer-events-none) { font-size: 18.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-\[16px\], .no-print :is(label,button,h2,h3,h4) .text-\[16px\]:not(.pointer-events-none) { font-size: 19.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-xs, .no-print :is(label,button,h2,h3,h4) .text-xs:not(.pointer-events-none) { font-size: 15.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-sm, .no-print :is(label,button,h2,h3,h4) .text-sm:not(.pointer-events-none) { font-size: 17.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-base, .no-print :is(label,button,h2,h3,h4) .text-base:not(.pointer-events-none) { font-size: 19.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-lg, .no-print :is(label,button,h2,h3,h4) .text-lg:not(.pointer-events-none) { font-size: 21.33px !important; }
+  .no-print :is(label,button,h2,h3,h4).text-xl, .no-print :is(label,button,h2,h3,h4) .text-xl:not(.pointer-events-none) { font-size: 23.33px !important; }
+
   /* Đảm bảo chiều cao của dòng hiển thị rộng rãi, cân đối khi cỡ chữ được nâng lên */
   .no-print select,
   .no-print input,
