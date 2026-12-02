@@ -66,3 +66,18 @@ test('một dòng có số lượng lớn hơn giới hạn bị cắt bằng gi
   assert.equal(r.manifest.length, MAX_LABELS);
   assert.equal(r.hasExceeded, false);
 });
+
+test('SL = 0: bỏ qua dòng đó; 0.5 cũng thành 0; âm vẫn 1; đếm số dòng bỏ qua', () => {
+  const data = [{ sl: '2' }, { sl: '0' }, { sl: 0 }, { sl: '0.5' }, { sl: '-3' }, { sl: '' }];
+  const r = buildPrintManifest({ excelData: data, mode: 'excel_column', column: 'sl', copies: 1, limit: 5000 });
+  assert.deepEqual(r.manifest, [0, 0, 4, 5]);
+  assert.equal(r.skippedRows, 3);
+  assert.equal(r.warning, null);
+});
+
+test('mọi dòng SL = 0: không có tem nào và có cảnh báo', () => {
+  const r = buildPrintManifest({ excelData: [{ sl: 0 }, { sl: '0' }], mode: 'excel_column', column: 'sl', copies: 1, limit: 5000 });
+  assert.deepEqual(r.manifest, []);
+  assert.equal(r.skippedRows, 2);
+  assert.ok(r.warning && r.warning.length > 0);
+});

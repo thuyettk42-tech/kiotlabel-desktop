@@ -12,6 +12,8 @@ import { rollMargins } from "./utils/rollMargins";
 import { UnitMmInput } from "./components/UnitMmInput";
 import { convertToTSPL, tsplToBytes } from "./utils/tsplGenerator";
 import { MAX_LABELS, MAX_LABELS_RASTER, buildPrintManifest } from "./utils/printLimits";
+import { ProductTour, type TourStep } from "./components/ProductTour";
+import { buildTourSteps } from "./tourSteps";
 import { detectDesktop, listDesktopPrinters, printRawDesktop, printSheetDesktop, startDesktopHeartbeat, DesktopInfo, DesktopPrinter } from "./utils/desktopBridge";
 import { profileOf, resolveMode, alternativeMode, MODE_LABEL, PrintMode } from "./utils/printerProfile";
 
@@ -89,7 +91,8 @@ import {
   Eye,
   EyeOff,
   Key,
-  CheckCircle
+  CheckCircle,
+  Play,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { t, useLang, setLang } from "./i18n";
@@ -229,6 +232,8 @@ export default function App() {
 
   // State to manage showing the quick instructions pop up
   const [showHowToUse, setShowHowToUse] = useState<boolean>(false);
+  // Product tour (nút "Xem demo" trong mục Hướng dẫn): null = đang tắt
+  const [tourSteps, setTourSteps] = useState<TourStep[] | null>(null);
   const [tabToDelete, setTabToDelete] = useState<{ id: string; name: string } | null>(null);
   const [editingTabId, setEditingTabId] = useState<string | null>(null);
   const [editingTabName, setEditingTabName] = useState<string>("");
@@ -1940,6 +1945,35 @@ export default function App() {
 
   const printManifest = useMemo(() => printManifestData.manifest, [printManifestData]);
   const printLimitWarning = useMemo(() => printManifestData.warning, [printManifestData]);
+  // Có Excel nhưng mọi dòng SL = 0: không có tem nào để in, mọi nút xuất/in phải dừng và nói rõ lý do
+  const startProductTour = () => {
+    setShowHowToUse(false);
+    setTourSteps(buildTourSteps({
+      showLayoutTab: () => setActiveSidebarTab("layout"),
+      showDesignTab: () => setActiveSidebarTab("design"),
+      openStep1: () => setIsStep1Expanded(true),
+      openStep2: () => { setIsStep1Expanded(false); setIsStep2Expanded(true); },
+      openStep3: () => setIsStep3Expanded(true),
+      mobilePane: (p) => setMobilePane(p),
+      clearSelection: () => { setSelectedId(null); setSelectedIds([]); },
+      selectFirstObject: () => {
+        const first = objectsRef.current[0];
+        if (first) { setSelectedId(first.id); setSelectedIds([first.id]); }
+      },
+    }));
+  };
+  const closeProductTour = () => {
+    setTourSteps(null);
+    setSelectedId(null);
+    setSelectedIds([]);
+  };
+  const blockIfNothingToPrint = (): boolean => {
+    if (excelData.length > 0 && printManifest.length === 0) {
+      alert(printLimitWarning || t("Tất cả các dòng trong cột số lượng đều bằng 0, chưa có tem nào để in."));
+      return true;
+    }
+    return false;
+  };
 
   // Wrapper for cell level dynamic object resolver that respects the repeating print count
   const resolveDynamicObjectsForCell = (objs: LabelObject[], globalCellIndex: number) => {
@@ -3489,6 +3523,7 @@ export default function App() {
 
   // Bản web: tải tệp lệnh về để gửi tới máy in bằng công cụ khác
   const handleExportPrinterCommands = async () => {
+    if (blockIfNothingToPrint()) return;
     const payload = await buildPrinterPayload();
     if (!payload) return;
     const blob = new Blob([payload.bytes as BlobPart], { type: printerLang === "tspl" ? "application/octet-stream" : "text/plain;charset=utf-8" });
@@ -3505,6 +3540,7 @@ export default function App() {
   // Bản desktop: gửi lệnh ZPL/TSPL thẳng ra máy in đã chọn (không qua PDF). Chọn "Lưu thành PDF" thì xuất tệp PDF như bản web.
   const handleDirectPrint = async () => {
     if (!desktop || isDirectPrinting) return;
+    if (blockIfNothingToPrint()) return;
     if (effectivePrintTarget === PDF_TARGET) {
       setDirectPrintMsg(null);
       handleSavePrintFile("pdf");
@@ -3634,6 +3670,7 @@ export default function App() {
 
   const handleSavePrintFile = (format: 'png' | 'pdf' | 'zpl' | 'tspl', autoOpen = false, forceRaster = false) => {
     if (isSavingFile || isPreparingPrint) return;
+    if (blockIfNothingToPrint()) return;
 
     if (format === 'pdf') {
       const currentPrintState = JSON.stringify({
@@ -4480,6 +4517,7 @@ export default function App() {
               {/* TAB BAR HEADER */}
           <div className="flex select-none bg-slate-100 p-2 gap-2 shrink-0 tracking-wider border-b border-gray-200">
             <button
+              data-tour="tab-layout"
               onClick={() => setActiveSidebarTab('layout')}
               className={`flex-1 py-2.5 md:py-3.5 text-center transition-all duration-150 flex flex-col items-center justify-center space-y-1.5 rounded-xl cursor-pointer ${
                 activeSidebarTab === 'layout'
@@ -4498,6 +4536,7 @@ export default function App() {
               <span className={`text-[10.5px] font-extrabold normal-case leading-none mt-0.5 ${activeSidebarTab === 'layout' ? 'text-sky-100' : 'text-slate-500'}`}>{t("Thiết lập khổ tem in")}</span>
             </button>
             <button
+              data-tour="tab-design"
               onClick={() => setActiveSidebarTab('design')}
               className={`flex-1 py-2.5 md:py-3.5 text-center transition-all duration-150 flex flex-col items-center justify-center space-y-1.5 rounded-xl cursor-pointer ${
                 activeSidebarTab === 'design'
@@ -4700,7 +4739,7 @@ export default function App() {
                       </div>
 
                       {/* POPULAR TOMY LABELS PICKER PANEL */}
-                      <div ref={tomyContainerRef} className="space-y-2.5 pb-2.5 border-b border-gray-150/80 no-print">
+                      <div ref={tomyContainerRef} data-tour="tomy" className="space-y-2.5 pb-2.5 border-b border-gray-150/80 no-print">
                         <div className="flex items-center space-x-2 select-none no-print">
                           <label className="relative flex items-center cursor-pointer">
                             <input
@@ -4878,7 +4917,7 @@ export default function App() {
                 </section>
 
                 {/* VIỀN TEM & BO GÓC */}
-                <section className="space-y-3.5 pt-4 border-t border-gray-150">
+                <section data-tour="border" className="space-y-3.5 pt-4 border-t border-gray-150">
                   <h2 className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider flex items-center space-x-2 select-none">
                     <CheckSquare className="w-3.5 h-3.5 text-kiot-cyan" />
                     <span>{t("Viền tem & Bo góc")}</span>
@@ -5004,6 +5043,7 @@ export default function App() {
                 <div className="space-y-1.5 animate-fadeIn">
                   <button
                     type="button"
+                    data-tour="step2-header"
                     onClick={() => {
                       // Mở BƯỚC 2 thì tự thu gọn BƯỚC 1 (đóng BƯỚC 2 không đụng tới BƯỚC 1)
                       if (!isStep2Expanded) setIsStep1Expanded(false);
@@ -5045,7 +5085,7 @@ export default function App() {
 
                       {/* 1. PRINT MODE SELECTOR (ẩn khi dùng mẫu Tomy ở BƯỚC 1) */}
                       {!isTomyLayout && (
-                      <section className="space-y-2.5">
+                      <section className="space-y-2.5" data-tour="mode">
                         <h2 className="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center space-x-1.5 select-none mb-1">
                           <Grid3X3 className="w-3.5 h-3.5 text-slate-400" />
                           <span>{t("Khổ giấy và máy in")}</span>
@@ -5103,7 +5143,7 @@ export default function App() {
                       </section>
                     )}
                     {!isTomyLayout && (<>
-                    <section className="border-b border-gray-150 pb-4 space-y-3.5">
+                    <section className="border-b border-gray-150 pb-4 space-y-3.5" data-tour="paper-size">
                       <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
                         {t("Khổ giấy văn phòng")}</h2>
                       <div className="grid grid-cols-2 gap-3 text-xs">
@@ -5160,7 +5200,7 @@ export default function App() {
                     </section>
 
                     {/* 3. BỐ CỤC LƯỚI */}
-                    <section className="border-b border-gray-150 pb-4 space-y-3.5">
+                    <section className="border-b border-gray-150 pb-4 space-y-3.5" data-tour="layout">
                       <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
                         {t("Bố cục tem nhãn")}</h2>
                       <div className="grid grid-cols-2 gap-3 text-xs">
@@ -5272,7 +5312,7 @@ export default function App() {
                     </>)}
 
                     {/* 4. KHOẢNG CÁCH LỀ GIẤY */}
-                    <section className="border-b border-gray-150 pb-4 space-y-3">
+                    <section className="border-b border-gray-150 pb-4 space-y-3" data-tour="margin">
                       <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
                         {t("Lề trang")}</h2>
                       <div className="grid grid-cols-2 gap-3 text-xs">
@@ -5320,7 +5360,7 @@ export default function App() {
                     </section>
 
                     {/* 5. KHE HỞ GIỮA CÁC Ô */}
-                    <section className="space-y-3">
+                    <section className="space-y-3" data-tour="gap">
                       <h2 className="text-[12.5px] font-black text-[#475569] uppercase tracking-wider select-none">
                         {t("Khoảng cách giữa các tem")}</h2>
                       <div className="grid grid-cols-2 gap-3 text-xs">
@@ -6105,7 +6145,7 @@ export default function App() {
                     {isStep3Expanded && (
                       <div className="p-3 bg-white border border-slate-150 rounded-xl space-y-3 shadow-3xs">
                         {/* MODULE 2: DESIGN TOOLBOX (Add text, barcode, and QR code) */}
-                        <section className="border-b border-gray-150 pt-1 pb-3">
+                        <section data-tour="toolbox" className="border-b border-gray-150 pt-1 pb-3">
                           <div className="grid grid-cols-1 gap-1.5">
                             <button
                               onClick={() => handleAddObject("text")}
@@ -6626,7 +6666,11 @@ export default function App() {
               {/* Accordion Toggle Header */}
               <button
                 type="button"
-                onClick={() => setIsPrintExpanded(!isPrintExpanded)}
+                onClick={() => {
+                  // Mở BƯỚC 4 thì tự thu gọn BƯỚC 3 cho dễ nhìn (đóng BƯỚC 4 không đụng tới BƯỚC 3)
+                  if (!isPrintExpanded) setIsStep3Expanded(false);
+                  setIsPrintExpanded(!isPrintExpanded);
+                }}
                 className="mx-3 mt-3 mb-2 px-4 py-3 flex items-center justify-between cursor-pointer select-none group rounded-xl shadow-md transition-all duration-150 bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-400 text-white scale-[1.01] hover:scale-[1.02] active:scale-[0.99] border border-sky-600/30 border-b-[3px] border-b-sky-700/80"
                 data-step4-print="1"
                 title={t("Nhấn để thiết lập số lượng bản in và thực hiện in nhãn")}
@@ -6749,7 +6793,7 @@ export default function App() {
                             ) : (
                               <span className="block text-[10px] text-emerald-700 font-semibold leading-relaxed bg-emerald-50 p-1 rounded-md border border-emerald-150 mt-1">
                                 {printQuantityColumn
-                                  ? t("In dựa vào cột: {printQuantityColumn}. Tổng in: {length} bản.", { printQuantityColumn, length: printManifest.length })
+                                  ? t("In dựa vào cột: {printQuantityColumn}. Tổng in: {length} bản.", { printQuantityColumn, length: printManifest.length }) + ((printManifestData.skippedRows || 0) > 0 ? " " + t("Bỏ qua {n} dòng có SL = 0.", { n: printManifestData.skippedRows }) : "")
                                   : t("Mỗi dòng trong Excel sẽ được in đúng 1 bản. Tổng in: {length} bản.", { length: printManifest.length })}
                               </span>
                             )}
@@ -7375,6 +7419,17 @@ export default function App() {
                     <span className="text-[12.3px] font-black text-slate-800 uppercase tracking-widest">{t("📌 HƯỚNG DẪN THIẾT KẾ VÀ IN TEM")}</span>
                     <span className="text-[10.8px] bg-sky-50 text-kiot-cyan font-black px-1.5 py-0.5 rounded uppercase border border-kiot-cyan/15">{t("Tuần tự 4 bước")}</span>
                   </div>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      type="button"
+                      id="start-product-tour"
+                      onClick={startProductTour}
+                      className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-kiot-cyan to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white text-[11px] font-black uppercase tracking-wide shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+                      title={t("Xem demo từng bước làm một tem đơn giản ngay trên giao diện thật")}
+                    >
+                      <Play className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>{t("Xem demo")}</span>
+                    </button>
                   {!desktop && (
                     <a
                       id="download-offline-link"
@@ -7390,6 +7445,7 @@ export default function App() {
                       <span>{t("Tải bản offline")}</span>
                     </a>
                   )}
+                  </div>
                 </div>
 
                 <div className="space-y-1.5">
@@ -7512,6 +7568,7 @@ export default function App() {
             onToggleHowToUse={() => setShowHowToUse(!showHowToUse)}
             onQuickPrint={() => {
               setActiveSidebarTab('design');
+              setIsStep3Expanded(false);
               setIsPrintExpanded(true);
               // Wait a split second to transition tabs and open accordion, then focus/scroll to the accordion component
               setTimeout(() => {
@@ -8190,6 +8247,7 @@ export default function App() {
         </div>
       )}
 
+      {tourSteps && <ProductTour steps={tourSteps} onClose={closeProductTour} />}
     </div>
   );
 }
