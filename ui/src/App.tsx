@@ -7,6 +7,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { createRoot } from "react-dom/client";
 import { LabelConfig, LabelObject, ObjectType, SheetLayoutConfig, DesignerTab } from "./types";
 import { resizeImage, safeLocalStorage, sanitizeObjects, sanitizeLabelConfig } from "./utils";
+import { sanitizeSheetConfig, sanitizeExcelColumns, sanitizeExcelData, compactRowsToObjects, sanitizeTab, sanitizeSavedDesigns } from "./utils/sanitizeDesign";
 import { convertToZPL } from "./utils/zplGenerator";
 import { rollMargins } from "./utils/rollMargins";
 import { UnitMmInput } from "./components/UnitMmInput";
@@ -756,7 +757,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.excelData) return parsed.excelData;
+        if (parsed && parsed.excelData) return sanitizeExcelData(parsed.excelData);
       }
     } catch (e) {}
     return [];
@@ -766,7 +767,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.excelColumns) return parsed.excelColumns;
+        if (parsed && parsed.excelColumns) return sanitizeExcelColumns(parsed.excelColumns);
       }
     } catch (e) {}
     return [];
@@ -776,7 +777,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.currentExcelRowIndex !== undefined) return parsed.currentExcelRowIndex;
+        if (parsed && Number.isInteger(parsed.currentExcelRowIndex) && parsed.currentExcelRowIndex >= 0) return parsed.currentExcelRowIndex;
       }
     } catch (e) {}
     return 0;
@@ -786,7 +787,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.excelFileName) return parsed.excelFileName;
+        if (parsed && typeof parsed.excelFileName === "string" && parsed.excelFileName) return parsed.excelFileName;
       }
     } catch (e) {}
     return "";
@@ -796,7 +797,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.excelFileBase64) return parsed.excelFileBase64;
+        if (parsed && typeof parsed.excelFileBase64 === "string" && parsed.excelFileBase64) return parsed.excelFileBase64;
       }
     } catch (e) {}
     return "";
@@ -806,7 +807,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.excelFilePath !== undefined) return parsed.excelFilePath;
+        if (parsed && typeof parsed.excelFilePath === "string") return parsed.excelFilePath;
       }
     } catch (e) {}
     return null;
@@ -821,7 +822,7 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.sheetConfig) {
-          return parsed.sheetConfig;
+          return sanitizeSheetConfig(parsed.sheetConfig);
         }
       }
     } catch (e) {
@@ -857,8 +858,11 @@ export default function App() {
         const parsed = JSON.parse(savedTabs);
         if (Array.isArray(parsed) && parsed.length > 0) {
           const cleaned = parsed
-            .filter((tb: any) => tb && typeof tb === "object")
-            .map((tb: any) => ({ ...tb, objects: sanitizeObjects(tb.objects), ...(tb.labelConfig && typeof tb.labelConfig === "object" ? { labelConfig: sanitizeLabelConfig(tb.labelConfig) } : {}) }));
+            .map((tb: any, i: number) => sanitizeTab(tb, i, t("Mẫu Thiết Kế 1")))
+            .filter((tb: DesignerTab | null): tb is DesignerTab => tb !== null);
+          // id tab phải duy nhất (id trùng làm chuyển tab sai)
+          const ids = new Set<string>();
+          for (const tb of cleaned) { if (ids.has(tb.id)) tb.id = `${tb.id}-${Math.random().toString(36).slice(2, 6)}`; ids.add(tb.id); }
           if (cleaned.length > 0) return cleaned;
         }
       }
@@ -927,46 +931,23 @@ export default function App() {
             {
               id: "tab-default-1",
               name: parsed.labelConfig?.name || t("Mẫu Thiết Kế 1"),
-              labelConfig: parsed.labelConfig || {
-                width: 65,
-                height: 45,
-                name: t("Tem Kệ Siêu Thị Mặc Định")
-              },
-              sheetConfig: parsed.sheetConfig || {
-                mode: 'thermal',
-                paperSize: 'A4',
-                customWidth: 210,
-                customHeight: 297,
-                orientation: 'portrait',
-                marginTop: 10,
-                marginBottom: 10,
-                marginLeft: 10,
-                marginRight: 10,
-                rows: 8,
-                cols: 1,
-                rowGap: 0,
-                colGap: 0,
-                showBorder: false,
-                borderWidth: 1,
-                borderRadius: 2,
-                borderColor: '#9ca3af',
-                rollSideMargin: 1
-              },
+              labelConfig: sanitizeLabelConfig(parsed.labelConfig && typeof parsed.labelConfig === "object" ? parsed.labelConfig : { name: t("Tem Kệ Siêu Thị Mặc Định") }),
+              sheetConfig: sanitizeSheetConfig(parsed.sheetConfig),
               objects: parsed.objects ? sanitizeObjects(parsed.objects) : initObjects,
-              excelData: parsed.excelData || [],
-              excelColumns: parsed.excelColumns || [],
-              excelFileName: parsed.excelFileName || "",
-              excelFileBase64: parsed.excelFileBase64 || "",
-              excelFilePath: parsed.excelFilePath || null,
-              currentExcelRowIndex: parsed.currentExcelRowIndex !== undefined ? parsed.currentExcelRowIndex : 0,
+              excelData: sanitizeExcelData(parsed.excelData),
+              excelColumns: sanitizeExcelColumns(parsed.excelColumns),
+              excelFileName: typeof parsed.excelFileName === "string" ? parsed.excelFileName : "",
+              excelFileBase64: typeof parsed.excelFileBase64 === "string" ? parsed.excelFileBase64 : "",
+              excelFilePath: typeof parsed.excelFilePath === "string" ? parsed.excelFilePath : null,
+              currentExcelRowIndex: Number.isInteger(parsed.currentExcelRowIndex) && parsed.currentExcelRowIndex >= 0 ? parsed.currentExcelRowIndex : 0,
               past: [],
               future: [],
               selectedId: null,
               selectedIds: [],
               officePreviewMode: 'design',
-              printCopies: parsed.printCopies !== undefined ? parsed.printCopies : 24,
-              printQuantityMode: parsed.printQuantityMode || 'constant',
-              printQuantityColumn: parsed.printQuantityColumn || ""
+              printCopies: Number.isFinite(parsed.printCopies) ? Math.min(9999, Math.max(1, Math.round(parsed.printCopies))) : 24,
+              printQuantityMode: parsed.printQuantityMode === 'excel_column' ? 'excel_column' : 'constant',
+              printQuantityColumn: typeof parsed.printQuantityColumn === "string" ? parsed.printQuantityColumn : ""
             }
           ];
         }
@@ -1026,7 +1007,13 @@ export default function App() {
   const [activeTabId, setActiveTabId] = useState<string>(() => {
     try {
       const savedActiveId = safeLocalStorage.getItem("kiotlabel_active_tab_id_v1");
-      if (savedActiveId) return savedActiveId;
+      if (savedActiveId) {
+        // id lưu phải khớp một tab đã lưu, nếu không (tab bị mất/sai) dùng tab đầu tiên thay vì làm tự lưu chạy không có tab đích
+        const savedTabsRaw = safeLocalStorage.getItem("kiotlabel_tabs_v1");
+        const savedIds: string[] = savedTabsRaw ? (JSON.parse(savedTabsRaw) as any[]).map((x) => x?.id).filter((x) => typeof x === "string") : [];
+        if (savedIds.length === 0 || savedIds.includes(savedActiveId)) return savedActiveId;
+        return savedIds[0];
+      }
     } catch (e) {}
     return "tab-default-1";
   });
@@ -1036,7 +1023,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.printCopies !== undefined) return parsed.printCopies;
+        if (parsed && Number.isFinite(parsed.printCopies)) return Math.min(9999, Math.max(1, Math.round(parsed.printCopies)));
       }
     } catch (e) {}
     return 24;
@@ -1046,7 +1033,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.printCopies !== undefined) return String(parsed.printCopies);
+        if (parsed && Number.isFinite(parsed.printCopies)) return String(Math.min(9999, Math.max(1, Math.round(parsed.printCopies))));
       }
     } catch (e) {}
     return "24";
@@ -1056,7 +1043,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.printQuantityMode) return parsed.printQuantityMode;
+        if (parsed && parsed.printQuantityMode === 'excel_column') return 'excel_column';
       }
     } catch (e) {}
     return 'constant';
@@ -1066,7 +1053,7 @@ export default function App() {
       const saved = safeLocalStorage.getItem("barcode_designer_draft_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.printQuantityColumn !== undefined) return parsed.printQuantityColumn;
+        if (parsed && typeof parsed.printQuantityColumn === "string") return parsed.printQuantityColumn;
       }
     } catch (e) {}
     return "";
@@ -1411,10 +1398,14 @@ export default function App() {
     };
   }, [isSystemPrinting, wasDesignModeForPrint]);
 
-  // Tự động lưu bản nháp thiết kế & Excel liên kết vào localStorage khi có thay đổi
+  // Tự động lưu bản nháp thiết kế & Excel liên kết khi có thay đổi.
+  // (1) Cập nhật tab đang mở trong danh sách tab: hàm cập nhật state thuần túy (không ghi localStorage bên trong).
   useEffect(() => {
-    try {
-      const draft = {
+    setTabs(prevTabs => prevTabs.map(tb => {
+      if (tb.id !== activeTabId) return tb;
+      return {
+        ...tb,
+        name: labelConfig.name || tb.name,
         labelConfig,
         objects,
         sheetConfig,
@@ -1424,50 +1415,16 @@ export default function App() {
         excelFileBase64,
         excelFilePath,
         currentExcelRowIndex,
+        past,
+        future,
+        selectedId,
+        selectedIds,
+        officePreviewMode,
         printCopies,
         printQuantityMode,
         printQuantityColumn
       };
-      safeLocalStorage.setItem("barcode_designer_draft_v1", JSON.stringify(draft));
-
-      // Update the active tab's full design and excel integration state in the tabs array
-      setTabs(prevTabs => {
-        const updatedTabs = prevTabs.map(t => {
-          if (t.id === activeTabId) {
-            return {
-              ...t,
-              name: labelConfig.name || t.name,
-              labelConfig,
-              objects,
-              sheetConfig,
-              excelFileName,
-              excelColumns,
-              excelData,
-              excelFileBase64,
-              excelFilePath,
-              currentExcelRowIndex,
-              past,
-              future,
-              selectedId,
-              selectedIds,
-              officePreviewMode,
-              printCopies,
-              printQuantityMode,
-              printQuantityColumn
-            };
-          }
-          return t;
-        });
-        
-        // Không lưu lịch sử hoàn tác (past/future): nặng nhất và làm đầy hạn mức, làm mẫu đã lưu không ghi được
-        safeLocalStorage.setItem("kiotlabel_tabs_v1", JSON.stringify(updatedTabs.map(({ past: _past, future: _future, ...rest }) => rest)));
-        return updatedTabs;
-      });
-
-      safeLocalStorage.setItem("kiotlabel_active_tab_id_v1", activeTabId);
-    } catch (err) {
-      console.warn("Failed to auto-save workspace draft to localStorage:", err);
-    }
+    }));
   }, [
     labelConfig,
     objects,
@@ -1488,6 +1445,69 @@ export default function App() {
     printQuantityMode,
     printQuantityColumn
   ]);
+
+  // (2) Ghi localStorage: gộp các thay đổi liên tiếp (kéo/đổi kích thước bắn hàng chục lần mỗi giây) bằng độ trễ 150 ms,
+  // và ghi NGAY khi đóng/ẩn trang để không mất thao tác cuối. Bản ghi luôn dựng từ giá trị mới nhất qua ref.
+  const persistWorkspaceRef = useRef<() => void>(() => {});
+  const persistPendingRef = useRef(false); // có thay đổi chưa ghi (đang chờ độ trễ)
+  persistWorkspaceRef.current = () => {
+    persistPendingRef.current = false;
+    try {
+      const draft = {
+        labelConfig,
+        objects,
+        sheetConfig,
+        excelFileName,
+        excelColumns,
+        excelData,
+        excelFileBase64,
+        excelFilePath,
+        currentExcelRowIndex,
+        printCopies,
+        printQuantityMode,
+        printQuantityColumn
+      };
+      safeLocalStorage.setItem("barcode_designer_draft_v1", JSON.stringify(draft));
+      // Không lưu lịch sử hoàn tác (past/future): nặng nhất và làm đầy hạn mức, làm mẫu đã lưu không ghi được
+      safeLocalStorage.setItem("kiotlabel_tabs_v1", JSON.stringify(tabs.map(({ past: _past, future: _future, ...rest }) => rest)));
+      safeLocalStorage.setItem("kiotlabel_active_tab_id_v1", activeTabId);
+    } catch (err) {
+      console.warn("Failed to auto-save workspace draft to localStorage:", err);
+    }
+  };
+  useEffect(() => {
+    persistPendingRef.current = true;
+    const timer = window.setTimeout(() => persistWorkspaceRef.current(), 150);
+    return () => window.clearTimeout(timer);
+  }, [
+    labelConfig,
+    objects,
+    sheetConfig,
+    excelFileName,
+    excelColumns,
+    excelData,
+    excelFileBase64,
+    excelFilePath,
+    currentExcelRowIndex,
+    activeTabId,
+    tabs,
+    printCopies,
+    printQuantityMode,
+    printQuantityColumn
+  ]);
+  useEffect(() => {
+    // Chỉ ghi nốt khi còn thay đổi chưa ghi (không ghi đè dữ liệu lưu mà không có thay đổi nào đang chờ)
+    const flush = () => { if (persistPendingRef.current) persistWorkspaceRef.current(); };
+    const onVisibility = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
   const [desiredRollWidth, setDesiredRollWidth] = useState<number>(67);
   const [isQuickSizeOpen, setIsQuickSizeOpen] = useState<boolean>(false);
@@ -2058,7 +2078,7 @@ export default function App() {
     try {
       const loaded = safeLocalStorage.getItem("barcode_designer_saved_v1");
       if (loaded) {
-        setSavedDesigns(JSON.parse(loaded));
+        setSavedDesigns(sanitizeSavedDesigns(JSON.parse(loaded)));
       }
     } catch (err) {
       console.error("Failed to load local saved designs:", err);
@@ -2552,47 +2572,32 @@ export default function App() {
   // Restores both label layout and packed compact spreadsheet rows securely
   const restoreDesignAndExcel = (parsedData: any) => {
     if (parsedData && parsedData.labelConfig && parsedData.objects) {
+      // Kiểm tra và dựng TOÀN BỘ giá trị trước, rồi mới đổi trạng thái: dữ liệu hỏng không làm nhập dở dang
       const safeLabel = sanitizeLabelConfig(parsedData.labelConfig);
-      setLabelConfig(safeLabel);
-      
-      const converted = migrateObjectsToCenterRelative(
-        sanitizeObjects(parsedData.objects),
-        safeLabel.width,
-        safeLabel.height
-      );
-      setObjects(converted);
+      const converted = migrateObjectsToCenterRelative(sanitizeObjects(parsedData.objects), safeLabel.width, safeLabel.height);
+      const safeSheet = parsedData.sheetConfig ? sanitizeSheetConfig(parsedData.sheetConfig) : null;
+      const cols = sanitizeExcelColumns(parsedData.excelColumns);
+      const hasExcel = cols.length > 0;
+      const restoredData: any[] = !hasExcel ? []
+        : Array.isArray(parsedData.excelRowsCompact) ? compactRowsToObjects(parsedData.excelRowsCompact, cols)
+        : sanitizeExcelData(parsedData.excelData);
 
-      if (parsedData.sheetConfig) {
-        setSheetConfig(parsedData.sheetConfig);
-      }
-      
+      setLabelConfig(safeLabel);
+      setObjects(converted);
+      if (safeSheet) setSheetConfig(safeSheet);
+
       // Restore linked Excel spreadsheet if exists
-      if (parsedData.excelColumns && parsedData.excelColumns.length > 0) {
-        const cols = parsedData.excelColumns;
+      if (hasExcel) {
         setExcelColumns(cols);
-        
-        let restoredData: any[] = [];
-        if (parsedData.excelRowsCompact && Array.isArray(parsedData.excelRowsCompact)) {
-          restoredData = parsedData.excelRowsCompact.map((rowArr: any[]) => {
-            const itemObj: any = {};
-            cols.forEach((colName: string, colIdx: number) => {
-              itemObj[colName] = rowArr[colIdx] !== undefined ? String(rowArr[colIdx]) : "";
-            });
-            return itemObj;
-          });
-        } else if (parsedData.excelData && Array.isArray(parsedData.excelData)) {
-          restoredData = parsedData.excelData;
-        }
-        
         setExcelData(restoredData);
-        setExcelFileName(parsedData.excelFileName || "xlsx_linked_file.xlsx");
-        setExcelFileBase64(parsedData.excelOriginalBase64 || "");
-        setExcelFilePath(parsedData.excelFilePath || null);
-        
-        if (parsedData.printQuantityMode) {
+        setExcelFileName(typeof parsedData.excelFileName === "string" && parsedData.excelFileName ? parsedData.excelFileName : "xlsx_linked_file.xlsx");
+        setExcelFileBase64(typeof parsedData.excelOriginalBase64 === "string" ? parsedData.excelOriginalBase64 : "");
+        setExcelFilePath(typeof parsedData.excelFilePath === "string" ? parsedData.excelFilePath : null);
+
+        if (parsedData.printQuantityMode === "excel_column" || parsedData.printQuantityMode === "constant") {
           setPrintQuantityMode(parsedData.printQuantityMode);
         }
-        if (parsedData.printQuantityColumn) {
+        if (typeof parsedData.printQuantityColumn === "string" && parsedData.printQuantityColumn) {
           setPrintQuantityColumn(parsedData.printQuantityColumn);
         }
         setCurrentExcelRowIndex(0);
@@ -2605,11 +2610,10 @@ export default function App() {
       }
 
       handleSelectObject(null);
-      
-      let alertMsg = t("Đã nạp thành công thiết kế \"{v}\" gồm {length} phần tử và toàn bộ cài đặt khổ giấy!", { v: parsedData.name || "Mẫu nhập", length: parsedData.objects.length });
-      if (parsedData.excelColumns && parsedData.excelColumns.length > 0) {
-        const rowCount = parsedData.excelRowsCompact?.length || parsedData.excelData?.length || 0;
-        alertMsg += t("\n\n[Excel Linked] Đã tự động khôi phục dữ liệu Excel: \"{v}\" ({rowCount} dòng sản phẩm), sẵn sàng in hàng loạt ngay lập tức! Bạn có thể tải lại file này bất kỳ lúc nào để chỉnh sửa/làm mẫu.", { v: parsedData.excelFileName || "xlsx_linked_file.xlsx", rowCount });
+
+      let alertMsg = t("Đã nạp thành công thiết kế \"{v}\" gồm {length} phần tử và toàn bộ cài đặt khổ giấy!", { v: typeof parsedData.name === "string" && parsedData.name ? parsedData.name : "Mẫu nhập", length: converted.length });
+      if (hasExcel) {
+        alertMsg += t("\n\n[Excel Linked] Đã tự động khôi phục dữ liệu Excel: \"{v}\" ({rowCount} dòng sản phẩm), sẵn sàng in hàng loạt ngay lập tức! Bạn có thể tải lại file này bất kỳ lúc nào để chỉnh sửa/làm mẫu.", { v: typeof parsedData.excelFileName === "string" && parsedData.excelFileName ? parsedData.excelFileName : "xlsx_linked_file.xlsx", rowCount: restoredData.length });
       }
       alert(alertMsg);
       return true;

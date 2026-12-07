@@ -289,23 +289,29 @@ export function qrCellDots(obj: LabelObject, widthDots: number): number {
 
 
 /**
- * Làm sạch danh sách đối tượng đọc từ bản nháp, tệp .kvl hay mẫu đã lưu: bỏ phần tử không phải đối tượng,
- * bảo đảm có id, nội dung là chuỗi, các số đo là số hữu hạn. Dữ liệu hỏng không làm sập giao diện.
+ * Làm sạch danh sách đối tượng đọc từ bản nháp, tệp .kvl hay mẫu đã lưu: bỏ phần tử không phải đối tượng hoặc có loại lạ,
+ * bảo đảm có id DUY NHẤT, nội dung là chuỗi, vị trí/kích thước là số hữu hạn (thiếu thì lấy mặc định để các phép tính
+ * như đổi sang tọa độ tương đối không ra NaN). Dữ liệu hỏng không làm sập giao diện.
  */
+const VALID_OBJECT_TYPES = ['text', 'barcode', 'qrcode', 'image', 'shape'];
+const OBJECT_DEFAULTS: Record<string, number> = { x: 0, y: 0, width: 20, height: 10 };
 export function sanitizeObjects(list: unknown): LabelObject[] {
   if (!Array.isArray(list)) return [];
   const out: LabelObject[] = [];
+  const seen = new Set<string>();
   list.forEach((raw, i) => {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
     const o: any = { ...(raw as object) };
-    if (typeof o.id !== 'string' || !o.id) o.id = `fix-${i}-${Math.random().toString(36).slice(2, 8)}`;
+    if (!VALID_OBJECT_TYPES.includes(o.type)) return;
+    if (typeof o.id !== 'string' || !o.id || seen.has(o.id)) o.id = `fix-${i}-${Math.random().toString(36).slice(2, 8)}`;
+    seen.add(o.id);
     if (typeof o.content !== 'string') o.content = o.content == null ? '' : String(o.content);
     for (const k of ['x', 'y', 'width', 'height', 'angle']) {
-      if (o[k] === undefined) continue;
       if (typeof o[k] === 'number' && Number.isFinite(o[k])) continue;
-      const n = parseFloat(o[k]);
+      const n = o[k] === undefined || o[k] === null ? NaN : parseFloat(o[k]);
       if (Number.isFinite(n)) o[k] = n;
-      else delete o[k];
+      else if (k in OBJECT_DEFAULTS) o[k] = OBJECT_DEFAULTS[k];
+      else delete o[k]; // angle: không có thì coi là 0
     }
     out.push(o as LabelObject);
   });

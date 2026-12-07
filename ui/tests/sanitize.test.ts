@@ -9,8 +9,10 @@ test('sanitizeObjects: bỏ phần tử không phải đối tượng, ép conte
   assert.equal(r[0].content, '');
   assert.equal(r[1].content, '5');
   assert.equal(r[1].width, 12.5);
-  assert.equal('x' in r[1], false);
-  assert.equal('height' in r[1], false);
+  // Số đo không đọc được lấy mặc định (không bỏ trống) để không sinh NaN ở các phép tính phía sau
+  assert.equal(r[1].x, 0);
+  assert.equal(r[1].height, 10);
+  assert.equal('angle' in r[1], false);
   assert.deepEqual(sanitizeObjects(undefined), []);
   assert.deepEqual(sanitizeObjects('x'), []);
 });
@@ -29,4 +31,17 @@ test('anchorMultipliers: đủ 9 điểm neo', () => {
     'bottom-left': [0, 1], 'bottom-center': [0.5, 1], 'bottom-right': [1, 1],
   };
   for (const [k, [mx, my]] of Object.entries(t)) assert.deepEqual(anchorMultipliers(k), { mx, my }, k);
+});
+
+test('sanitizeObjects: loại lạ bị bỏ, id trùng được đổi, không còn giá trị NaN', () => {
+  const r = sanitizeObjects([
+    { id: 'a', type: 'text', content: 'x' },
+    { id: 'a', type: 'qrcode', content: 'y' },       // trùng id
+    { id: 'c', type: 'virus', content: 'z' },        // loại lạ
+    { id: 'd', type: 'shape', x: NaN, y: Infinity, width: '5', height: {} },
+  ]);
+  assert.deepEqual(r.map((o) => o.type), ['text', 'qrcode', 'shape']);
+  assert.equal(new Set(r.map((o) => o.id)).size, 3, 'id phải duy nhất');
+  for (const o of r) for (const k of ['x', 'y', 'width', 'height'] as const) assert.ok(Number.isFinite(o[k]), `${o.id}.${k}`);
+  assert.equal(r[2].width, 5);
 });
