@@ -169,13 +169,17 @@ export const safeLocalStorage = {
       return null;
     }
   },
-  setItem(key: string, value: string): void {
+  /** Trả về false khi không ghi được (đầy bộ nhớ, bị chặn...) để nơi gọi báo lỗi thay vì báo thành công giả. */
+  setItem(key: string, value: string): boolean {
     try {
       if (typeof window !== "undefined" && window.localStorage) {
         localStorage.setItem(key, value);
+        return true;
       }
+      return false;
     } catch (e) {
       console.warn(`[Storage] Failed to write key "${key}" to localStorage:`, e);
+      return false;
     }
   },
   removeItem(key: string): void {

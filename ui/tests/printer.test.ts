@@ -5,7 +5,7 @@ import {
   needsRaster, cropToInk, normalizeAngle
 } from '../src/utils/printerBitmap.ts';
 import { convertToZPL } from '../src/utils/zplGenerator.ts';
-import { convertToTSPL } from '../src/utils/tsplGenerator.ts';
+import { convertToTSPL, tsplEscape } from '../src/utils/tsplGenerator.ts';
 import type { LabelObject } from '../src/types.ts';
 
 const bmp = (rows: string[]): MonoBitmap => ({
@@ -139,4 +139,17 @@ test('Bộ sinh lệnh: đối tượng dựng sẵn có x,y được in tại �
   assert.doesNotMatch(convertToTSPL([rotated], { ...cfg, bitmaps: { r1: blank } }), /BAR|BOX/);
   // Không dựng được: quay về lệnh gốc (không xoay)
   assert.match(convertToZPL([rotated], cfg), /\^GB80,80,/);
+});
+
+test('TSPL: xuống dòng/ký tự điều khiển trong dữ liệu không tách thành lệnh mới (chống chèn lệnh)', () => {
+  const evil = 'A"\r\nSOUND 5,100\nCLS\u0000B';
+  assert.equal(tsplEscape(evil), 'A\\["] SOUND 5,100 CLSB');
+  const out = convertToTSPL([
+    { ...base, type: 'text', content: evil },
+    { ...base, id: 'o2', type: 'barcode', content: evil, barcodeFormat: 'CODE128' },
+    { ...base, id: 'o3', type: 'qrcode', content: evil },
+  ], cfg);
+  const lines = out.split('\n');
+  assert.equal(lines.filter((l) => /^(SOUND|CLS)\b/.test(l)).length, 1, 'chỉ còn lệnh CLS hợp lệ do bộ sinh tự thêm');
+  assert.ok(!out.includes('\u0000'));
 });

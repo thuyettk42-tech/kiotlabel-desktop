@@ -35,13 +35,39 @@ export class ErrorBoundary extends React.Component<Props, State> {
     });
   }
 
+  // Xóa bản nháp và các tab đang mở (nguyên nhân thường gặp của lỗi dữ liệu). KHÔNG xóa mẫu tem đã lưu
+  // (barcode_designer_saved_v1) và khóa API người dùng.
   private handleResetAndReload = () => {
     try {
-      // Clear main saved key to reset if state/storage corruption occurred
-      localStorage.removeItem("barcode_designer_saved_v1");
-      window.location.reload();
+      for (const key of ["barcode_designer_draft_v1", "kiotlabel_tabs_v1", "kiotlabel_active_tab_id_v1"]) {
+        localStorage.removeItem(key);
+      }
     } catch (e) {
-      window.location.reload();
+      /* vẫn tải lại trang */
+    }
+    window.location.reload();
+  };
+
+  // Tải bản sao thô dữ liệu KiotLabel (không gồm khóa API) để người dùng giữ lại trước khi xóa
+  private handleDownloadBackup = () => {
+    try {
+      const data: Record<string, string> = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || key === "barcode_designer_gemini_key") continue;
+        if (key.startsWith("barcode_designer_") || key.startsWith("kiotlabel_")) data[key] = localStorage.getItem(key) ?? "";
+      }
+      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kiotlabel-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error("Backup failed:", e);
     }
   };
 
@@ -83,9 +109,14 @@ export class ErrorBoundary extends React.Component<Props, State> {
               <button
                 onClick={this.handleResetAndReload}
                 className="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg transition-colors cursor-pointer shadow-sm kl-t-btn"
-                title={t("Khôi phục cài đặt gốc, giải quyết xung đột dữ liệu lưu trữ")}
+                title={t("Xóa bản nháp và các tab đang mở để sửa lỗi dữ liệu; giữ nguyên các mẫu tem đã lưu")}
               >
-                {t("Xóa dữ liệu lưu trữ & Khởi động lại")}</button>
+                {t("Xóa bản nháp & Khởi động lại")}</button>
+              <button
+                onClick={this.handleDownloadBackup}
+                className="w-full sm:w-auto px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-lg border border-slate-300 transition-colors cursor-pointer shadow-sm kl-t-btn"
+              >
+                {t("Tải bản sao dữ liệu (.json)")}</button>
             </div>
             
             <p className="text-slate-400 mt-6 leading-normal kl-t-note">

@@ -1459,7 +1459,8 @@ export default function App() {
           return t;
         });
         
-        safeLocalStorage.setItem("kiotlabel_tabs_v1", JSON.stringify(updatedTabs));
+        // Không lưu lịch sử hoàn tác (past/future): nặng nhất và làm đầy hạn mức, làm mẫu đã lưu không ghi được
+        safeLocalStorage.setItem("kiotlabel_tabs_v1", JSON.stringify(updatedTabs.map(({ past: _past, future: _future, ...rest }) => rest)));
         return updatedTabs;
       });
 
@@ -2711,7 +2712,10 @@ export default function App() {
     const duplicateFiltered = savedDesigns.filter((d) => d.name !== nameToSave);
     const updated = [newRecord, ...duplicateFiltered].slice(0, 20); // Store up to 20 designs max
 
-    safeLocalStorage.setItem("barcode_designer_saved_v1", JSON.stringify(updated));
+    if (!safeLocalStorage.setItem("barcode_designer_saved_v1", JSON.stringify(updated))) {
+      alert(t("Không lưu được vào bộ nhớ trình duyệt (có thể đã đầy). Hãy xóa bớt mẫu đã lưu hoặc xuất thiết kế ra tệp rồi thử lại."));
+      return;
+    }
     setSavedDesigns(updated);
     setCustomSaveName(nameToSave);
     setCurrentLocalStorageKey(nameToSave);
@@ -3059,7 +3063,10 @@ export default function App() {
       const duplicateFiltered = savedDesigns.filter((d) => d.name !== currentLocalStorageKey);
       const updated = [newRecord, ...duplicateFiltered].slice(0, 20);
 
-      safeLocalStorage.setItem("barcode_designer_saved_v1", JSON.stringify(updated));
+      if (!safeLocalStorage.setItem("barcode_designer_saved_v1", JSON.stringify(updated))) {
+        alert(t("Không lưu được vào bộ nhớ trình duyệt (có thể đã đầy). Hãy xóa bớt mẫu đã lưu hoặc xuất thiết kế ra tệp rồi thử lại."));
+        return;
+      }
       setSavedDesigns(updated);
       setCustomSaveName(currentLocalStorageKey);
       setSaveLogs(prev => [
@@ -3238,7 +3245,10 @@ export default function App() {
     e.stopPropagation();
     if (window.confirm(t("Bạn muốn xóa mẫu thiết kế đã lưu này?"))) {
       const updated = savedDesigns.filter((_, idx) => idx !== index);
-      safeLocalStorage.setItem("barcode_designer_saved_v1", JSON.stringify(updated));
+      if (!safeLocalStorage.setItem("barcode_designer_saved_v1", JSON.stringify(updated))) {
+        alert(t("Không lưu được vào bộ nhớ trình duyệt (có thể đã đầy). Hãy xóa bớt mẫu đã lưu hoặc xuất thiết kế ra tệp rồi thử lại."));
+        return;
+      }
       setSavedDesigns(updated);
     }
   };
