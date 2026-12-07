@@ -47,7 +47,7 @@ Thử thủ công trước mỗi lần phát hành (bắt buộc, máy tự đ�
 ## 3. Phát hành lên GitHub Releases
 
 1. Cập nhật số phiên bản nếu cần (mục 5), commit, push lên `main`, chờ `ci.yml` xanh.
-2. Gắn nhãn và đẩy: `git tag v3.6.3 && git push origin v3.6.3` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
+2. Gắn nhãn và đẩy: `git tag v3.6.4 && git push origin v3.6.4` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
 3. `release.yml` dựng `KiotLabel.exe` trên máy chủ GitHub (windows-latest), chạy `check-release`, tạo **chứng thực nguồn gốc** (attestation), rồi tạo Release kèm
    `KiotLabel.exe` và `KiotLabel.exe.sha256`. Có thể chạy thủ công ở Actions → Release → Run workflow (chỉ dựng, không tạo Release nếu không có nhãn).
 4. Website trỏ tới `https://github.com/thuyettk42-tech/kiotlabel-desktop/releases/latest/download/KiotLabel.exe`: luôn là bản mới nhất,
@@ -68,7 +68,7 @@ Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát
 
 > **Tên phiên bản (D98 của repo website):** từ 2/12/2026 KiotLabel là V3.6 và số của tệp `.exe` đi theo 3.6.x (3.6.1 là bản đầu); các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật này.
 >
-> **Mốc đồng bộ gần nhất:** desktop 3.6.3 (độ bền dữ liệu D104) lấy giao diện web đến commit `166bc0a` (làm sạch dữ liệu từ localStorage và tệp nhập, tự lưu có độ trễ và ghi nốt khi đóng trang). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
+> **Mốc đồng bộ gần nhất:** desktop 3.6.4 (D104) lấy giao diện web đến commit `4c4cba8` (hỏi xác nhận khi nhập tệp ghi đè thiết kế đã chỉnh sửa). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`

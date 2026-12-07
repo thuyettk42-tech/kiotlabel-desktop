@@ -570,6 +570,8 @@ export const EN: Record<string, string> = {
   "Xóa bản nháp và các tab đang mở để sửa lỗi dữ liệu; giữ nguyên các mẫu tem đã lưu": "Clear the draft and open tabs to fix a data error; your saved label designs are kept",
   "Xóa bản nháp & Khởi động lại": "Clear draft & restart",
   "Tải bản sao dữ liệu (.json)": "Download data backup (.json)",
+  "Thiết kế hiện tại có thay đổi chưa lưu và sẽ bị thay bằng \"{name}\". Tiếp tục?": "The current design has unsaved changes and will be replaced by \"{name}\". Continue?",
+  "thiết kế mới": "the new design",
   "Không lưu được vào bộ nhớ trình duyệt (có thể đã đầy). Hãy xóa bớt mẫu đã lưu hoặc xuất thiết kế ra tệp rồi thử lại.": "Could not save to browser storage (it may be full). Delete some saved designs or export the design to a file, then try again.",
   "Nếu lỗi vẫn tiếp diễn, vui lòng kiểm tra tệp tin Excel liên kết hoặc cấu hình cài đặt offline.": "If the error continues, please check the linked Excel file or the offline app settings.",
   "Ẩn bảng hướng dẫn các bước thiết kế": "Hide the design steps guide",

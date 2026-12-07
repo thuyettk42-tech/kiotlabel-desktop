@@ -2569,8 +2569,18 @@ export default function App() {
     setObjectsWithHistory(scaledObjects);
   };
 
+  // Thiết kế "đã chỉnh sửa chưa lưu": so chữ ký hiện tại với chữ ký lúc mở ứng dụng / mở mẫu / lưu vào bộ nhớ trình duyệt gần nhất.
+  // Mở tệp hay mẫu khác khi đang có chỉnh sửa như vậy sẽ hỏi xác nhận trước khi ghi đè (không có hoàn tác cho thao tác này).
+  const designSignature = () => JSON.stringify([labelConfig, objects, sheetConfig]);
+  const designBaselineRef = useRef<string | null>(null);
+  useEffect(() => { if (designBaselineRef.current === null) designBaselineRef.current = designSignature(); }, []);
+  const confirmReplaceDesign = (name: unknown): boolean => {
+    if (designBaselineRef.current === null || objects.length === 0 || designBaselineRef.current === designSignature()) return true;
+    return window.confirm(t("Thiết kế hiện tại có thay đổi chưa lưu và sẽ bị thay bằng \"{name}\". Tiếp tục?", { name: typeof name === "string" && name ? name : t("thiết kế mới") }));
+  };
+
   // Restores both label layout and packed compact spreadsheet rows securely
-  const restoreDesignAndExcel = (parsedData: any) => {
+  const restoreDesignAndExcel = (parsedData: any): boolean | "cancelled" => {
     if (parsedData && parsedData.labelConfig && parsedData.objects) {
       // Kiểm tra và dựng TOÀN BỘ giá trị trước, rồi mới đổi trạng thái: dữ liệu hỏng không làm nhập dở dang
       const safeLabel = sanitizeLabelConfig(parsedData.labelConfig);
@@ -2582,9 +2592,12 @@ export default function App() {
         : Array.isArray(parsedData.excelRowsCompact) ? compactRowsToObjects(parsedData.excelRowsCompact, cols)
         : sanitizeExcelData(parsedData.excelData);
 
+      if (!confirmReplaceDesign(parsedData.name)) return "cancelled"; // người dùng không đồng ý ghi đè: giữ nguyên mọi thứ
+
       setLabelConfig(safeLabel);
       setObjects(converted);
       if (safeSheet) setSheetConfig(safeSheet);
+      designBaselineRef.current = JSON.stringify([safeLabel, converted, safeSheet ?? sheetConfig]);
 
       // Restore linked Excel spreadsheet if exists
       if (hasExcel) {
@@ -2721,6 +2734,7 @@ export default function App() {
       return;
     }
     setSavedDesigns(updated);
+    designBaselineRef.current = designSignature();
     setCustomSaveName(nameToSave);
     setCurrentLocalStorageKey(nameToSave);
     setCurrentFilePath(null);
@@ -2733,7 +2747,7 @@ export default function App() {
 
   // Load previous design from local storage
   const handleLoadSavedDesign = (saved: any) => {
-    restoreDesignAndExcel({
+    if (restoreDesignAndExcel({
       name: saved.name,
       labelConfig: saved.config,
       sheetConfig: saved.sheetConfig,
@@ -2746,7 +2760,7 @@ export default function App() {
       printQuantityMode: saved.printQuantityMode,
       printQuantityColumn: saved.printQuantityColumn,
       excelOriginalBase64: "", // Rebuilt on demand dynamically to save quota space
-    });
+    }) === "cancelled") return;
     setCustomSaveName(saved.name);
     setCurrentLocalStorageKey(saved.name);
     setCurrentFilePath(null);
@@ -3072,6 +3086,7 @@ export default function App() {
         return;
       }
       setSavedDesigns(updated);
+      designBaselineRef.current = designSignature();
       setCustomSaveName(currentLocalStorageKey);
       setSaveLogs(prev => [
         { time: new Date().toLocaleTimeString("vi-VN"), path: `Local Storage: ${currentLocalStorageKey}`, type: 'quick-save' },
@@ -3120,7 +3135,9 @@ export default function App() {
               }
               
               const restored = restoreDesignAndExcel(parsedData);
-              if (restored) {
+              if (restored === "cancelled") {
+                // giữ nguyên thiết kế hiện tại
+              } else if (restored) {
                 setCurrentFilePath(response.file_path);
                 setCurrentLocalStorageKey(null);
                 setActiveFileHandle(null);
@@ -3174,7 +3191,9 @@ export default function App() {
           }
 
           const restored = restoreDesignAndExcel(parsedData);
-          if (restored) {
+          if (restored === "cancelled") {
+            // giữ nguyên thiết kế hiện tại
+          } else if (restored) {
             setCustomSaveName(file.name.replace(/\.(kvl|json)$/i, ""));
             setCurrentFilePath(file.name);
             setCurrentLocalStorageKey(null);
@@ -3226,7 +3245,9 @@ export default function App() {
         }
 
         const restored = restoreDesignAndExcel(parsedData);
-        if (restored) {
+        if (restored === "cancelled") {
+          // giữ nguyên thiết kế hiện tại
+        } else if (restored) {
           setCustomSaveName(file.name.replace(/\.(kvl|json)$/i, ""));
           setCurrentFilePath(file.name);
           setCurrentLocalStorageKey(null);
