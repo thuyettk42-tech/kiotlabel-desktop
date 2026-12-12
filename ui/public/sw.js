@@ -35,6 +35,12 @@ const withTimeout = (p, ms) => new Promise((resolve, reject) => {
   p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
 });
 
+// Mở bộ nhớ đệm của phiên bản này NẾU còn tồn tại. Khi bản mới kích hoạt và xóa bộ nhớ đệm cũ, bản service worker cũ có thể còn
+// xử lý vài yêu cầu cuối: dùng caches.open thẳng sẽ TẠO LẠI bộ nhớ đệm cũ (rác); ở đây thì đi thẳng ra mạng.
+async function openCurrent() {
+  return (await caches.has(CACHE)) ? caches.open(CACHE) : null;
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -46,13 +52,13 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     // Trang: ưu tiên mạng (để nhận bản mới khi có mạng), quá 4 giây hoặc mất mạng thì dùng bản đã giữ
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
+      const cache = await openCurrent();
       try {
         const res = await withTimeout(fetch(req), 4000);
-        if (res.ok) cache.put(INDEX, res.clone());
+        if (res.ok && cache) cache.put(INDEX, res.clone());
         return res;
       } catch (e) {
-        return (await cache.match(INDEX)) || Response.error();
+        return (cache && (await cache.match(INDEX))) || Response.error();
       }
     })());
     return;
@@ -60,11 +66,11 @@ self.addEventListener('fetch', (event) => {
 
   // Tệp tĩnh (tên có mã băm, phông chữ, biểu tượng): ưu tiên bản đã giữ, thiếu thì tải rồi giữ lại
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const hit = await cache.match(req);
+    const cache = await openCurrent();
+    const hit = cache ? await cache.match(req) : undefined;
     if (hit) return hit;
     const res = await fetch(req);
-    if (res.ok) cache.put(req, res.clone());
+    if (res.ok && cache) cache.put(req, res.clone());
     return res;
   })());
 });

@@ -89,7 +89,7 @@ export function ArrangeToolbar({
   return (
     <div
       id="arrange-toolbar"
-      className="no-print w-fit max-w-full flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-3 py-1.5 bg-white border border-gray-150 rounded-xl shadow-xs select-none"
+      className="no-print w-fit max-w-full flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-3 py-1.5 bg-white border border-gray-150 rounded-xl shadow-xs select-none max-md:flex-nowrap max-md:justify-start max-md:overflow-x-auto max-md:w-full max-md:[scrollbar-width:none] max-md:[&>*]:shrink-0"
     >
       <Group label={t("Căn chỉnh")}>
         <IconButton title={t("Căn trái {alignHint}", { alignHint })} disabled={!has} onClick={() => onAlign("left")}>

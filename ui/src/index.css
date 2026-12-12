@@ -337,3 +337,20 @@
 .kl-t-btn-sm { font-size: var(--kl-fs-btn-sm); }
 .kl-t-note { font-size: var(--kl-fs-note); }
 .kl-t-micro { font-size: var(--kl-fs-micro); }
+
+/* ---------------------------------------------------------------------------
+   Cảm ứng (D121): tay nắm đổi kích thước/xoay không cuộn trang khi chạm, và vùng chạm lớn hơn hình tròn nhìn thấy
+   (ngón tay to hơn con trỏ chuột) mà không đổi bố cục: phần mở rộng là phần tử ::after trong suốt.
+   --------------------------------------------------------------------------- */
+.touch-handle { touch-action: none; }
+@media (pointer: coarse) {
+  .touch-handle::after { content: ""; position: absolute; inset: -12px; border-radius: 9999px; }
+}
+
+/* Điện thoại/máy tính bảng (D122): iOS Safari tự phóng cả trang khi chạm vào ô nhập có chữ nhỏ hơn 16 px (cả khi trang đã thu bằng CSS zoom).
+   Ô nhập trên cảm ứng luôn 16 px để trang không nhảy khi gõ số X/Y/Rộng/Cao hay Nhập nhanh. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select,
+  textarea { font-size: 16px !important; }
+}

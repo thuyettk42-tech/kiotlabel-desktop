@@ -9,7 +9,11 @@ import { LabelConfig, LabelObject, SheetLayoutConfig } from "../types";
 import { BarcodeRenderer } from "./BarcodeRenderer";
 import { QRCodeRenderer } from "./QRCodeRenderer";
 import { mmToPx, pxToMm, BASE_DPI_SCALE, usesAnchor, anchorMultipliers } from "../utils";
-import { computeResize } from "../utils/resizeBox";
+import { computeResize, computeScale } from "../utils/resizeBox";
+import { listenDrag, isTouchOrPen } from "../utils/dragListeners";
+import { useTouchLayout } from "../utils/pointerEnv";
+import { TouchEditBar } from "./TouchEditBar";
+import { fitPixelScale } from "../utils/touchEdit";
 import { parseLabelDate, parseLabelNumber, shiftDays } from "../utils/labelFormat";
 import { MAX_LABELS } from "../utils/printLimits";
 import { rollMargins } from "../utils/rollMargins";
@@ -84,6 +88,12 @@ interface LabelCanvasProps {
   onUpdateAutoReleaseRam?: (val: boolean) => void;
   cachedPagesCount?: number;
   onClearCanvasMemory?: () => void;
+  /** Nút dịch chuyển trên màn hình (cảm ứng, D121): App gộp cả lần giữ nút thành MỘT mục hoàn tác. */
+  onNudgeStart?: () => void;
+  onNudgeMove?: (dxMm: number, dyMm: number) => void;
+  onNudgeEnd?: () => void;
+  /** Đặt số px mỗi mm của bàn thiết kế (nút "Vừa khung" và tự vừa khung trên điện thoại, D122). */
+  onSetPixelScale?: (v: number) => void;
 }
 
 const getRotatedCursor = (
@@ -700,6 +710,10 @@ export function LabelCanvas({
   onUpdateAutoReleaseRam,
   cachedPagesCount = 0,
   onClearCanvasMemory,
+  onNudgeStart,
+  onNudgeMove,
+  onNudgeEnd,
+  onSetPixelScale,
 }: LabelCanvasProps) {
   const [isExtendedSettingsOpen, setIsExtendedSettingsOpen] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -755,6 +769,7 @@ export function LabelCanvas({
 
   const renderFloatingQuickPrintPanel = () => {
     return (
+      <>
       <div className="absolute top-4 right-4 flex flex-col space-y-2 z-50 no-print items-end select-none pointer-events-auto">
         <div className="flex items-center space-x-2">
           {/* Help Guide Toggle */}
@@ -1095,6 +1110,7 @@ export function LabelCanvas({
           </div>
         )}
       </div>
+      </>
     );
   };
 
@@ -1489,13 +1505,8 @@ export function LabelCanvas({
       setMarqueeState(null);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
+    // Chuột và cảm ứng/bút cùng một đường xử lý (utils/dragListeners.ts)
+    return listenDrag(handleMouseMove, handleMouseUp);
   }, [marqueeState, objects, onSelectMultipleObjects, onSelectObject]);
 
   // Pointer dragging handler on canvas area or workspace body
@@ -1663,13 +1674,8 @@ export function LabelCanvas({
       setGuides(null);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
+    // Chuột và cảm ứng/bút cùng một đường xử lý (utils/dragListeners.ts)
+    return listenDrag(handleMouseMove, handleMouseUp);
   }, [
     dragState,
     objects,
@@ -1793,13 +1799,8 @@ export function LabelCanvas({
       setResizeState(null);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
+    // Chuột và cảm ứng/bút cùng một đường xử lý (utils/dragListeners.ts)
+    return listenDrag(handleMouseMove, handleMouseUp);
   }, [
     resizeState,
     objects,
@@ -1874,14 +1875,119 @@ export function LabelCanvas({
       setRotateState(null);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
+    // Chuột và cảm ứng/bút cùng một đường xử lý (utils/dragListeners.ts)
+    return listenDrag(handleMouseMove, handleMouseUp);
   }, [rotateState, objects, onUpdateObject]);
+
+  // Chụm hai ngón để phóng/thu đối tượng đang chọn (cảm ứng, D121). Dùng sự kiện touch gốc vì cần preventDefault không thụ động
+  // để trình duyệt không cuộn/zoom trang trong lúc chụm. Tâm nhìn thấy của đối tượng đứng yên (utils/resizeBox.ts computeScale).
+  const pinchRef = useRef<{
+    id: string; d0: number;
+    orig: { x: number; y: number; width: number; height: number; angle: number; mx: number; my: number; fontSize: number; isText: boolean };
+    last: { x: number; y: number; width: number; height: number; fontSize: number } | null;
+  } | null>(null);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const dist = (te: TouchList) => Math.hypot(te[0].clientX - te[1].clientX, te[0].clientY - te[1].clientY);
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !selectedId) return;
+      const obj = objects.find((o) => o.id === selectedId);
+      if (!obj) return;
+      const d0 = dist(e.touches);
+      if (d0 < 10) return;
+      // Hai ngón: hủy thao tác kéo/đổi cỡ/xoay đang chạy bằng ngón đầu tiên, không ghi gì
+      setDragState(null); setResizeState(null); setRotateState(null);
+      setLocalDragCoordsList(null); setLocalResizeDims(null); setLocalRotateAngle(null);
+      latestCoordsListRef.current = null; latestResizeRef.current = null; latestRotateAngleRef.current = null;
+      const { mx, my } = usesAnchor(obj) ? anchorMultipliers(obj.textFlowOrigin) : { mx: 0, my: 0 };
+      pinchRef.current = {
+        id: obj.id, d0,
+        orig: { x: obj.x, y: obj.y, width: obj.width, height: obj.height, angle: obj.angle || 0, mx, my, fontSize: obj.fontSize || 10, isText: obj.type === "text" },
+        last: null,
+      };
+      e.preventDefault();
+    };
+    const onMove = (e: TouchEvent) => {
+      const p = pinchRef.current;
+      if (!p || e.touches.length !== 2) return;
+      e.preventDefault();
+      const ratio = dist(e.touches) / p.d0;
+      const res = computeScale({ x: p.orig.x, y: p.orig.y, width: p.orig.width, height: p.orig.height, mx: p.orig.mx, my: p.orig.my, angle: p.orig.angle, ratio, minSize: 3, maxSize: 1000 });
+      const k = res.width / p.orig.width;
+      const last = {
+        x: Math.round(res.x * 10) / 10,
+        y: Math.round(res.y * 10) / 10,
+        width: Math.round(res.width * 10) / 10,
+        height: Math.round(res.height * 10) / 10,
+        fontSize: p.orig.isText ? Math.round(Math.max(3, Math.min(200, p.orig.fontSize * k)) * 10) / 10 : p.orig.fontSize,
+      };
+      p.last = last;
+      setLocalResizeDims({ id: p.id, x: last.x, y: last.y, width: last.width, height: last.height });
+    };
+    const onEnd = (e: TouchEvent) => {
+      const p = pinchRef.current;
+      if (!p || e.touches.length >= 2) return;
+      pinchRef.current = null;
+      setLocalResizeDims(null);
+      if (!p.last) return;
+      const obj = objects.find((o) => o.id === p.id);
+      if (!obj) return;
+      if (onUpdateObject) {
+        onUpdateObject({ ...obj, x: p.last.x, y: p.last.y, width: p.last.width, height: p.last.height, ...(p.orig.isText ? { fontSize: p.last.fontSize } : {}) });
+      } else {
+        onUpdateObjectGeometry(p.id, p.last.x, p.last.y, p.last.width, p.last.height);
+      }
+    };
+    el.addEventListener("touchstart", onStart, { passive: false });
+    el.addEventListener("touchmove", onMove, { passive: false });
+    el.addEventListener("touchend", onEnd);
+    el.addEventListener("touchcancel", onEnd);
+    return () => {
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchmove", onMove);
+      el.removeEventListener("touchend", onEnd);
+      el.removeEventListener("touchcancel", onEnd);
+    };
+  }, [objects, selectedId, onUpdateObject, onUpdateObjectGeometry]);
+
+  const touchLayout = useTouchLayout();
+
+  // Khóa cuộn bàn thiết kế (điện thoại, D122): đang chỉnh tem thì ngón tay trượt không làm trôi cả bàn thiết kế. Mặc định BẬT trên cảm ứng;
+  // "Vừa khung" đưa cả tem vào khung nhìn nên không cần cuộn. Tắt bằng nút ổ khóa (nhớ lựa chọn).
+  const [lockScroll, setLockScroll] = useState<boolean>(() => {
+    try { return localStorage.getItem("kiotlabel_lock_scroll") !== "off"; } catch { return true; }
+  });
+  const scrollLocked = touchLayout && lockScroll;
+  const fitToView = () => {
+    const el = containerRef.current;
+    if (!el || !onSetPixelScale) return;
+    onSetPixelScale(fitPixelScale({ containerW: el.clientWidth, containerH: el.clientHeight, labelW: labelConfig.width, labelH: labelConfig.height, bottomReserve: 44 })); // 44: thanh trạng thái nổi sát đáy khung
+  };
+  const fitRef = useRef(fitToView);
+  fitRef.current = fitToView;
+  // Tự vừa khung khi vào giao diện cảm ứng, đổi khổ tem hoặc xoay màn hình (không đổi khi chọn đối tượng: thanh công cụ luôn cao như nhau).
+  // Trên điện thoại khung "Tem & in" bị ẩn (display: none) cho tới khi người dùng chuyển tab, lúc đó kích thước đo được bằng 0: nên chỉ
+  // vừa khung khi khung CÓ kích thước thật (ResizeObserver), "đang chờ vừa khung" được bật lại mỗi khi đổi khổ tem hoặc xoay màn hình.
+  const fitPendingRef = useRef(true);
+  useEffect(() => {
+    fitPendingRef.current = true;
+    if (!touchLayout || officePreviewMode !== "design") return;
+    const el = containerRef.current;
+    if (!el) return;
+    const tryFit = () => {
+      if (!fitPendingRef.current || el.clientWidth < 50 || el.clientHeight < 50) return;
+      fitPendingRef.current = false;
+      fitRef.current();
+    };
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(tryFit) : null;
+    ro?.observe(el);
+    const onWinResize = () => { fitPendingRef.current = true; };
+    window.addEventListener("resize", onWinResize);
+    const id = window.setTimeout(tryFit, 120);
+    return () => { clearTimeout(id); ro?.disconnect(); window.removeEventListener("resize", onWinResize); };
+  }, [touchLayout, labelConfig.width, labelConfig.height, officePreviewMode]);
+  const touchTapRef = useRef<{ id: string; x: number; y: number } | null>(null);
 
   // Ticks and helper structures can safely read top-level pxWidth and pxHeight values
 
@@ -2658,7 +2764,9 @@ export function LabelCanvas({
       <div
         ref={containerRef}
         onMouseDown={handleLabelMouseDown}
-        className="flex-1 flex flex-col items-center justify-center p-4 border border-gray-200 shadow-inner overflow-auto w-full h-full select-none"
+        // cuộn một ngón vẫn được; chụm hai ngón là phóng/thu đối tượng, không zoom cả trang (D121). Khóa cuộn: không cuộn, không trôi (D122)
+        style={scrollLocked ? { touchAction: "none", overflow: "hidden" } : { touchAction: "pan-x pan-y" }}
+        className="flex-1 relative flex flex-col items-center justify-center p-4 border border-gray-200 shadow-inner overflow-auto w-full h-full select-none"
       onDragOver={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -2896,6 +3004,22 @@ export function LabelCanvas({
                 key={obj.id}
                 id={`object-${obj.id}`}
                 onMouseDown={(e) => handleObjectMouseDown(e, obj)}
+                onPointerDown={(e) => {
+                  if (!isTouchOrPen(e)) return;
+                  if (isSelected) handleObjectMouseDown(e, obj); // đã chọn: kéo bằng ngón tay là di chuyển
+                  else touchTapRef.current = { id: obj.id, x: e.clientX, y: e.clientY }; // chưa chọn: chờ xem có phải chạm không
+                }}
+                onPointerUp={(e) => {
+                  // Chạm (không kéo) vào đối tượng chưa chọn thì chọn. Không dựa vào sự kiện chuột "tương thích" của trình duyệt:
+                  // sau một lần cuộn bằng ngón tay, trình duyệt có thể không sinh mousedown cho lần chạm kế tiếp (D121).
+                  const tp = touchTapRef.current;
+                  touchTapRef.current = null;
+                  if (isTouchOrPen(e) && !isSelected && tp && tp.id === obj.id && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10) {
+                    if (onSelectObjectWithModifier) onSelectObjectWithModifier(obj.id, false);
+                    else onSelectObject(obj.id);
+                  }
+                }}
+                onPointerCancel={() => { touchTapRef.current = null; }}
                 onDoubleClick={(e) => {
                   e.stopPropagation();
                   if (obj.type === "text") {
@@ -2916,6 +3040,7 @@ export function LabelCanvas({
                     top: `${yPct}%`,
                     width: `${wPct}%`,
                     height: `${hPct}%`,
+                    touchAction: isSelected ? "none" : undefined, // đối tượng ĐANG CHỌN: kéo bằng ngón tay là di chuyển, không cuộn trang (D121)
                     transform: finalTransform,
                     transformOrigin: activeAngle ? "center center" : "top left",
                     "--o-transform-origin": activeAngle ? "center center" : "top left",
@@ -3055,7 +3180,8 @@ export function LabelCanvas({
                     />
                     <div
                       onMouseDown={(e) => handleRotateStart(e, obj)}
-                      className="absolute top-0 left-1/2 bg-white border border-kiot-cyan text-kiot-cyan hover:bg-[#E0F2FE] hover:text-sky-700 cursor-alias flex items-center justify-center rounded-full shadow-md z-40 transition-all no-print"
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleRotateStart(e, obj); }}
+                      className="touch-handle absolute top-0 left-1/2 bg-white border border-kiot-cyan text-kiot-cyan hover:bg-[#E0F2FE] hover:text-sky-700 cursor-alias flex items-center justify-center rounded-full shadow-md z-40 transition-all no-print"
                       style={{
                         width: `${18 * designZoom}px`,
                         height: `${18 * designZoom}px`,
@@ -3072,6 +3198,7 @@ export function LabelCanvas({
                     {/* Top-Left */}
                     <div
                       onMouseDown={(e) => handleResizeStart(e, obj, "top-left")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "top-left"); }}
                       style={{
                         cursor: getRotatedCursor("top-left", obj.angle),
                         width: `${10 * designZoom}px`,
@@ -3079,14 +3206,13 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(-50%, -50%)",
                       }}
-                      className="absolute top-0 left-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
+                      className="touch-handle absolute top-0 left-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
                       title={t("Kéo góc để thay đổi kích thước đồng thời")}
                     />
                     {/* Top-Right */}
                     <div
-                      onMouseDown={(e) =>
-                        handleResizeStart(e, obj, "top-right")
-                      }
+                      onMouseDown={(e) => handleResizeStart(e, obj, "top-right")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "top-right"); }}
                       style={{
                         cursor: getRotatedCursor("top-right", obj.angle),
                         width: `${10 * designZoom}px`,
@@ -3094,14 +3220,13 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(50%, -50%)",
                       }}
-                      className="absolute top-0 right-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
+                      className="touch-handle absolute top-0 right-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
                       title={t("Kéo góc để thay đổi kích thước đồng thời")}
                     />
                     {/* Bottom-Left */}
                     <div
-                      onMouseDown={(e) =>
-                        handleResizeStart(e, obj, "bottom-left")
-                      }
+                      onMouseDown={(e) => handleResizeStart(e, obj, "bottom-left")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "bottom-left"); }}
                       style={{
                         cursor: getRotatedCursor("bottom-left", obj.angle),
                         width: `${10 * designZoom}px`,
@@ -3109,14 +3234,13 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(-50%, 50%)",
                       }}
-                      className="absolute bottom-0 left-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
+                      className="touch-handle absolute bottom-0 left-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
                       title={t("Kéo góc để thay đổi kích thước đồng thời")}
                     />
                     {/* Bottom-Right */}
                     <div
-                      onMouseDown={(e) =>
-                        handleResizeStart(e, obj, "bottom-right")
-                      }
+                      onMouseDown={(e) => handleResizeStart(e, obj, "bottom-right")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "bottom-right"); }}
                       style={{
                         cursor: getRotatedCursor("bottom-right", obj.angle),
                         width: `${10 * designZoom}px`,
@@ -3124,16 +3248,15 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(50%, 50%)",
                       }}
-                      className="absolute bottom-0 right-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
+                      className="touch-handle absolute bottom-0 right-0 bg-kiot-cyan border border-white rounded-full shadow-md z-40 no-print transition-all"
                       title={t("Kéo góc để thay đổi kích thước đồng thời")}
                     />
 
                     {/* Middle Edge Handles */}
                     {/* Top-Center */}
                     <div
-                      onMouseDown={(e) =>
-                        handleResizeStart(e, obj, "top-center")
-                      }
+                      onMouseDown={(e) => handleResizeStart(e, obj, "top-center")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "top-center"); }}
                       style={{
                         cursor: getRotatedCursor("top-center", obj.angle),
                         width: `${8 * designZoom}px`,
@@ -3141,14 +3264,13 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(-50%, -50%)",
                       }}
-                      className="absolute top-0 left-1/2 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
+                      className="touch-handle absolute top-0 left-1/2 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
                       title={t("Kéo cạnh để thay đổi kích thước")}
                     />
                     {/* Bottom-Center */}
                     <div
-                      onMouseDown={(e) =>
-                        handleResizeStart(e, obj, "bottom-center")
-                      }
+                      onMouseDown={(e) => handleResizeStart(e, obj, "bottom-center")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "bottom-center"); }}
                       style={{
                         cursor: getRotatedCursor("bottom-center", obj.angle),
                         width: `${8 * designZoom}px`,
@@ -3156,14 +3278,13 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(-50%, 50%)",
                       }}
-                      className="absolute bottom-0 left-1/2 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
+                      className="touch-handle absolute bottom-0 left-1/2 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
                       title={t("Kéo cạnh để thay đổi kích thước")}
                     />
                     {/* Left-Center */}
                     <div
-                      onMouseDown={(e) =>
-                        handleResizeStart(e, obj, "left-center")
-                      }
+                      onMouseDown={(e) => handleResizeStart(e, obj, "left-center")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "left-center"); }}
                       style={{
                         cursor: getRotatedCursor("left-center", obj.angle),
                         width: `${8 * designZoom}px`,
@@ -3171,14 +3292,13 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(-50%, -50%)",
                       }}
-                      className="absolute top-1/2 left-0 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
+                      className="touch-handle absolute top-1/2 left-0 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
                       title={t("Kéo cạnh để thay đổi kích thước")}
                     />
                     {/* Right-Center */}
                     <div
-                      onMouseDown={(e) =>
-                        handleResizeStart(e, obj, "right-center")
-                      }
+                      onMouseDown={(e) => handleResizeStart(e, obj, "right-center")}
+                      onPointerDown={(e) => { if (isTouchOrPen(e)) handleResizeStart(e, obj, "right-center"); }}
                       style={{
                         cursor: getRotatedCursor("right-center", obj.angle),
                         width: `${8 * designZoom}px`,
@@ -3186,7 +3306,7 @@ export function LabelCanvas({
                         borderWidth: `${1 * designZoom}px`,
                         transform: "translate(50%, -50%)",
                       }}
-                      className="absolute top-1/2 right-0 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
+                      className="touch-handle absolute top-1/2 right-0 bg-kiot-cyan border border-white rounded-full shadow-md z-45 no-print transition-all"
                       title={t("Kéo cạnh để thay đổi kích thước")}
                     />
 
@@ -3266,8 +3386,8 @@ export function LabelCanvas({
         </div>
       </div>
 
-      {/* Grid Alignment Status and helpful guides */}
-      <div className="absolute bottom-4 left-6 right-6 flex justify-between text-gray-500 pointer-events-none font-sans no-print kl-t-note">
+      {/* Grid Alignment Status and helpful guides (cảm ứng: sát đáy khung, bàn thiết kế chừa chỗ khi vừa khung) */}
+      <div className={touchLayout ? "absolute bottom-2 left-2 right-2 flex justify-between gap-1 text-gray-500 pointer-events-none font-sans no-print kl-t-note" : "absolute bottom-4 left-6 right-6 flex justify-between text-gray-500 pointer-events-none font-sans no-print kl-t-note"}>
         <div className="flex items-center space-x-3 bg-white/90 backdrop-blur-sm shadow border border-gray-100 py-1 px-2.5 rounded-full pointer-events-auto">
           <span className="flex items-center space-x-1">
             <LayoutGrid className="w-3.5 h-3.5 text-kiot-cyan" />
@@ -3278,8 +3398,8 @@ export function LabelCanvas({
               </strong>
             </span>
           </span>
-          <span>•</span>
-          <span>{t("Tỷ lệ hiển thị: 1mm = {pixelScale}px", { pixelScale })}</span>
+          {!touchLayout && <span>•</span>}
+          {!touchLayout && <span>{t("Tỷ lệ hiển thị: 1mm = {pixelScale}px", { pixelScale })}</span>}
           <span>•</span>
           <span className="flex items-center space-x-1.5">
             <span>{t("Hút lưới (Snap):")}</span>
@@ -3373,10 +3493,13 @@ export function LabelCanvas({
             </div>
           ) : null}
 
+          {/* Gợi ý phím mũi tên chỉ có nghĩa với bàn phím: ẩn ở điện thoại/máy tính bảng (đã có nút dịch chuyển trên màn hình, D121) */}
+          {!touchLayout && (
           <div className="flex items-center bg-white/90 backdrop-blur-sm shadow border border-gray-100 py-1 px-3 rounded-full space-x-2 pointer-events-auto">
             <span>
               💡 <strong>{t("Nút di chuyển:")}</strong> {" "+t("Sử dụng các phím mũi tên ⬅️ ➡️ ⬆️ ⬇️ để dịch nhãn, phím Delete để xoá nhanh.")}</span>
           </div>
+          )}
 
           {/* Subtle Inspect button integrated into status bar */}
           <button
@@ -3407,6 +3530,23 @@ export function LabelCanvas({
       </div>
 
       </div>
+
+      {/* Thanh chỉnh sửa cho cảm ứng (nút dịch chuyển, Vừa khung, Khóa cuộn, ô số X/Y/Rộng/Cao): nằm DƯỚI tem, không phủ lên tem */}
+      {touchLayout && officePreviewMode === "design" && onNudgeMove && (
+        <TouchEditBar
+          obj={selectedIds && selectedIds.length > 1 ? null : (objects.find((o) => o.id === selectedId) ?? null)}
+          hasSelection={!!selectedId || (!!selectedIds && selectedIds.length > 0)}
+          labelW={labelConfig.width}
+          labelH={labelConfig.height}
+          onUpdate={(o) => onUpdateObject?.(o)}
+          onNudgeStart={() => onNudgeStart?.()}
+          onNudgeMove={onNudgeMove}
+          onNudgeEnd={() => onNudgeEnd?.()}
+          onFit={fitToView}
+          locked={lockScroll}
+          onToggleLock={() => setLockScroll((v) => { const n = !v; try { localStorage.setItem("kiotlabel_lock_scroll", n ? "on" : "off"); } catch { /* bỏ qua */ } return n; })}
+        />
+      )}
 
       {/* Marquee Selection Rectangle Overlay */}
       {marqueeState && (

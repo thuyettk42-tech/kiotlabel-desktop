@@ -11,6 +11,8 @@ import { mapAiObjects } from "./utils/aiObjects";
 import { QuickEntry } from "./components/QuickEntry";
 import { registerOfflineSupport } from "./utils/pwa";
 import { resolveRowObjects } from "./utils/dynamicObjects";
+import { nudgeObjects } from "./utils/nudge";
+import { idealInterfaceZoom } from "./utils/touchEdit";
 import { setQuickValue } from "./utils/quickEntry";
 import { resizeImage, safeLocalStorage, sanitizeObjects, sanitizeLabelConfig, dropRemoteImages, isRemoteUrl, normalizeToCenterRelative, markCenterRelative } from "./utils";
 import { sanitizeSheetConfig, sanitizeExcelColumns, sanitizeExcelData, compactRowsToObjects, sanitizeTab, sanitizeSavedDesigns } from "./utils/sanitizeDesign";
@@ -410,6 +412,26 @@ export default function App() {
     setObjects(next);
   }, []);
 
+  // Nút dịch chuyển trên màn hình (cảm ứng): dịch ngay nhưng KHÔNG ghi lịch sử từng bước; ghi MỘT mục hoàn tác khi thả nút (D121)
+  const nudgeSnapshotRef = useRef<LabelObject[] | null>(null);
+  const selectedIdsRef = useRef<string[]>([]);
+  const handleNudgeStart = () => { nudgeSnapshotRef.current = objectsRef.current; };
+  const handleNudgeMove = (dx: number, dy: number) => {
+    const ids = selectedIdsRef.current;
+    const next = nudgeObjects(objectsRef.current, ids, dx, dy);
+    if (next === objectsRef.current) return;
+    objectsRef.current = next;
+    setObjects(next);
+  };
+  const handleNudgeEnd = () => {
+    const snap = nudgeSnapshotRef.current;
+    nudgeSnapshotRef.current = null;
+    if (snap && JSON.stringify(snap) !== JSON.stringify(objectsRef.current)) {
+      setPast((prev) => [...prev, snap].slice(-HISTORY_LIMIT));
+      setFuture([]);
+    }
+  };
+
   // Nhập nhanh (Bước 4): gõ trực tiếp, KHÔNG ghi lịch sử từng ký tự; ghi MỘT mục hoàn tác khi rời ô (nếu có thay đổi)
   const quickSnapshotRef = useRef<LabelObject[] | null>(null);
   const handleQuickFocus = () => { quickSnapshotRef.current = objectsRef.current; };
@@ -665,31 +687,9 @@ export default function App() {
   useEffect(() => {
     if (isZoomUserOverridden) return;
 
+    // Bảng zoom theo cỡ cửa sổ nằm ở utils/touchEdit.ts (desktop giữ nguyên bảng cũ; điện thoại 4,7 đến 7 inch theo bề rộng và chiều cao)
     const handleResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      
-      let idealZoom = 1.0;
-      if (w < 1024) {
-        idealZoom = 0.65;
-      } else if (w < 1200) {
-        idealZoom = 0.72;
-      } else if (w < 1366) {
-        idealZoom = 0.80;
-      } else if (w < 1536) {
-        idealZoom = 0.88;
-      } else {
-        idealZoom = 0.95;
-      }
-
-      // Also clamp by height
-      if (h < 700 && idealZoom > 0.7) {
-        idealZoom = 0.7;
-      } else if (h < 800 && idealZoom > 0.82) {
-        idealZoom = 0.80;
-      }
-
-      setInterfaceZoom(idealZoom);
+      setInterfaceZoom(idealInterfaceZoom(window.innerWidth, window.innerHeight));
     };
 
     handleResize(); // Initial check on mount
@@ -4163,6 +4163,7 @@ export default function App() {
   };
 
   const selectedObject = objects.find((obj) => obj.id === selectedId) || null;
+  selectedIdsRef.current = selectedIds.length > 0 ? selectedIds : selectedId ? [selectedId] : []; // cho nút dịch chuyển (đọc lúc bấm)
   const displayObjects = excelData.length > 0 ? resolveDynamicObjects(objects, currentExcelRowIndex, false) : objects;
   const [excelSearchQuery, setExcelSearchQuery] = useState<string>("");
 
@@ -4183,14 +4184,15 @@ export default function App() {
       style={{
         zoom: interfaceZoom,
         width: `${100 / interfaceZoom}vw`,
-        height: `${100 / interfaceZoom}vh`
-      }}
+        height: `${100 / interfaceZoom}vh`,
+        "--kl-z": interfaceZoom // để các nút cảm ứng tự bù zoom (calc(44px / var(--kl-z)))
+      } as React.CSSProperties}
     >
       
       {/* 1. TOP APPLICATION NAVIGATION BAR */}
-      <header id="app-header" className="min-h-16 py-2 bg-white border-b border-gray-200 flex flex-wrap gap-2 items-center justify-between px-4 shrink-0 z-40 no-print text-kiot-navy shadow-md">
-        <div className="flex items-center space-x-4">
-          <svg viewBox="0 0 326 92" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-8 md:h-11 w-auto shrink-0 select-none transition-transform hover:scale-105" id="kiotviet-svg-logo">
+      <header id="app-header" className="min-h-16 py-2 bg-white border-b border-gray-200 flex flex-wrap gap-2 items-center justify-between px-4 max-md:min-h-0 max-md:py-1 max-md:px-2 max-md:gap-1 shrink-0 z-40 no-print text-kiot-navy shadow-md">
+        <div className="flex items-center space-x-4 max-md:order-1">
+          <svg viewBox="0 0 326 92" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-8 max-md:h-7 md:h-11 w-auto shrink-0 select-none transition-transform hover:scale-105" id="kiotviet-svg-logo">
             {/* Background barcode pattern inside logo wrapper on header */}
             <g opacity="0.12">
               <rect x="2" y="8" width="3" height="76" fill="#000000"/>
@@ -4236,7 +4238,7 @@ export default function App() {
         </div>
 
         {/* TOP QUICK DESIGNS BUTTONS */}
-        <div className="flex flex-wrap items-center gap-1.5 md:space-x-2 bg-slate-50/50 p-1 rounded-xl border border-slate-100/60 shadow-3xs">
+        <div className="flex flex-wrap items-center gap-1.5 md:space-x-2 bg-slate-50/50 p-1 rounded-xl border border-slate-100/60 shadow-3xs max-md:order-3 max-md:w-full max-md:justify-between max-md:gap-1 max-md:p-0.5">
           {/* Preset Template Selector */}
           <div 
             ref={presetContainerRef}
@@ -4260,12 +4262,12 @@ export default function App() {
                   setShowPresetDropdown(true);
                 }
               }}
-              className={`h-7 px-2 rounded-lg font-black tracking-wide flex items-center space-x-1.5 border transition cursor-pointer shadow-xs active:scale-[0.98] ${ isPresetDropdownPinned ? "bg-amber-100 text-amber-950 border-amber-500 ring-1 ring-amber-500/20" : "bg-white hover:bg-amber-50 text-amber-850 border-amber-300 hover:border-amber-500" } kl-t-btn`}
+              className={`h-7 px-2 max-md:px-1.5 rounded-lg font-black tracking-wide flex items-center space-x-1.5 border transition cursor-pointer shadow-xs active:scale-[0.98] ${ isPresetDropdownPinned ? "bg-amber-100 text-amber-950 border-amber-500 ring-1 ring-amber-500/20" : "bg-white hover:bg-amber-50 text-amber-850 border-amber-300 hover:border-amber-500" } kl-t-btn`}
               title={t("Chọn mẫu thiết kế ứng dụng có sẵn (Click để ghim hiển thị)")}
             >
               <BookOpen className={`w-3.5 h-3.5 shrink-0 ${isPresetDropdownPinned ? "text-amber-800 animate-pulse" : "text-amber-600"}`} />
               <span>{t("Chọn Mẫu có sẵn")}</span>
-              <span className={`px-1 py-0.5 rounded font-mono font-black ${isPresetDropdownPinned ? "bg-amber-200 text-amber-950" : "bg-amber-100 text-amber-900"} kl-t-micro`}>
+              <span className={`max-md:hidden px-1 py-0.5 rounded font-mono font-black ${isPresetDropdownPinned ? "bg-amber-200 text-amber-950" : "bg-amber-100 text-amber-900"} kl-t-micro`}>
                 {isPresetDropdownPinned ? t("Ghim") : "Preset"}
               </span>
             </button>
@@ -4277,10 +4279,10 @@ export default function App() {
           </div>
 
           {/* Load layouts storage */}
-          <div ref={savedListContainerRef} className="relative border-r border-gray-150 pr-2">
+          <div ref={savedListContainerRef} className="relative border-r border-gray-150 pr-2 max-md:pr-1">
             <button
               onClick={() => setShowSavedList(!showSavedList)}
-              className="h-7 px-2 rounded-lg bg-white hover:bg-emerald-50 font-black text-emerald-850 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-500 transition cursor-pointer shadow-xs active:scale-[0.98] kl-t-btn"
+              className="h-7 px-2 max-md:px-1.5 rounded-lg bg-white hover:bg-emerald-50 font-black text-emerald-850 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-500 transition cursor-pointer shadow-xs active:scale-[0.98] kl-t-btn"
               title={t("Danh sách thiết kế của bạn đã lưu")}
             >
               <FolderHeart className="w-3.5 h-3.5 text-rose-500" />
@@ -4331,7 +4333,7 @@ export default function App() {
                 setSaveLocation(null);
                 setShowSaveDialog(true);
               }}
-              className="h-7 px-2 bg-indigo-600 hover:bg-indigo-700 text-white transition rounded-lg font-black uppercase flex items-center space-x-1 cursor-pointer shadow-md shadow-indigo-600/20 shrink-0 hover:scale-[1.02] active:scale-[0.98] kl-t-btn"
+              className="h-7 px-2 max-md:px-1.5 bg-indigo-600 hover:bg-indigo-700 text-white transition rounded-lg font-black uppercase flex items-center space-x-1 cursor-pointer shadow-md shadow-indigo-600/20 shrink-0 hover:scale-[1.02] active:scale-[0.98] kl-t-btn"
               title={t("Lưu bản thiết kế này sang loại khác hoặc tên mới hoàn toàn (Save As)")}
             >
               <Save className="w-3.5 h-3.5" />
@@ -4340,9 +4342,9 @@ export default function App() {
           </div>
 
           {/* Offline Import File Group (Export button removed per request) */}
-          <div className="flex items-center space-x-1.5 border-l border-gray-150 pl-2">
+          <div className="flex items-center space-x-1.5 border-l border-gray-150 pl-2 max-md:pl-1">
             <label
-              className="h-7 px-2 rounded-lg bg-white hover:bg-emerald-50 font-black text-emerald-900 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-450 transition cursor-pointer shadow-sm shrink-0 hover:scale-[1.02] active:scale-[0.98] kl-t-label"
+              className="h-7 px-2 max-md:px-1.5 rounded-lg bg-white hover:bg-emerald-50 font-black text-emerald-900 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-450 transition cursor-pointer shadow-sm shrink-0 hover:scale-[1.02] active:scale-[0.98] kl-t-label"
               title={t("Chọn file thiết kế .kvl để khôi phục lại mẫu tem, khổ tem, khổ giấy và dữ liệu Excel đã lưu")}
               onClick={(e) => {
                 // @ts-ignore
@@ -4364,7 +4366,7 @@ export default function App() {
             </label>
           </div>
         </div>
-        <div id="lang-switch" role="group" aria-label={t("Ngôn ngữ")} className="flex items-center rounded-lg border border-gray-300 overflow-hidden font-black shrink-0 kl-t-note">
+        <div id="lang-switch" role="group" aria-label={t("Ngôn ngữ")} className="max-md:order-2 flex items-center rounded-lg border border-gray-300 overflow-hidden font-black shrink-0 kl-t-note">
           {(["vi", "en"] as const).map((l) => (
             <button key={l} type="button" aria-pressed={uiLang === l} onClick={() => setLang(l)} className={`px-2 py-1 cursor-pointer transition ${uiLang === l ? "bg-kiot-cyan text-white" : "bg-white text-slate-500 hover:bg-slate-50"}`}>{l === "vi" ? "VI" : "EN"}</button>
           ))}
@@ -7029,8 +7031,8 @@ export default function App() {
         <main className={`${mobilePane === "canvas" ? "flex" : "hidden"} md:flex flex-1 flex-col bg-[#E5E7EB] relative min-w-0 overflow-hidden`}>
           
           {/* HORIZONTAL WORKSPACE TOOLBAR - Responsive layout, flex-wrap to prevent overlaps */}
-          <section id="workspace-toolbar" className="min-h-[48px] py-1.5 bg-white border-b border-gray-200 flex flex-wrap gap-2 items-center justify-between px-3 shrink-0 no-print shadow-xs">
-            <div className="flex flex-wrap items-center gap-2 md:gap-3">
+          <section id="workspace-toolbar" className="min-h-[48px] py-1.5 bg-white border-b border-gray-200 flex flex-wrap gap-2 items-center justify-between px-3 shrink-0 no-print shadow-xs max-md:flex-nowrap max-md:overflow-x-auto max-md:min-h-0 max-md:py-1 max-md:px-2 max-md:[scrollbar-width:none] max-md:[&>div]:shrink-0">
+            <div className="flex flex-wrap items-center gap-2 md:gap-3 max-md:flex-nowrap max-md:order-2">
               
               {(sheetConfig.mode === 'office' || sheetConfig.mode === 'thermal') && (
                 <div className="flex items-center bg-gray-50 px-2 py-1 rounded-lg border border-gray-200 space-x-2 shrink-0 select-none">
@@ -7129,7 +7131,7 @@ export default function App() {
               </div>
 
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 md:gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 md:gap-2.5 max-md:flex-nowrap max-md:order-1">
               {/* Undo Button */}
               <button
                 type="button"
@@ -7180,7 +7182,7 @@ export default function App() {
 
           {/* Thanh sắp xếp đối tượng */}
           {officePreviewMode === 'design' && (
-            <div className="w-full flex justify-center px-4 mt-2 no-print">
+            <div className="w-full flex justify-center px-4 mt-2 max-md:px-2 max-md:mt-1 no-print">
               <ArrangeToolbar
                 selectedCount={arrangeIds.length}
                 totalCount={objects.length}
@@ -7326,6 +7328,10 @@ export default function App() {
             objects={displayObjects}
             selectedId={selectedId}
             selectedIds={selectedIds}
+            onNudgeStart={handleNudgeStart}
+            onNudgeMove={handleNudgeMove}
+            onNudgeEnd={handleNudgeEnd}
+            onSetPixelScale={setPixelScale}
             pixelScale={pixelScale}
             gridSnapSize={gridSnapSize}
             onSelectObject={(id) => handleSelectObject(id, false)}

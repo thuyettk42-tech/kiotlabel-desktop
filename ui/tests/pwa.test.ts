@@ -28,6 +28,8 @@ test('public/sw.js: có đủ giữ chỗ để plugin điền, không giữ b�
   assert.ok(sw.includes("req.method !== 'GET'"));
   assert.ok(sw.includes('url.origin !== self.location.origin'));
   assert.ok(sw.includes("endsWith('/sw.js')"));
+  assert.ok(sw.includes('caches.has(CACHE)'), 'không được tạo lại bộ nhớ đệm cũ đã bị xóa');
+  assert.ok(!/caches\.open\(CACHE\)\s*;\s*\n\s*(const hit|try)/.test(sw), 'đường phục vụ phải dùng openCurrent, không mở thẳng bộ nhớ đệm');
 });
 
 test('manifest.webmanifest: hợp lệ và có biểu tượng thật', () => {

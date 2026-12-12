@@ -83,3 +83,40 @@ export function computeResize(i: ResizeInput): ResizeOutput {
     height: h,
   };
 }
+
+export interface ScaleInput {
+  x: number; y: number; width: number; height: number;
+  /** Hệ số điểm neo như ResizeInput (đối tượng không dùng điểm neo thì 0, 0). */
+  mx: number; my: number;
+  angle: number;
+  /** Tỉ lệ phóng (> 0): 1 giữ nguyên, 1,5 to gấp rưỡi. */
+  ratio: number;
+  minSize?: number;
+  maxSize?: number;
+}
+
+/**
+ * Phóng/thu cả khung quanh TÂM NHÌN THẤY của nó (chụm hai ngón, D121): tâm đứng yên, rộng và cao nhân cùng `ratio`
+ * (kẹp trong [minSize, maxSize]), rồi quy về điểm neo giống computeResize.
+ */
+export function computeScale(i: ScaleInput): ResizeOutput {
+  const min = i.minSize ?? 3;
+  const max = i.maxSize ?? 1000;
+  const r = Number.isFinite(i.ratio) && i.ratio > 0 ? i.ratio : 1;
+  const rad = ((i.angle || 0) * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const rot = (px: number, py: number) => ({ x: px * cos - py * sin, y: px * sin + py * cos });
+  // Tỉ lệ thực sau khi kẹp: giữ nguyên tỉ lệ khung (không méo) bằng cách kẹp theo cạnh ngắn/dài nhất
+  // (chỉ chặn khi THU nhỏ dưới min hoặc PHÓNG quá max; khung vốn đã nhỏ/to hơn giới hạn không bị ép đổi khi ratio = 1)
+  const lo = Math.min(1, min / Math.min(i.width, i.height));
+  const hi = Math.max(1, max / Math.max(i.width, i.height));
+  const k = Math.max(lo, Math.min(hi, r));
+  const w = i.width * k;
+  const h = i.height * k;
+  const s0 = rot(i.mx * i.width, i.my * i.height);
+  const cx = i.x + i.width / 2 - s0.x;
+  const cy = i.y + i.height / 2 - s0.y;
+  const s1 = rot(i.mx * w, i.my * h);
+  return { x: cx - w / 2 + s1.x, y: cy - h / 2 + s1.y, width: w, height: h };
+}
