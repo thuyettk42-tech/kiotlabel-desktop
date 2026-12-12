@@ -68,7 +68,7 @@ Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát
 
 > **Tên phiên bản (D98 của repo website):** từ 2/12/2026 KiotLabel là V3.6 và số của tệp `.exe` đi theo 3.6.x (3.6.1 là bản đầu); các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật này.
 >
-> **Mốc đồng bộ gần nhất:** desktop 3.6.7 (D115 đến D120) lấy giao diện web đến commit `72738e6`: sửa lỗi điểm neo/số/ngày/màu AI, cỡ chữ thuộc tính 14 và giá trị 15 px, khung "Nhập nhanh" ở Bước 4, mã vạch EAN-8/UPC-A/ITF-14/Codabar (in thành ảnh), ngày hôm nay cộng/trừ ngày, "Ẩn khi ô trống". Gói web còn có PWA (`public/sw.js`, `manifest.webmanifest`, biểu tượng, plugin trong `ui/vite.config.ts`) nhưng bản desktop KHÔNG đăng ký service worker (chỉ đăng ký khi không phát hiện bản desktop). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
+> **Mốc đồng bộ gần nhất:** desktop 3.6.7 (D115 đến D120, đã phát hành 12/12/2026) lấy giao diện web đến commit `72738e6`: sửa lỗi điểm neo/số/ngày/màu AI, cỡ chữ thuộc tính 14 và giá trị 15 px, khung "Nhập nhanh" ở Bước 4, mã vạch EAN-8/UPC-A/ITF-14/Codabar (in thành ảnh), ngày hôm nay cộng/trừ ngày, "Ẩn khi ô trống". Gói web còn có PWA (`public/sw.js`, `manifest.webmanifest`, biểu tượng, plugin trong `ui/vite.config.ts`) nhưng bản desktop KHÔNG đăng ký service worker (chỉ đăng ký khi không phát hiện bản desktop). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`
