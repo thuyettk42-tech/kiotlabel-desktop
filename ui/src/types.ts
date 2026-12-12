@@ -50,7 +50,7 @@ export interface LabelObject {
   suffixColor?: string; // Text color for suffix
 
   // Barcode attributes
-  barcodeFormat?: 'CODE128' | 'EAN13' | 'CODE39';
+  barcodeFormat?: 'CODE128' | 'EAN13' | 'CODE39' | 'EAN8' | 'UPCA' | 'ITF14' | 'CODABAR';
   displayValue?: boolean;
   barcodeWidth?: number; // 1, 2, 3, 4
   barcodeHeight?: number; // in mm
@@ -82,6 +82,8 @@ export interface LabelObject {
   numberDecimalPlaces?: number;
   datetimeFormat?: string;
   useSystemTime?: boolean;
+  datetimeOffsetDays?: number; // Với giờ hệ thống: cộng/trừ ngày (vd. +30 = hạn dùng sau 30 ngày, -1 = hôm qua)
+  hideWhenEmpty?: boolean; // Đối tượng gán cột Excel: không in/không hiện khi xem trước nếu ô của dòng đó trống
 
   // Custom styling colors
   color?: string; // Text color, QR code color, or Barcode lines color

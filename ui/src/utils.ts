@@ -5,6 +5,7 @@
 
 import type { LabelObject } from './types';
 import QRCode from 'qrcode';
+import { barcodeModuleCount, barcodeNeedsBitmap, encodeExtraBarcode, normalizeBarcodeFormat } from './utils/barcodeFormats';
 
 // Sizing conversion helpers
 // 1 inch = 25.4 millimeters
@@ -265,6 +266,14 @@ export function clampNumber(v: number, min: number, max: number, fallback: numbe
  */
 export function estimateBarcodeModules(format: string | undefined, content: string): number {
   const len = Math.max(1, (content || '').length);
+  // Chuẩn mới (EAN-8, UPC-A, ITF-14, Codabar): đếm bằng chính jsbarcode trên dữ liệu đã chuẩn hóa
+  if (barcodeNeedsBitmap(format)) {
+    const nf = normalizeBarcodeFormat(format);
+    const enc = encodeExtraBarcode(content || '', nf as 'EAN8' | 'UPCA' | 'ITF14' | 'CODABAR');
+    const n = enc.valid ? barcodeModuleCount(nf, enc.encodedContent) : null;
+    if (n) return n;
+    return nf === 'EAN8' ? 67 : nf === 'UPCA' ? 95 : nf === 'ITF14' ? 135 : (len + 2) * 10;
+  }
   if (format === 'EAN13') return 95;
   // Mỗi ký tự CODE39 = 6 vạch/khoảng hẹp + 3 rộng + 1 khoảng nối: với tỉ lệ rộng:hẹp 3:1 (TSPL ép wide = 3 x narrow, ZPL ^BY mặc định 3.0) là 16 module
   if (format === 'CODE39') return (len + 2) * 16 - 1;
@@ -359,6 +368,9 @@ export function sanitizeObjects(list: unknown): LabelObject[] {
     if (typeof o.id !== 'string' || !o.id || seen.has(o.id)) o.id = `fix-${i}-${Math.random().toString(36).slice(2, 8)}`;
     seen.add(o.id);
     if (typeof o.content !== 'string') o.content = o.content == null ? '' : String(o.content);
+    if (o.datetimeOffsetDays !== undefined) { const n = Number(o.datetimeOffsetDays); if (Number.isFinite(n) && n !== 0) o.datetimeOffsetDays = Math.max(-3650, Math.min(3650, Math.trunc(n))); else delete o.datetimeOffsetDays; }
+    if (o.hideWhenEmpty !== undefined && typeof o.hideWhenEmpty !== 'boolean') delete o.hideWhenEmpty;
+    if (o.type === 'barcode' && o.barcodeFormat !== undefined) o.barcodeFormat = normalizeBarcodeFormat(o.barcodeFormat); // chuẩn lạ trong tệp/bản nháp: về CODE128
     for (const k of ['x', 'y', 'width', 'height', 'angle']) {
       if (typeof o[k] === 'number' && Number.isFinite(o[k])) continue;
       const n = o[k] === undefined || o[k] === null ? NaN : parseFloat(o[k]);

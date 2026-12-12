@@ -6,7 +6,7 @@ import path from 'node:path';
 // Bộ tiêu chuẩn cỡ chữ giao diện (D99): chỉ dùng lớp kl-t-<cấp>, không dùng text-[..px] / text-xs...
 const SRC = path.resolve(import.meta.dirname, '..', 'src');
 const CSS = fs.readFileSync(path.join(SRC, 'index.css'), 'utf8');
-const ALLOWED_SIZES = [10, 11, 12, 13, 14, 16];
+const ALLOWED_SIZES = [10, 11, 12, 13, 14, 15, 16];
 // Tiêu đề màn hình lỗi/logo dùng cỡ riêng (không thuộc nhóm chữ giao diện thao tác)
 const EXEMPT = new Set(['App.tsx', 'ErrorBoundary.tsx']);
 
@@ -38,7 +38,7 @@ test('mọi lớp kl-t-* đang dùng đều được định nghĩa trong index.
   assert.deepEqual(missing, []);
 });
 
-test('các biến cỡ chữ chỉ nhận giá trị trong thang tiêu chuẩn 10/11/12/13/14/16 px', () => {
+test('các biến cỡ chữ chỉ nhận giá trị trong thang tiêu chuẩn 10/11/12/13/14/15/16 px', () => {
   const vars = [...CSS.matchAll(/--kl-fs-[a-z-]+:\s*([0-9.]+)px/g)].map((m) => Number(m[1]));
   assert.ok(vars.length >= 9);
   for (const v of vars) assert.ok(ALLOWED_SIZES.includes(v), `cỡ ${v}px ngoài thang chuẩn`);

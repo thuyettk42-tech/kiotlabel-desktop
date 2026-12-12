@@ -13,6 +13,8 @@ import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
 import { LabelObject } from '../types';
 import { formatLabelText } from '../components/LabelCanvas';
+import { processBarcodeContent } from '../components/BarcodeRenderer';
+import { barcodeNeedsBitmap, jsBarcodeFormat, normalizeBarcodeFormat } from './barcodeFormats';
 import { anchorMultipliers, usesAnchor, barcodeModuleDots, qrCellDots } from '../utils';
 import {
   MonoBitmap, monoFromRgba, monoFromRgbaMode, cropToInk, needsRaster, normalizeAngle, loadImage, rasterizeImageObject
@@ -75,10 +77,13 @@ function drawText(ctx: CanvasRenderingContext2D, obj: LabelObject, w: number, dp
 
 function drawBarcode(ctx: CanvasRenderingContext2D, obj: LabelObject, w: number, h: number) {
   const showText = obj.displayValue ?? true;
-  const format = obj.barcodeFormat === 'EAN13' ? 'EAN13' : obj.barcodeFormat === 'CODE39' ? 'CODE39' : 'CODE128';
+  const format = normalizeBarcodeFormat(obj.barcodeFormat);
+  // Chuẩn mới (EAN-8, UPC-A, ITF-14, Codabar) cần dữ liệu đã chuẩn hóa (số kiểm tra, ký tự bắt đầu/kết thúc); các chuẩn cũ giữ nguyên dữ liệu gốc
+  const checked = barcodeNeedsBitmap(format) ? processBarcodeContent(obj.content || '', format) : null;
+  const data = checked && checked.valid ? checked.encodedContent : obj.content;
   const tmp = document.createElement('canvas');
-  JsBarcode(tmp, obj.content, {
-    format,
+  JsBarcode(tmp, data, {
+    format: jsBarcodeFormat(format),
     width: barcodeModuleDots(obj, w),
     height: Math.max(4, Math.round(showText ? h * 0.8 : h)),
     displayValue: showText,

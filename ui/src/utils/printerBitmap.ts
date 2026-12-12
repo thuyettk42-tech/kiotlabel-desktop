@@ -7,6 +7,7 @@
 // Phần "thuần" (không cần trình duyệt) nằm ở đầu file để test bằng node; phần dùng canvas nằm ở cuối.
 
 import { LabelObject } from '../types';
+import { barcodeNeedsBitmap } from './barcodeFormats';
 import { t } from "../i18n";
 
 /** Ảnh đơn sắc: mỗi phần tử của `data` là 1 điểm ảnh (1 = đen, 0 = trắng), theo từng hàng. */
@@ -224,6 +225,8 @@ export function normalizeAngle(angle?: number): number {
 export function needsRaster(obj: LabelObject): boolean {
   // Chữ có dấu tiếng Việt (hay mọi ký tự ngoài ASCII): dựng thành ảnh ở độ phân giải máy in để không phụ thuộc font nạp sẵn trong máy in
   if (obj.type === 'text' && /[^\x00-\x7F]/.test(`${obj.prefixText || ''}${obj.content || ''}${obj.suffixText || ''}`)) return true;
+  // Mã vạch chuẩn không có lệnh gốc trong ZPL/TSPL của KiotLabel (EAN-8, UPC-A, ITF-14, Codabar): in thành ảnh để đúng như xem trước
+  if (obj.type === 'barcode' && barcodeNeedsBitmap(obj.barcodeFormat)) return true;
   const a = normalizeAngle(obj.angle);
   if (a > 0.01 && a < 359.99) return true;
   if (obj.type === 'shape') {

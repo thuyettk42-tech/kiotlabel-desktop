@@ -4,6 +4,7 @@
  */
 
 import { resolveBarcodeTextAlign, type BarcodeTextAlign } from "../utils/barcodeTextAlign";
+import { encodeExtraBarcode, jsBarcodeFormat, normalizeBarcodeFormat, type BarcodeFormat } from "../utils/barcodeFormats";
 import type { LabelObject } from "../types";
 import React, { useEffect, useRef, useState, memo } from "react";
 import JsBarcode from "jsbarcode";
@@ -12,7 +13,7 @@ import { t } from "../i18n";
 
 interface BarcodeRendererProps {
   content: string;
-  format?: "CODE128" | "EAN13" | "CODE39";
+  format?: BarcodeFormat;
   displayValue?: boolean;
   fontSize?: number;
   barcodeWidth?: number;
@@ -111,6 +112,10 @@ export function processBarcodeContent(
       };
     }
     return { valid: true, error: null, encodedContent: upper };
+  }
+
+  if (format === "EAN8" || format === "UPCA" || format === "ITF14" || format === "CODABAR") {
+    return encodeExtraBarcode(raw, format);
   }
 
   // DEFAULT (CODE128)
@@ -230,7 +235,7 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
 
     try {
       JsBarcode(svgRef.current, effectiveContent, {
-        format: format,
+        format: jsBarcodeFormat(normalizeBarcodeFormat(format)),
         width: safeBarcodeWidth,
         height: actualHeight,
         displayValue: false, // We render custom SVGs/text elements manually for layout precision

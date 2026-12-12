@@ -309,15 +309,16 @@
 
 /* ===========================================================================
    BỘ TIÊU CHUẨN CỠ CHỮ KIOTLABEL (D99). Chỉ dùng các cỡ này cho chữ giao diện:
-   16 / 14 / 13 / 12 / 11 / 10 px. Mọi chữ giao diện gắn MỘT lớp kl-t-<cấp>;
+   16 / 15 / 14 / 13 / 12 / 11 / 10 px (D116: tên thuộc tính 14, giá trị 15). Mọi chữ giao diện gắn MỘT lớp kl-t-<cấp>;
    không dùng text-[..px] / text-xs... nữa (xem docs/DECISIONS.md D99).
    =========================================================================== */
 :root {
   --kl-fs-step: 16px;     /* Cấp 1: tên bước (BƯỚC 1..4) */
   --kl-fs-section: 14px;  /* Cấp 2: đề mục tính năng trong bước */
   --kl-fs-group: 13px;    /* Cấp 3: phân loại / nhóm con trong tính năng */
-  --kl-fs-label: 12px;    /* Cấp 4: tên thuộc tính (nhãn trường) */
-  --kl-fs-value: 13px;    /* Cấp 5: giá trị thuộc tính, giá trị điều chỉnh */
+  --kl-fs-label: 14px;    /* Cấp 4: tên thuộc tính (nhãn trường), tăng 2px ở D116 */
+  --kl-fs-chip: 12px;     /* Thẻ BƯỚC n, hộp cảnh báo/ghi chú nổi (trước D116 cùng cỡ với nhãn trường) */
+  --kl-fs-value: 15px;    /* Cấp 5: giá trị thuộc tính, giá trị điều chỉnh, tăng 2px ở D116 */
   --kl-fs-btn: 14px;      /* Nút */
   --kl-fs-btn-sm: 12px;   /* Nút nhỏ, lựa chọn nhỏ */
   --kl-fs-note: 11px;     /* Cấp 6: mô tả, ghi chú, chú thích */
@@ -328,8 +329,8 @@
 .kl-t-section { font-size: var(--kl-fs-section); }
 .kl-t-group { font-size: var(--kl-fs-group); }
 .kl-t-label { font-size: var(--kl-fs-label); }
-.kl-t-chip { font-size: var(--kl-fs-label); }
-.kl-t-info { font-size: var(--kl-fs-label); }
+.kl-t-chip { font-size: var(--kl-fs-chip); }
+.kl-t-info { font-size: var(--kl-fs-chip); }
 .kl-t-value { font-size: var(--kl-fs-value); }
 .kl-t-base { font-size: var(--kl-fs-value); }
 .kl-t-btn { font-size: var(--kl-fs-btn); }

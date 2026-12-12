@@ -19,6 +19,7 @@ import fontkit from '@pdf-lib/fontkit';
 import type { LabelConfig, LabelObject, SheetLayoutConfig } from '../../types';
 import { formatLabelText } from '../../components/LabelCanvas';
 import { processBarcodeContent } from '../../components/BarcodeRenderer';
+import { jsBarcodeFormat, normalizeBarcodeFormat } from '../barcodeFormats';
 import { anchorMultipliers, usesAnchor } from '../../utils';
 import { buildPages, PageSpec } from './pages';
 import { layoutSegments, TextSeg, FontKey, Measurer, LINE_HEIGHT } from './textLayout';
@@ -341,7 +342,7 @@ function drawTextObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
 function drawBarcodeObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
   const W = obj.width;
   const H = obj.height;
-  const format = obj.barcodeFormat === 'EAN13' ? 'EAN13' : obj.barcodeFormat === 'CODE39' ? 'CODE39' : 'CODE128';
+  const format = normalizeBarcodeFormat(obj.barcodeFormat);
   const validation = processBarcodeContent(obj.content || '', format);
   if (!validation.valid || !validation.encodedContent) {
     ctx.warnings.add(t("Mã vạch \"{content}\" không hợp lệ ({v}), bị bỏ qua trong PDF.", { content: obj.content, v: validation.error || t('dữ liệu trống') }));
@@ -349,7 +350,7 @@ function drawBarcodeObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
   }
   const holder: any = {};
   try {
-    JsBarcode(holder, validation.encodedContent, { format, margin: 0, displayValue: false });
+    JsBarcode(holder, validation.encodedContent, { format: jsBarcodeFormat(format), margin: 0, displayValue: false });
   } catch {
     ctx.warnings.add(t("Không mã hoá được mã vạch \"{content}\" theo chuẩn {format}, bị bỏ qua trong PDF.", { content: obj.content, format }));
     return;

@@ -10,6 +10,7 @@ import { BarcodeRenderer } from "./BarcodeRenderer";
 import { QRCodeRenderer } from "./QRCodeRenderer";
 import { mmToPx, pxToMm, BASE_DPI_SCALE, usesAnchor, anchorMultipliers } from "../utils";
 import { computeResize } from "../utils/resizeBox";
+import { parseLabelDate, parseLabelNumber, shiftDays } from "../utils/labelFormat";
 import { MAX_LABELS } from "../utils/printLimits";
 import { rollMargins } from "../utils/rollMargins";
 import { buildTargets, computeSnap, findAlignedGuides, movingBounds, type GuideLines } from "../utils/smartGuides";
@@ -143,31 +144,7 @@ const getRotatedCursor = (
   }
 };
 
-const parseFormattedDate = (val: string): Date | null => {
-  if (!val) return null;
-  const parsed = Date.parse(val);
-  if (!isNaN(parsed)) {
-    return new Date(parsed);
-  }
-  const dmYRegex = /^(\d{1,2})[/\-](\d{1,2})[/\-](\d{2,4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/;
-  const match = val.trim().match(dmYRegex);
-  if (match) {
-    const day = parseInt(match[1], 10);
-    const month = parseInt(match[2], 10) - 1;
-    let year = parseInt(match[3], 10);
-    if (year < 100) {
-      year += year < 50 ? 2000 : 1900;
-    }
-    const hour = match[4] ? parseInt(match[4], 10) : 0;
-    const minute = match[5] ? parseInt(match[5], 10) : 0;
-    const second = match[6] ? parseInt(match[6], 10) : 0;
-    const d = new Date(year, month, day, hour, minute, second);
-    if (!isNaN(d.getTime())) {
-      return d;
-    }
-  }
-  return null;
-};
+const parseFormattedDate = parseLabelDate; // ngày/tháng/năm luôn đọc theo thói quen Việt Nam (utils/labelFormat.ts)
 
 const formatLabelDateTime = (date: Date, format: string): string => {
   const pad = (num: number, size: number = 2) => {
@@ -220,7 +197,7 @@ const formatLabelNumber = (
 
 export const formatLabelText = (obj: LabelObject): string => {
   if (obj.dataFormatType === "datetime" && obj.useSystemTime) {
-    const now = new Date();
+    const now = shiftDays(new Date(), obj.datetimeOffsetDays); // cộng/trừ ngày (vd. hạn dùng): utils/labelFormat.ts
     return formatLabelDateTime(now, obj.datetimeFormat || "DD/MM/YYYY HH:mm");
   }
 
@@ -231,10 +208,9 @@ export const formatLabelText = (obj: LabelObject): string => {
   rawValue = rawValue.replace(/\\n/g, "\n");
 
   if (obj.dataFormatType === "number") {
-    // Keep prefix/suffix cleaner by removing non-numeric chars for the internal parsed decimal formatter
-    const cleanStr = rawValue.replace(/[^\d.-]/g, "");
-    const num = parseFloat(cleanStr);
-    if (!isNaN(num)) {
+    // Đọc số có đơn vị/dấu ngăn nghìn kiểu Việt ("1.500.000đ", "1,5kg"): xem utils/labelFormat.ts
+    const num = parseLabelNumber(rawValue);
+    if (num !== null) {
       return formatLabelNumber(
         num,
         obj.numberDecimalSeparator || ".",

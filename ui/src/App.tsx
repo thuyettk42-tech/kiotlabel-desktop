@@ -6,6 +6,12 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { LabelConfig, LabelObject, ObjectType, SheetLayoutConfig, DesignerTab } from "./types";
+import { clampObjectsIntoLabel, fitObjectsToLabel } from "./utils/fitLayout";
+import { mapAiObjects } from "./utils/aiObjects";
+import { QuickEntry } from "./components/QuickEntry";
+import { registerOfflineSupport } from "./utils/pwa";
+import { resolveRowObjects } from "./utils/dynamicObjects";
+import { setQuickValue } from "./utils/quickEntry";
 import { resizeImage, safeLocalStorage, sanitizeObjects, sanitizeLabelConfig, dropRemoteImages, isRemoteUrl, normalizeToCenterRelative, markCenterRelative } from "./utils";
 import { sanitizeSheetConfig, sanitizeExcelColumns, sanitizeExcelData, compactRowsToObjects, sanitizeTab, sanitizeSavedDesigns } from "./utils/sanitizeDesign";
 import { convertToZPL } from "./utils/zplGenerator";
@@ -270,6 +276,7 @@ export default function App() {
     let stop = () => {};
     let cancelled = false;
     detectDesktop().then(async (info) => {
+      if (!cancelled && !info) registerOfflineSupport(); // web: bật dùng khi mất mạng (bản desktop không cần)
       if (cancelled || !info) return;
       setDesktop(info);
       stop = startDesktopHeartbeat();
@@ -402,6 +409,24 @@ export default function App() {
     setFuture([]); // Xóa lịch sử làm lại khi có thay đổi mới
     setObjects(next);
   }, []);
+
+  // Nhập nhanh (Bước 4): gõ trực tiếp, KHÔNG ghi lịch sử từng ký tự; ghi MỘT mục hoàn tác khi rời ô (nếu có thay đổi)
+  const quickSnapshotRef = useRef<LabelObject[] | null>(null);
+  const handleQuickFocus = () => { quickSnapshotRef.current = objectsRef.current; };
+  const handleQuickChange = (id: string, value: string) => {
+    const next = setQuickValue(objectsRef.current, id, value);
+    if (next === objectsRef.current) return;
+    objectsRef.current = next;
+    setObjects(next);
+  };
+  const handleQuickBlur = () => {
+    const snap = quickSnapshotRef.current;
+    quickSnapshotRef.current = null;
+    if (snap && JSON.stringify(snap) !== JSON.stringify(objectsRef.current)) {
+      setPast((prev) => [...prev, snap].slice(-HISTORY_LIMIT));
+      setFuture([]);
+    }
+  };
 
   const handleUndo = useCallback(() => {
     if (past.length === 0) return;
@@ -1930,20 +1955,10 @@ export default function App() {
   };
 
   // Helper resolver that swaps object content dynamically based on Excel column linking and indices
-  const resolveDynamicObjects = (objs: LabelObject[], rowIndex: number) => {
+  // hideEmpty: bỏ các đối tượng bật "Ẩn khi ô trống" mà ô của dòng này trống (xem utils/dynamicObjects.ts). Bàn thiết kế truyền false.
+  const resolveDynamicObjects = (objs: LabelObject[], rowIndex: number, hideEmpty = true) => {
     if (excelData && excelData.length > 0) {
-      const activeRow = excelData[rowIndex];
-      if (activeRow) {
-        return objs.map(obj => {
-          if (obj.excelColumn && activeRow[obj.excelColumn] !== undefined) {
-            return {
-              ...obj,
-              content: String(activeRow[obj.excelColumn] ?? "")
-            };
-          }
-          return obj;
-        });
-      }
+      return resolveRowObjects(objs, excelData[rowIndex], hideEmpty);
     }
     return objs;
   };
@@ -2145,25 +2160,9 @@ export default function App() {
   const applyPresetDimensions = (w: number, h: number, name: string) => {
     setLabelConfig({ width: w, height: h, name });
     handleSelectObject(null, false, true);
-    
-    // Bounds check elements during resizing so they never fall outside boundaries
-    setObjects(objects.map(obj => {
-      let finalX = obj.x;
-      let finalY = obj.y;
-      
-      if (finalX + obj.width > w) {
-        finalX = Math.max(0, w - obj.width);
-      }
-      if (finalY + obj.height > h) {
-        finalY = Math.max(0, h - obj.height);
-      }
-      
-      return {
-        ...obj,
-        x: Math.round(finalX * 10) / 10,
-        y: Math.round(finalY * 10) / 10
-      };
-    }));
+
+    // Đối tượng đang tràn ra ngoài khổ MỚI thì kéo vào trong (tính theo điểm neo, xem utils/fitLayout.ts)
+    setObjects(clampObjectsIntoLabel(objects, w, h));
   };
 
   // Add a new element to the workspace, positioned smartly near the center of the active canvas width
@@ -2477,88 +2476,8 @@ export default function App() {
 
   // Co giãn và định vị lại tất cả các đối tượng thiết kế nằm vừa vặn với kích thước tem hiện tại
   const handleFitObjectsToLabel = () => {
-    if (objects.length === 0) return;
-
-    const centerX = labelConfig.width / 2;
-    const centerY = labelConfig.height / 2;
-
-    // 1. Calculate collective boundaries of all items in standard mm space
-    let minX = 999999;
-    let minY = 999999;
-    let maxX = -999999;
-    let maxY = -999999;
-
-    objects.forEach((obj) => {
-      const absX = centerX + obj.x;
-      const absY = centerY + obj.y;
-      if (absX < minX) minX = absX;
-      if (absY < minY) minY = absY;
-      if (absX + obj.width > maxX) maxX = absX + obj.width;
-      if (absY + obj.height > maxY) maxY = absY + obj.height;
-    });
-
-    const gW = maxX - minX;
-    const gH = maxY - minY;
-
-    if (gW <= 0 || gH <= 0) return;
-
-    // 2. Identify the target footprint size of current label configuration
-    const targetW = labelConfig.width;
-    const targetH = labelConfig.height;
-
-    // Safe margin index (padding) around the label boundary
-    const margin = 2; // mm padding from outer limits
-    const fitW = targetW - margin * 2;
-    const fitH = targetH - margin * 2;
-
-    if (fitW <= 1 || fitH <= 1) return; // safety boundary
-
-    // Unified scaling ratio using uniform scaling factor (maintains exact aspect ratio of whole collage)
-    const scale = Math.min(fitW / gW, fitH / gH);
-
-    // Calculate centering displacements within safe margin boundaries
-    const newGroupW = gW * scale;
-    const newGroupH = gH * scale;
-    const newMinX = margin + (fitW - newGroupW) / 2;
-    const newMinY = margin + (fitH - newGroupH) / 2;
-
-    // Recompute dimension mapping of every individual item
-    const scaledObjects = objects.map((obj) => {
-      const absX = centerX + obj.x;
-      const absY = centerY + obj.y;
-      const relX = absX - minX;
-      const relY = absY - minY;
-
-      const newAbsX = parseFloat((newMinX + relX * scale).toFixed(1));
-      const newAbsY = parseFloat((newMinY + relY * scale).toFixed(1));
-      const newW = parseFloat((obj.width * scale).toFixed(1));
-      const newH = parseFloat((obj.height * scale).toFixed(1));
-
-      // Standard new positions converted back to center-relative positions
-      const newCentX = parseFloat((newAbsX - centerX).toFixed(1));
-      const newCentY = parseFloat((newAbsY - centerY).toFixed(1));
-
-      // Construct scaled object
-      const updatedObj: LabelObject = {
-        ...obj,
-        x: newCentX,
-        y: newCentY,
-        width: newW,
-        height: newH,
-      };
-
-      // Proportionately rescale inner font sizes if applicable to keep matching balance
-      if (obj.fontSize) {
-        updatedObj.fontSize = parseFloat((obj.fontSize * scale).toFixed(1));
-      }
-      if (obj.barcodeFontSize) {
-        updatedObj.barcodeFontSize = parseFloat((obj.barcodeFontSize * scale).toFixed(1));
-      }
-
-      return updatedObj;
-    });
-
-    setObjectsWithHistory(scaledObjects);
+    const fitted = fitObjectsToLabel(objects, labelConfig.width, labelConfig.height);
+    if (fitted) setObjectsWithHistory(fitted);
   };
 
   // Thiết kế "đã chỉnh sửa chưa lưu": so chữ ký hiện tại với chữ ký lúc mở ứng dụng / mở mẫu / lưu vào bộ nhớ trình duyệt gần nhất.
@@ -4244,7 +4163,7 @@ export default function App() {
   };
 
   const selectedObject = objects.find((obj) => obj.id === selectedId) || null;
-  const displayObjects = excelData.length > 0 ? resolveDynamicObjects(objects, currentExcelRowIndex) : objects;
+  const displayObjects = excelData.length > 0 ? resolveDynamicObjects(objects, currentExcelRowIndex, false) : objects;
   const [excelSearchQuery, setExcelSearchQuery] = useState<string>("");
 
   const filteredExcelData = excelData.filter(row => {
@@ -5972,50 +5891,11 @@ export default function App() {
                                   }
 
                                   // Map results to type-safe LabelObjects
-                                  const mappedObjects = result.objects.map((obj: any, idx: number) => {
-                                    const id = `ai-obj-${Date.now()}-${idx}`;
-                                    // Ensure center coordinates are safely numbers
-                                    const x = typeof obj.x === 'number' ? obj.x : parseFloat(obj.x) || 0;
-                                    const y = typeof obj.y === 'number' ? obj.y : parseFloat(obj.y) || 0;
-                                    
-                                    // Map raw elements to our schema
-                                    const mapped: any = {
-                                      id,
-                                      type: obj.type,
-                                      x,
-                                      y,
-                                      width: typeof obj.width === 'number' ? obj.width : parseFloat(obj.width) || 15,
-                                      height: typeof obj.height === 'number' ? obj.height : parseFloat(obj.height) || 10,
-                                      content: obj.content || "",
-                                    };
-
-                                    if (obj.type === 'text') {
-                                      mapped.fontSize = typeof obj.fontSize === 'number' ? obj.fontSize : parseInt(obj.fontSize) || 10;
-                                      mapped.fontWeight = obj.fontWeight || 'normal';
-                                      mapped.textAlign = obj.textAlign || 'center';
-                                      mapped.textFlowOrigin = obj.textFlowOrigin || 'center';
-                                      mapped.fontFamily = 'Inter';
-                                      mapped.color = '#000000';
-                                    } else if (obj.type === 'barcode') {
-                                      mapped.barcodeFormat = obj.barcodeFormat || 'CODE128';
-                                      mapped.displayValue = obj.displayValue !== undefined ? !!obj.displayValue : true;
-                                      mapped.barcodeWidth = typeof obj.barcodeWidth === 'number' ? obj.barcodeWidth : parseFloat(obj.barcodeWidth) || 1.5;
-                                      mapped.barcodeHeight = typeof obj.barcodeHeight === 'number' ? obj.barcodeHeight : parseFloat(obj.barcodeHeight) || 10;
-                                      mapped.color = '#000000';
-                                      mapped.barcodeTextColor = '#000000';
-                                    } else if (obj.type === 'qrcode') {
-                                      mapped.qrErrorCorrection = 'M';
-                                      mapped.color = '#000000';
-                                    } else if (obj.type === 'shape') {
-                                      mapped.shapeType = obj.shapeType || 'rect';
-                                      mapped.shapeStrokeWidth = typeof obj.shapeStrokeWidth === 'number' ? obj.shapeStrokeWidth : parseInt(obj.shapeStrokeWidth) || 1;
-                                      mapped.shapeStrokeColor = '#000000';
-                                      mapped.shapeStrokeStyle = obj.shapeStrokeStyle || 'solid';
-                                      mapped.shapeFillColor = 'transparent';
-                                    }
-
-                                    return mapped;
-                                  });
+                                  // Ánh xạ + làm sạch (giữ màu AI nhận diện, bỏ phần tử hỏng/loại lạ): utils/aiObjects.ts
+                                  const mappedObjects = mapAiObjects(result.objects, `ai-obj-${Date.now()}`);
+                                  if (mappedObjects.length === 0) {
+                                    throw new Error(t("Không nhận được danh sách đối tượng hợp lệ từ AI."));
+                                  }
 
                                   setObjectsWithHistory(mappedObjects);
                                   alert(t("✓ Nhận diện thành công!\n\nAI Gemini đã phân tích ảnh nhãn và khôi phục thành công {length} đối tượng thiết kế trực tiếp lên bàn thiết kế.\n\nHệ thống sẽ tự động chuyển sang tab THIẾT KẾ TEM để bạn chỉnh sửa chi tiết!", { length: mappedObjects.length }));
@@ -6429,7 +6309,7 @@ export default function App() {
                     >
                       <FileSpreadsheet className="w-4.5 h-4.5 text-emerald-600 shrink-0" />
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className="font-extrabold text-emerald-800 uppercase tracking-wider group-hover:text-emerald-950 transition-colors font-sans truncate kl-t-step">
+                        <span className="font-extrabold text-emerald-800 uppercase tracking-wide leading-tight group-hover:text-emerald-950 transition-colors font-sans kl-t-section">
                           {t("LIÊN KẾT FILE DỮ LIỆU")}</span>
                         <span className="text-emerald-650 font-bold select-none leading-none mt-0.5 w-max kl-t-note">
                           {t("In hàng loạt (Lựa chọn)")}</span>
@@ -6649,7 +6529,8 @@ export default function App() {
               {/* Collapsed/Expanded Content */}
               {isPrintExpanded && (
                 <div className="mx-3 mb-3 p-4 space-y-3.5 bg-white border border-gray-200 rounded-xl shadow-sm animate-fadeIn">
-                  <div className="space-y-2 pb-1.5">
+                  <QuickEntry objects={objects} onFocusField={handleQuickFocus} onChangeField={handleQuickChange} onBlurField={handleQuickBlur} />
+                  <div className="space-y-2 pb-1.5 pt-2.5 border-t border-slate-200/80">
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="block font-black text-slate-500 uppercase tracking-wider select-none kl-t-group">
                         {t("CHẾ ĐỘ SỐ LƯỢNG IN")}</label>

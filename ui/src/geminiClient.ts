@@ -55,7 +55,7 @@ CÁC PHẦN TỬ VÀ THÔNG SỐ:
    - color: Mã màu HEX thực tế phân tích trực tiếp từ ảnh chụp phần tử (ví dụ: '#EF4444' cho màu đỏ của tiêu đề, '#2563EB' cho màu xanh dương, '#16A34A' cho màu xanh lá, '#000000' cho màu đen). BẮT BUỘC nhìn kỹ màu chữ để trả về đúng màu, không được mặc định trả về màu đen.
 2. "barcode" (Mã vạch):
    - content: Giá trị mã vạch (ví dụ: "SP-2026-A1").
-   - barcodeFormat: "CODE128", "EAN13", hoặc "CODE39".
+   - barcodeFormat: "CODE128" (mặc định nếu không chắc), "EAN13", "CODE39", "EAN8", "UPCA", "ITF14" hoặc "CODABAR".
    - displayValue: Luôn để true.
    - color: Mã màu HEX của các sọc mã vạch được phân tích từ hình ảnh thật.
 3. "shape" (Đường kẻ, hình khối):
@@ -128,7 +128,7 @@ CÁC PHẦN TỬ VÀ THÔNG SỐ:
             },
             barcodeFormat: {
               type: "STRING",
-              enum: ["CODE128", "EAN13", "CODE39", "UPCA", "ITF", "MSI"],
+              enum: ["CODE128", "EAN13", "CODE39", "EAN8", "UPCA", "ITF14", "CODABAR"],
               description: "Định dạng mã vạch (chỉ dùng cho barcode)"
             },
             displayValue: {

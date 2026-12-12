@@ -222,6 +222,22 @@ export function PropertiesPanel({
                 </div>
               )}
             </div>
+            {selectedObject.excelColumn && (
+              <label className="flex items-start gap-1.5 cursor-pointer select-none pt-0.5" htmlFor="hide-when-empty">
+                <input
+                  id="hide-when-empty"
+                  data-testid="hide-when-empty"
+                  type="checkbox"
+                  checked={selectedObject.hideWhenEmpty === true}
+                  onChange={(e) => handleAttributeChange("hideWhenEmpty", e.target.checked ? true : undefined)}
+                  className="rounded border-gray-300 text-kiot-cyan focus:ring-kiot-cyan h-3 w-3 mt-0.5 cursor-pointer"
+                />
+                <span className="text-slate-700 font-bold leading-snug kl-t-label">
+                  {t("Ẩn khi ô trống")}{" "}
+                  <span className="text-slate-400 font-normal italic kl-t-note">{t("(không in nếu ô Excel của dòng đó trống)")}</span>
+                </span>
+              </label>
+            )}
           </div>
         </div>
       );
@@ -674,6 +690,29 @@ export function PropertiesPanel({
                         <span className="text-slate-400 font-normal italic kl-t-note">{t("(Lấy giờ computer)")}</span>
                       </label>
                     </div>
+
+                    {/* Cộng/trừ ngày (hạn dùng, ngày hôm qua...) chỉ áp dụng với giờ hệ thống */}
+                    {selectedObject.useSystemTime && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500 kl-t-label" title={t("Ví dụ: 30 = hạn dùng sau 30 ngày, -1 = hôm qua")}>{t("Cộng/trừ ngày:")}</span>
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            step={1}
+                            min={-3650}
+                            max={3650}
+                            data-testid="datetime-offset-days"
+                            value={selectedObject.datetimeOffsetDays ?? 0}
+                            onChange={(e) => {
+                              const n = parseInt(e.target.value, 10);
+                              handleAttributeChange("datetimeOffsetDays", Number.isFinite(n) && n !== 0 ? Math.max(-3650, Math.min(3650, n)) : undefined);
+                            }}
+                            className="w-20 px-2 py-0.5 border border-gray-200 rounded focus:border-kiot-cyan focus:outline-none bg-white text-slate-700 font-mono font-bold text-right kl-t-value"
+                          />
+                          <span className="text-slate-500 kl-t-note">{t("ngày")}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -1413,9 +1452,17 @@ export function PropertiesPanel({
                   >
                     <option value="CODE128">
                       {t("CODE128 (Chữ & số - Khuyên dùng)")}</option>
-                    <option value="EAN13">
-                      {t("EAN-13 (13 chữ số - Châu Âu/VN)")}</option>
-                    <option value="CODE39">{t("CODE39 (Chữ & số cơ bản)")}</option>
+                    <optgroup label={t("Hàng hóa bán lẻ (chỉ số)")}>
+                      <option value="EAN13">
+                        {t("EAN-13 (13 chữ số - Châu Âu/VN)")}</option>
+                      <option value="EAN8">{t("EAN-8 (8 chữ số - hàng nhỏ)")}</option>
+                      <option value="UPCA">{t("UPC-A (12 chữ số - Mỹ/Canada)")}</option>
+                      <option value="ITF14">{t("ITF-14 (14 chữ số - thùng/carton)")}</option>
+                    </optgroup>
+                    <optgroup label={t("Khác")}>
+                      <option value="CODE39">{t("CODE39 (Chữ & số cơ bản)")}</option>
+                      <option value="CODABAR">{t("CODABAR (Số, thư viện/ngân hàng máu)")}</option>
+                    </optgroup>
                   </select>
                   <ChevronDown className="absolute right-2 top-2  w-3.5 h-3.5 text-gray-400 pointer-events-none" />
                 </div>
