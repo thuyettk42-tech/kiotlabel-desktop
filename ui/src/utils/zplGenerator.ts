@@ -12,6 +12,13 @@ import { MonoBitmap, bitmapToZplGfa, isDarkColor } from './printerBitmap';
 const zplEscape = (v: string) =>
   String(v ?? '').replace(/_/g, '_5F').replace(/\^/g, '_5E').replace(/~/g, '_7E');
 
+/** Chữ trong khối ^FB: xuống dòng (ô Excel nhiều dòng) đổi thành \& (ngắt dòng của ZPL), ký tự điều khiển khác bỏ. */
+export const zplTextField = (v: string) =>
+  zplEscape(v).replace(/\r\n|\r|\n/g, '\\&').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '');
+
+/** Dữ liệu mã vạch/QR: một dòng, bỏ ký tự điều khiển. */
+export const zplDataField = (v: string) => zplEscape(v).replace(/[\x00-\x1f\x7f]/g, '');
+
 interface ZPLConfig {
   dpi: number;         // Usually 203 or 300
   labelWidthMm: number;
@@ -89,12 +96,12 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
         zpl += `^A0N,${fontSizeDots},${fontSizeDots}\n`;
         
         // Define block size and wrapping ^FB
-        zpl += `^FB${w},5,0,${alignChar},0\n`;
+        zpl += `^FB${Math.max(1, Math.round(w))},5,0,${alignChar},0\n`;
         
         const textVal = formatLabelText(obj);
         const fullText = `${obj.prefixText || ""}${textVal}${obj.suffixText || ""}`;
         
-        zpl += `^FH\n^FD${zplEscape(fullText)}^FS\n`;
+        zpl += `^FH\n^FD${zplTextField(fullText)}^FS\n`;
         break;
       }
 
@@ -116,7 +123,7 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
           zpl += `^BCN,${barHeight},${showText},N,N\n`;
         }
         
-        zpl += `^FH\n^FD${zplEscape(obj.content)}^FS\n`;
+        zpl += `^FH\n^FD${zplDataField(obj.content)}^FS\n`;
         break;
       }
 
@@ -126,7 +133,7 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
         
         zpl += `^FO${posX},${posY}\n`;
         zpl += `^BQN,2,${qrSize}\n`;
-        zpl += `^FH\n^FD${obj.qrErrorCorrection || 'Q'}A,${zplEscape(obj.content)}^FS\n`;
+        zpl += `^FH\n^FD${obj.qrErrorCorrection || 'Q'}A,${zplDataField(obj.content)}^FS\n`;
         break;
       }
 

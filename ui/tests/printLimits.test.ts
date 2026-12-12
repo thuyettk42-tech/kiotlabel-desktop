@@ -81,3 +81,40 @@ test('mọi dòng SL = 0: không có tem nào và có cảnh báo', () => {
   assert.equal(r.skippedRows, 2);
   assert.ok(r.warning && r.warning.length > 0);
 });
+
+import { parseQuantity } from '../src/utils/printLimits.ts';
+
+test('parseQuantity: đọc đúng "1.000", "1,000", "1,5", "2.5", chữ rỗng và hỏng', () => {
+  assert.equal(parseQuantity('1.000'), 1000);
+  assert.equal(parseQuantity('1,000'), 1000);
+  assert.equal(parseQuantity('12.345.678'), 12345678);
+  assert.equal(parseQuantity('1,5'), 1.5);
+  assert.equal(parseQuantity('2.5'), 2.5);
+  assert.equal(parseQuantity(' 7 '), 7);
+  assert.equal(parseQuantity(3), 3);
+  assert.ok(Number.isNaN(parseQuantity('')));
+  assert.ok(Number.isNaN(parseQuantity(null)));
+  assert.ok(Number.isNaN(parseQuantity('abc')));
+});
+
+test('số lượng vượt hạn mức bị cắt nhưng có cảnh báo (cột Excel và số bản cố định)', () => {
+  const a = buildPrintManifest({ excelData: [{ sl: '9999' }], mode: 'excel_column', column: 'sl', copies: 1, limit: 5000 });
+  assert.equal(a.manifest.filter((x) => x === 0).length, 5000);
+  assert.match(a.warning ?? '', /1 dòng/);
+  const b = buildPrintManifest({ excelData: [{ x: 1 }], mode: 'constant', copies: 6000, limit: 5000 });
+  assert.equal(b.manifest.length, 5000);
+  assert.ok(b.warning);
+});
+
+test('số bản cố định NaN/rỗng/lẻ không làm mất tem: NaN và 0 thành 1, 2.7 thành 2', () => {
+  const rows1 = [{ x: 1 }, { x: 2 }];
+  assert.equal(buildPrintManifest({ excelData: rows1, mode: 'constant', copies: NaN }).manifest.length, 2);
+  assert.equal(buildPrintManifest({ excelData: rows1, mode: 'constant', copies: 0 }).manifest.length, 2);
+  assert.equal(buildPrintManifest({ excelData: rows1, mode: 'constant', copies: 2.7 }).manifest.length, 4);
+});
+
+test('ô chữ "1.000" trong cột số lượng là 1000 tem, "1,5" là 1 tem', () => {
+  const r = buildPrintManifest({ excelData: [{ sl: '1.000' }, { sl: '1,5' }], mode: 'excel_column', column: 'sl', copies: 1, limit: 5000 });
+  assert.equal(r.manifest.filter((x) => x === 0).length, 1000);
+  assert.equal(r.manifest.filter((x) => x === 1).length, 1);
+});

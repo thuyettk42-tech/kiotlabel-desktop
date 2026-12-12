@@ -78,3 +78,12 @@ test('chữ tiếng Việt có dấu được dựng thành ảnh khi in bằng 
   assert.equal(needsRaster({ id: 'c', type: 'text', x: 0, y: 0, width: 20, height: 5, content: 'ABC 123 - OK' } as any), false);
   assert.equal(needsRaster({ id: 'd', type: 'barcode', x: 0, y: 0, width: 20, height: 8, content: '8930000000001' } as any), false);
 });
+
+test('Xprinter XP-DT108B/DT426B và Zebra ZE500 không bị nhận nhầm là Godex (EZPL)', () => {
+  assert.equal(profileOf({ name: 'XP-DT108B' }).mode, 'tspl');
+  assert.equal(profileOf({ name: 'Xprinter XP-DT426B' }).mode, 'tspl');
+  assert.equal(profileOf({ name: 'Zebra ZE500' }).mode, 'zpl');
+  // Godex thật vẫn đúng
+  assert.equal(profileOf({ name: 'Godex DT200' }).mode, 'sheet');
+  assert.equal(profileOf({ name: 'Godex RT700' }).mode, 'sheet');
+});

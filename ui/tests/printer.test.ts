@@ -153,3 +153,22 @@ test('TSPL: xuống dòng/ký tự điều khiển trong dữ liệu không tác
   assert.equal(lines.filter((l) => /^(SOUND|CLS)\b/.test(l)).length, 1, 'chỉ còn lệnh CLS hợp lệ do bộ sinh tự thêm');
   assert.ok(!out.includes('\u0000'));
 });
+
+import { zplTextField, zplDataField } from '../src/utils/zplGenerator.ts';
+import { rollMargins } from '../src/utils/rollMargins.ts';
+
+test('ZPL: xuống dòng trong ô Excel thành \\& của ^FB, mã vạch/QR một dòng, ^ ~ _ được thoát', () => {
+  assert.equal(zplTextField('Dòng 1\nDòng 2\r\nDòng 3'), 'Dòng 1\\&Dòng 2\\&Dòng 3');
+  assert.equal(zplTextField('a^b~c_d'), 'a_5Eb_7Ec_5Fd');
+  assert.equal(zplDataField('AB\nC\x00D'), 'ABCD');
+});
+
+test('TSPL: ký tự vùng riêng U+E000..U+E1FF (dấu BITMAP nội bộ) trong dữ liệu người dùng bị bỏ', () => {
+  assert.equal(tsplEscape('ABCD'), 'ABCD');
+});
+
+test('rollMargins: giá trị null/NaN/âm bị bỏ qua, dùng mặc định', () => {
+  assert.deepEqual(rollMargins({ rollSideMargin: NaN as unknown as number }), { left: 1, right: 1 });
+  assert.deepEqual(rollMargins({ rollSideMargin: -3, rollMarginRight: null as unknown as number }), { left: 1, right: 1 });
+  assert.deepEqual(rollMargins({ rollSideMargin: 2, rollMarginRight: 0 }), { left: 2, right: 0 });
+});

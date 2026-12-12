@@ -358,7 +358,7 @@ function drawBarcodeObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
   const color = parseColor(obj.color || '#000000');
   const showAbove = !!obj.barcodeShowTextAbove;
   const showBelow = obj.barcodeShowTextBelow ?? obj.displayValue ?? true;
-  const fontPt = obj.barcodeFontSize ?? obj.fontSize ?? 7;
+  const fontPt = obj.barcodeFontSize || 6; // khớp LabelCanvas (`obj.barcodeFontSize || 6`)
   const textSize = fontPt * PT_TO_MM;
   const margin = obj.barcodeTextMargin !== undefined ? obj.barcodeTextMargin : 0.5;
   const textBlock = textSize * LINE_HEIGHT + margin;
@@ -376,7 +376,9 @@ function drawBarcodeObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
     const baseline = (lineH - (asc + desc)) / 2 + asc;
     const w = ctx.measure.width(text, font, textSize);
     const pad = 2 * CSS_PX_MM; // px-0.5
-    const x = textAlign === 'center' ? -w / 2 : textAlign === 'right' ? W / 2 - pad - w : -W / 2 + pad;
+    // Chữ dài hơn khung (whitespace-nowrap): trình duyệt luôn neo ở mép trái bất kể canh giữa/phải, nên PDF cũng vậy
+    const fits = w <= W - 2 * pad;
+    const x = !fits ? -W / 2 + pad : textAlign === 'center' ? -w / 2 : textAlign === 'right' ? W / 2 - pad - w : -W / 2 + pad;
     if (!textColor.none) drawTextRun(page, ctx.fonts.get(font), text, { x, y: H / 2 - (vTop + baseline), size: textSize, color: textColor.color, opacity: op(textColor.alpha) });
   };
 
@@ -500,8 +502,10 @@ async function drawBackground(page: PDFPage, x: number, yTop: number, w: number,
     // Kích thước tự nhiên: 1 px CSS = 1/96 inch; căn giữa; "repeat" lát gạch bắt đầu từ ô ở giữa
     const tw = img.width * CSS_PX_MM;
     const th = img.height * CSS_PX_MM;
-    if (size === 'auto') {
-      page.drawImage(img, { x: x + (w - tw) / 2, y: yTop - h + (h - th) / 2, width: tw, height: th, opacity: op(opacity) });
+    // Lát gạch quá dày (ảnh rất nhỏ so với khung) sinh hàng chục nghìn lệnh vẽ mỗi tem: quá 2500 ô thì chỉ vẽ một ảnh ở giữa
+    const tooManyTiles = !(tw > 0 && th > 0) || (w / tw + 2) * (h / th + 2) > 2500;
+    if (size === 'auto' || tooManyTiles) {
+      if (tw > 0 && th > 0) page.drawImage(img, { x: x + (w - tw) / 2, y: yTop - h + (h - th) / 2, width: tw, height: th, opacity: op(opacity) });
     } else {
       const sx = ((((w - tw) / 2) % tw) + tw) % tw - tw;
       const sy = ((((h - th) / 2) % th) + th) % th - th;

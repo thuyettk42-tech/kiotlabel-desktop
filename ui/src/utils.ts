@@ -266,7 +266,8 @@ export function clampNumber(v: number, min: number, max: number, fallback: numbe
 export function estimateBarcodeModules(format: string | undefined, content: string): number {
   const len = Math.max(1, (content || '').length);
   if (format === 'EAN13') return 95;
-  if (format === 'CODE39') return (len + 2) * 13 - 1; // mỗi ký tự 13 module (tỉ lệ rộng:hẹp 2:1) kể cả khoảng trống
+  // Mỗi ký tự CODE39 = 6 vạch/khoảng hẹp + 3 rộng + 1 khoảng nối: với tỉ lệ rộng:hẹp 3:1 (TSPL ép wide = 3 x narrow, ZPL ^BY mặc định 3.0) là 16 module
+  if (format === 'CODE39') return (len + 2) * 16 - 1;
   return (len + 2) * 11 + 13; // CODE128: start + dữ liệu + checksum + stop (ước lượng thận trọng, chưa tính nén bộ C)
 }
 
@@ -295,6 +296,58 @@ export function qrCellDots(obj: LabelObject, widthDots: number): number {
  */
 const VALID_OBJECT_TYPES = ['text', 'barcode', 'qrcode', 'image', 'shape'];
 const OBJECT_DEFAULTS: Record<string, number> = { x: 0, y: 0, width: 20, height: 10 };
+/**
+ * Bản offline (desktop) không được tự gọi ra Internet: ảnh trỏ tới http(s) trong tệp .kvl hoặc mẫu bị bỏ
+ * (ảnh nhúng dạng data: vẫn giữ). Trả về danh sách mới, không sửa danh sách gốc.
+ */
+export const isRemoteUrl = (v: unknown): boolean => typeof v === "string" && /^\s*(https?:)?\/\//i.test(v);
+
+export function dropRemoteImages(list: LabelObject[]): LabelObject[] {
+  return list.map((o) => (o.type === "image" && isRemoteUrl(o.content) ? { ...o, content: "" } : o));
+}
+
+/**
+ * Hệ tọa độ của danh sách đối tượng: "center" = x,y tính từ TÂM tem (hiện hành), "topleft" = từ góc trên trái (tệp rất cũ).
+ * - Có BẤT KỲ đối tượng nào mang cờ isCenterRelative thì cả danh sách là "center" (thiết kế lưu bởi bản cũ chỉ gắn cờ
+ *   cho đối tượng đến từ mẫu, còn đối tượng người dùng thêm/mặc định thì thiếu cờ dù đã là tọa độ tâm).
+ * - Không có cờ nào: so xem cách hiểu nào làm nhiều đối tượng nằm TRONG khổ tem hơn; hòa thì chọn "center".
+ */
+export function detectCoordinateMode(objs: LabelObject[], labelW: number, labelH: number): "center" | "topleft" {
+  if (objs.some((o) => o.isCenterRelative === true)) return "center";
+  const tol = 1; // mm
+  let center = 0;
+  let topleft = 0;
+  for (const o of objs) {
+    const w = Number(o.width) || 0;
+    const h = Number(o.height) || 0;
+    if (o.x >= -labelW / 2 - tol && o.y >= -labelH / 2 - tol && o.x + w <= labelW / 2 + tol && o.y + h <= labelH / 2 + tol) center++;
+    if (o.x >= -tol && o.y >= -tol && o.x + w <= labelW + tol && o.y + h <= labelH + tol) topleft++;
+  }
+  return topleft > center ? "topleft" : "center";
+}
+
+/** Đưa danh sách đối tượng về tọa độ tâm (chỉ đổi khi phát hiện là tọa độ góc trên trái) và gắn cờ isCenterRelative cho tất cả. */
+export function normalizeToCenterRelative(objs: LabelObject[], labelW: number, labelH: number): LabelObject[] {
+  const mode = detectCoordinateMode(objs, labelW, labelH);
+  return objs.map((obj) => {
+    const x = mode === "topleft" ? Math.round((obj.x - labelW / 2) * 10) / 10 : obj.x;
+    const y = mode === "topleft" ? Math.round((obj.y - labelH / 2) * 10) / 10 : obj.y;
+    return {
+      ...obj,
+      x,
+      y,
+      isCenterRelative: true,
+      textFlowOrigin: obj.textFlowOrigin || "center",
+      textAlign: obj.type === "text" ? (obj.textAlign || "center") : obj.textAlign,
+    };
+  });
+}
+
+/** Gắn cờ isCenterRelative cho mọi đối tượng trước khi lưu/xuất, để mở lại không bị đổi tọa độ lần nữa. */
+export function markCenterRelative(objs: LabelObject[]): LabelObject[] {
+  return objs.map((o) => (o.isCenterRelative === true ? o : { ...o, isCenterRelative: true }));
+}
+
 export function sanitizeObjects(list: unknown): LabelObject[] {
   if (!Array.isArray(list)) return [];
   const out: LabelObject[] = [];

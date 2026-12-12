@@ -80,3 +80,33 @@ export function readTableFile(XLSX: any, bytes: Uint8Array, fileName: string) {
   }
   return XLSX.read(bytes, { type: 'array', cellDates: true, cellNF: true });
 }
+
+
+/**
+ * Chuyển mảng dòng thô (dòng 1 là tiêu đề) thành tên cột + các dòng dữ liệu.
+ * - Ô tiêu đề trống bị bỏ NHƯNG cột sau vẫn đọc đúng ô của mình (giữ chỉ số cột gốc).
+ * - Tiêu đề trùng tên được đánh số "Tên (2)", "Tên (3)" để không ghi đè nhau.
+ * - Dòng trống hoàn toàn bị bỏ qua.
+ */
+export function tableToRows(rawData: unknown[][]): { headers: string[]; items: Record<string, string>[] } {
+  const cols: { name: string; idx: number }[] = [];
+  const used = new Set<string>();
+  const head = Array.isArray(rawData[0]) ? rawData[0] : [];
+  head.forEach((h, idx) => {
+    const base = (h === null || h === undefined ? '' : String(h)).trim();
+    if (base === '') return;
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = base + ' (' + n + ')';
+    used.add(name);
+    cols.push({ name, idx });
+  });
+  const items: Record<string, string>[] = [];
+  for (let i = 1; i < rawData.length; i++) {
+    const row = rawData[i];
+    if (!Array.isArray(row) || row.length === 0 || row.every((cell) => cell === null || cell === undefined || cell === '')) continue;
+    const item: Record<string, string> = {};
+    for (const c of cols) item[c.name] = row[c.idx] !== undefined && row[c.idx] !== null ? String(row[c.idx]) : '';
+    items.push(item);
+  }
+  return { headers: cols.map((c) => c.name), items };
+}

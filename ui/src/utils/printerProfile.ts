@@ -63,7 +63,9 @@ export function profileOf(p: PrinterFacts): PrinterProfile {
 
   // 2. Máy in tem dùng ngôn ngữ KHÁC (EPL, EZPL, DPL, PPLA/B, SBPL...): không gửi ZPL/TSPL, vẽ trang qua driver
   if (has(text, /\(epl\)|\bepl2?\b/)) return sheet(t("Máy in tem dùng ngôn ngữ EPL (không phải ZPL/TSPL): vẽ trang qua driver."));
-  if (has(text, /godex|\bez-?\d|\bg500|\bg530|\brt\d{3}|\bdt\d{3}|\bze\d{3}/)) return sheet(t("Máy in tem Godex (ngôn ngữ EZPL): vẽ trang qua driver; nếu máy đã bật chế độ ZPL thì chọn \"Lệnh ZPL\" một lần."), true, 'zpl');
+  // Hãng khác có tên chứa "dt108b"/"ze500": "xp-dt108b" (Xprinter) và "zebra ze500" không phải Godex
+  const notGodex = has(text, /zebra|zdesigner|xprinter|\bxp-?[a-z0-9]|gprinter|\bgp-?\d|hprt|\btsc\b|\bttp-?\d/);
+  if (!notGodex && has(text, /godex|\bez-?\d|\bg500|\bg530|\brt\d{3}|\bdt\d{3}|\bze\d{3}/)) return sheet(t("Máy in tem Godex (ngôn ngữ EZPL): vẽ trang qua driver; nếu máy đã bật chế độ ZPL thì chọn \"Lệnh ZPL\" một lần."), true, 'zpl');
   if (has(text, /argox|datamax|\bsato\b|honeywell|intermec|brother ql|brother pt|\bdymo\b|labelwriter|\bcab\b|primera|epson tm-c|epson colorworks/)) return sheet(t("Máy in tem hãng khác (ngôn ngữ riêng): vẽ trang qua driver."));
 
   // 3. Máy in hóa đơn (ESC/POS), máy in kim (ESC/P): vẽ trang qua driver
@@ -77,7 +79,7 @@ export function profileOf(p: PrinterFacts): PrinterProfile {
   if (has(text, /\btsc\b|\bttp-?\d|\bte\d{3}\b|\bde\d{3}\b|\bda\d{3}\b|\bdh\d{3}\b|\bmh\d{3}\b|\bmb\d{3}\b|\balpha-?\d|\bttp\b|\btdp-?\d|\btc\d{3}\b|\bt\d{3}\b.*tsc/)) {
     return { mode: 'tspl', dpi, confidence: 'high', reason: t("Máy in tem TSC/TSPL: gửi lệnh TSPL."), labelCapable: true, language: 'tspl' };
   }
-  if (has(text, /xprinter|\bxp-?(\d{3}b|3\d{2}|4\d{2}|d\d{3}|t\d{3})|gprinter|\bgp-?(1\d{3}|2\d{3}|3\d{3})|hprt|\bht\d{3}|idprt|\bsp-?[a-z]\d{3}|munbyn|\bnetum|\bdeli ?(dl|label)|\bhoin|\bsnbc|\bposcom|\bzjiang|\bjadens|\bshiny|label printer|máy in tem|may in tem|barcode printer|bar ?code/)) {
+  if (has(text, /xprinter|\bxp-?(\d{3}b|3\d{2}|4\d{2}|d\d{3}|dt\d{3}|t\d{3})|gprinter|\bgp-?(1\d{3}|2\d{3}|3\d{3})|hprt|\bht\d{3}|idprt|\bsp-?[a-z]\d{3}|munbyn|\bnetum|\bdeli ?(dl|label)|\bhoin|\bsnbc|\bposcom|\bzjiang|\bjadens|\bshiny|label printer|máy in tem|may in tem|barcode printer|bar ?code/)) {
     return { mode: 'tspl', dpi, confidence: 'medium', reason: t("Máy in tem phổ biến (thường nhận TSPL): gửi lệnh TSPL; nếu tem in sai, đổi sang ZPL hoặc vẽ trang một lần."), labelCapable: true, language: 'tspl' };
   }
 

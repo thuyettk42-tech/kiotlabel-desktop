@@ -87,7 +87,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               </svg>
             </div>
 
-            <h1 className="text-xl font-black text-slate-800 mb-2">{t("Đã xảy ra lỗi hệ thống")}</h1>
+            <h1 className="kl-t-step font-black text-slate-800 mb-2">{t("Đã xảy ra lỗi hệ thống")}</h1>
             <p className="text-slate-500 leading-relaxed mb-6 kl-t-group">
               {t("Không thể tải giao diện KiotLabel do một lỗi phát sinh bất ngờ. Lỗi này có thể xảy ra do xung đột dữ liệu cũ hoặc trình duyệt offline bị gián hạn.")}</p>
 

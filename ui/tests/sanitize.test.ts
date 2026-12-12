@@ -45,3 +45,56 @@ test('sanitizeObjects: loại lạ bị bỏ, id trùng được đổi, không 
   for (const o of r) for (const k of ['x', 'y', 'width', 'height'] as const) assert.ok(Number.isFinite(o[k]), `${o.id}.${k}`);
   assert.equal(r[2].width, 5);
 });
+
+import { dropRemoteImages } from '../src/utils.ts';
+
+test('dropRemoteImages: bỏ ảnh trỏ tới http(s) cho bản offline, giữ ảnh nhúng data:', () => {
+  const list = sanitizeObjects([
+    { id: 'a', type: 'image', content: 'https://example.com/a.png' },
+    { id: 'b', type: 'image', content: 'data:image/png;base64,AAAA' },
+    { id: 'c', type: 'image', content: '//cdn.example.com/x.png' },
+    { id: 'd', type: 'text', content: 'https://không-phải-ảnh' },
+  ]);
+  const r = dropRemoteImages(list);
+  assert.equal(r[0].content, '');
+  assert.equal(r[1].content, 'data:image/png;base64,AAAA');
+  assert.equal(r[2].content, '');
+  assert.equal(r[3].content, 'https://không-phải-ảnh'); // chữ thường giữ nguyên
+  assert.equal(list[0].content, 'https://example.com/a.png'); // không sửa danh sách gốc
+});
+
+import { detectCoordinateMode, normalizeToCenterRelative, markCenterRelative } from '../src/utils.ts';
+
+const O = (o: Record<string, unknown>) => sanitizeObjects([{ type: 'text', content: 'x', ...o }])[0];
+
+test('tọa độ tâm: thiết kế mặc định/đối tượng người dùng thêm (không có cờ) KHÔNG bị dịch thêm nửa khổ tem khi mở lại', () => {
+  // khổ 65x45: x,y là góc trên trái so với TÂM
+  const objs = [O({ id: 'a', x: 0, y: -16, width: 59, height: 5 }), O({ id: 'b', type: 'barcode', x: -29.5, y: -11.5, width: 38, height: 18 }), O({ id: 'c', type: 'qrcode', x: 11.5, y: -11.5, width: 18, height: 18 })];
+  assert.equal(detectCoordinateMode(objs, 65, 45), 'center');
+  const r = normalizeToCenterRelative(objs, 65, 45);
+  assert.deepEqual(r.map((o) => [o.x, o.y]), [[0, -16], [-29.5, -11.5], [11.5, -11.5]]);
+  assert.ok(r.every((o) => o.isCenterRelative === true));
+  // mở lại lần hai (đã có cờ) vẫn y nguyên
+  assert.deepEqual(normalizeToCenterRelative(r, 65, 45).map((o) => [o.x, o.y]), [[0, -16], [-29.5, -11.5], [11.5, -11.5]]);
+});
+
+test('tọa độ tâm: danh sách lẫn đối tượng có cờ và không cờ (thiết kế lưu bởi bản cũ) vẫn là tọa độ tâm', () => {
+  const objs = [O({ id: 'a', x: -20, y: -10, width: 10, height: 5, isCenterRelative: true }), O({ id: 'b', x: 5, y: 8, width: 10, height: 5 })];
+  assert.equal(detectCoordinateMode(objs, 65, 45), 'center');
+  assert.deepEqual(normalizeToCenterRelative(objs, 65, 45).map((o) => [o.x, o.y]), [[-20, -10], [5, 8]]);
+});
+
+test('tọa độ góc trên trái (tệp rất cũ, không cờ): đổi về tọa độ tâm đúng một lần', () => {
+  const objs = [O({ id: 'a', x: 3, y: 2, width: 59, height: 5 }), O({ id: 'b', x: 3, y: 10, width: 30, height: 20 })];
+  assert.equal(detectCoordinateMode(objs, 65, 45), 'topleft');
+  const r = normalizeToCenterRelative(objs, 65, 45);
+  assert.deepEqual(r.map((o) => [o.x, o.y]), [[-29.5, -20.5], [-29.5, -12.5]]);
+  assert.deepEqual(normalizeToCenterRelative(r, 65, 45).map((o) => [o.x, o.y]), [[-29.5, -20.5], [-29.5, -12.5]]);
+});
+
+test('markCenterRelative gắn cờ cho mọi đối tượng và không sửa danh sách gốc', () => {
+  const src = [O({ id: 'a' }), O({ id: 'b', isCenterRelative: true })];
+  const r = markCenterRelative(src);
+  assert.ok(r.every((o) => o.isCenterRelative === true));
+  assert.equal(src[0].isCenterRelative, undefined);
+});

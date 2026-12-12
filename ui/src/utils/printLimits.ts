@@ -23,6 +23,19 @@ export interface PrintManifest {
 const fmt = (n: number) => n.toLocaleString('vi-VN');
 
 /**
+ * Đọc số lượng từ ô chữ: "1.000" (kiểu Việt, chấm ngăn nghìn) = 1000, "1,000" = 1000, "1,5" = 1.5, "2.5" = 2.5.
+ * Trả NaN nếu không đọc được.
+ */
+export function parseQuantity(raw: unknown): number {
+  const s = String(raw ?? '').trim();
+  if (s === '') return NaN;
+  if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) return parseFloat(s.replace(/\./g, ''));
+  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return parseFloat(s.replace(/,/g, ''));
+  if (/^[+-]?\d+,\d+$/.test(s)) return parseFloat(s.replace(',', '.'));
+  return parseFloat(s);
+}
+
+/**
  * Tạo danh sách tem sẽ in từ dữ liệu Excel, dừng ở `limit` tem để không treo trình duyệt.
  * - `excel_column` + cột số lượng: mỗi dòng in đúng số bản trong cột (rỗng/không hợp lệ/âm thì 1 bản; bằng 0 thì BỎ QUA dòng đó).
  * - `excel_column` không chọn cột: mỗi dòng 1 bản.
@@ -45,22 +58,27 @@ export function buildPrintManifest(opts: {
   let stopAt: number | null = null;
   let total = 0;
   let skippedRows = 0;
+  let clampedRows = 0;
 
   const rowQty = (idx: number): number => {
     if (opts.mode === 'excel_column' && opts.column) {
       const rawVal = excelData[idx][opts.column];
       if (rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== '') {
-        const parsed = parseFloat(String(rawVal).trim().replace(/,/g, ''));
-        if (!isNaN(parsed)) {
+        const parsed = parseQuantity(rawVal);
+        if (isFinite(parsed)) {
           const whole = Math.floor(parsed);
           if (whole === 0) return 0; // SL = 0: không in dòng này
+          if (whole > limit) clampedRows++;
           return whole < 0 ? 1 : Math.min(whole, limit);
         }
       }
       return 1;
     }
     if (opts.mode === 'excel_column') return 1;
-    return Math.min(Math.max(1, opts.copies), limit);
+    const copies = Math.floor(Number(opts.copies));
+    if (!isFinite(copies) || copies < 1) return 1; // ô trống/NaN: 1 bản (không để lần in im lặng không ra tem)
+    if (copies > limit) clampedRows++;
+    return Math.min(copies, limit);
   };
 
   for (let idx = 0; idx < excelData.length; idx++) {
@@ -78,7 +96,9 @@ export function buildPrintManifest(opts: {
   if (stopAt === null) {
     const warning = manifest.length === 0 && skippedRows > 0
       ? t("Tất cả các dòng trong cột số lượng đều bằng 0, chưa có tem nào để in.")
-      : null;
+      : clampedRows > 0
+        ? t("Có {n} dòng có số lượng lớn hơn hạn mức {v} bản nên mỗi dòng đó chỉ in {v} bản.", { n: clampedRows, v: fmt(limit) })
+        : null;
     return { manifest, warning, hasExceeded: false, skippedRows };
   }
 

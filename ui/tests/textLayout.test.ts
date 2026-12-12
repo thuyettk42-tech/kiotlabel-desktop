@@ -66,3 +66,17 @@ test('đủ chỗ thì không thêm "..."', () => {
   const lines = layoutSegments([seg('aaaa bbbb')], 8, m, 2);
   assert.deepEqual(text(lines), ['aaaa ', 'bbbb']);
 });
+
+test('từ liền rất dài: bẻ đúng và không tính chiều dài kiểu O(n^2) (số lần đo nhỏ)', () => {
+  let calls = 0;
+  const counting: Measurer = { ...m, width: (t, f, s) => { calls++; return m.width(t, f, s); } };
+  const word = 'x'.repeat(5000);
+  const lines = layoutSegments([seg(word)], 4, counting, 3);
+  assert.equal(text(lines).join('').length <= 12, true); // tối đa 3 dòng x 4 ký tự
+  assert.ok(calls < 400, 'số lần đo = ' + calls);
+});
+
+test('bẻ từ dài: ký tự rộng hơn khung vẫn tiến được từng ký tự (tối thiểu 1 ký tự mỗi dòng)', () => {
+  const lines = layoutSegments([seg('abc', 10)], 1, m); // mỗi ký tự rộng 5mm > khung 1mm
+  assert.deepEqual(text(lines), ['a', 'b', 'c']);
+});

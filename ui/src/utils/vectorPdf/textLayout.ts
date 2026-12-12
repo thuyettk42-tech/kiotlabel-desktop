@@ -161,8 +161,15 @@ export function layoutSegments(segs: TextSeg[], maxWidth: number, m: Measurer, m
     // Từ dài hơn cả dòng: bẻ theo ký tự (overflow-wrap: anywhere)
     let rest = t.text;
     while (rest.length > 0) {
-      let cut = rest.length;
-      while (cut > 1 && m.width(rest.slice(0, cut), t.seg.font, size) > maxWidth - used) cut--;
+      // Tìm nhị phân phần đầu dài nhất còn vừa dòng (tối thiểu 1 ký tự); trước đây giảm từng ký tự, chậm O(n^2) với chuỗi liền rất dài
+      const avail = maxWidth - used;
+      let lo = 1;
+      let hi = rest.length;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (m.width(rest.slice(0, mid), t.seg.font, size) <= avail) lo = mid; else hi = mid - 1;
+      }
+      const cut = lo;
       addRun(rest.slice(0, cut), t.seg);
       rest = rest.slice(cut);
       if (rest.length > 0) {

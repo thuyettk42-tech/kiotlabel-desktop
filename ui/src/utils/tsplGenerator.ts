@@ -12,7 +12,7 @@ import { MonoBitmap, Bar, MAX_TSPL_BARS, bitmapToBars, ellipseBitmap, isDarkColo
 // Mỗi lệnh TSPL nằm trên MỘT dòng: xuống dòng và ký tự điều khiển trong dữ liệu (ví dụ ô Excel nhiều dòng) phải bỏ,
 // nếu không phần sau dòng mới bị máy in chạy như một lệnh riêng.
 export const tsplEscape = (v: string) =>
-  String(v ?? '').replace(/[\r\n]+/g, ' ').replace(/[\x00-\x1f\x7f]/g, '').replace(/"/g, '\\["]');
+  String(v ?? '').replace(/[\r\n]+/g, ' ').replace(/[\x00-\x1f\x7f]/g, '').replace(/[\uE000-\uE1FF]/g, '').replace(/"/g, '\\["]');
 
 
 // Các hình chữ nhật BAR của một ảnh/hình; quá nhiều thì bỏ qua để tệp lệnh không phình to

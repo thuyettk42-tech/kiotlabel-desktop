@@ -128,7 +128,7 @@ export function TemplateSelector({ onSelectTemplate }: TemplateSelectorProps) {
                 </div>
               )}
               <span className="font-extrabold tracking-wide uppercase kl-t-group">
-                {activeCategoryObj?.name}
+                {activeCategoryObj ? t(activeCategoryObj.name) : null}
               </span>
             </div>
             

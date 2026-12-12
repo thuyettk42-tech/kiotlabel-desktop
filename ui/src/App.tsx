@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { LabelConfig, LabelObject, ObjectType, SheetLayoutConfig, DesignerTab } from "./types";
-import { resizeImage, safeLocalStorage, sanitizeObjects, sanitizeLabelConfig } from "./utils";
+import { resizeImage, safeLocalStorage, sanitizeObjects, sanitizeLabelConfig, dropRemoteImages, isRemoteUrl, normalizeToCenterRelative, markCenterRelative } from "./utils";
 import { sanitizeSheetConfig, sanitizeExcelColumns, sanitizeExcelData, compactRowsToObjects, sanitizeTab, sanitizeSavedDesigns } from "./utils/sanitizeDesign";
 import { convertToZPL } from "./utils/zplGenerator";
 import { rollMargins } from "./utils/rollMargins";
@@ -22,11 +22,13 @@ import { profileOf, resolveMode, alternativeMode, MODE_LABEL, PrintMode } from "
 const PDF_TARGET = "__pdf__";
 
 // Bản offline (portable, Windows) phát hành ở GitHub Releases của repo kiotlabel-desktop (công khai); liên kết "latest" luôn trỏ bản mới nhất
+/** Tệp bảng tính lớn hơn mức này bị từ chối (tránh treo tab và làm đầy bộ nhớ trình duyệt). */
+const MAX_EXCEL_BYTES = 15 * 1024 * 1024;
 const OFFLINE_DOWNLOAD_URL = "https://github.com/thuyettk42-tech/kiotlabel-desktop/releases/latest/download/KiotLabel.exe";
 import { prepareObjectBitmaps, rasterizeBackground } from "./utils/printerRaster";
 import type { MonoBitmap } from "./utils/printerBitmap";
 import { buildPages, totalLabelCount, type PageSpec } from "./utils/vectorPdf/pages";
-import { readTableFile } from "./utils/tableFile";
+import { readTableFile, tableToRows } from "./utils/tableFile";
 import { LabelCanvas } from "./components/LabelCanvas";
 import { callGeminiClientSide } from "./geminiClient";
 import { isOutsideLabel } from "./utils";
@@ -1450,6 +1452,7 @@ export default function App() {
   // và ghi NGAY khi đóng/ẩn trang để không mất thao tác cuối. Bản ghi luôn dựng từ giá trị mới nhất qua ref.
   const persistWorkspaceRef = useRef<() => void>(() => {});
   const persistPendingRef = useRef(false); // có thay đổi chưa ghi (đang chờ độ trễ)
+  const storageWarnedRef = useRef(false); // đã báo "bộ nhớ đầy" (chỉ báo một lần cho đến khi ghi được lại)
   persistWorkspaceRef.current = () => {
     persistPendingRef.current = false;
     try {
@@ -1467,10 +1470,19 @@ export default function App() {
         printQuantityMode,
         printQuantityColumn
       };
-      safeLocalStorage.setItem("barcode_designer_draft_v1", JSON.stringify(draft));
+      const savedDraft = safeLocalStorage.setItem("barcode_designer_draft_v1", JSON.stringify(draft));
       // Không lưu lịch sử hoàn tác (past/future): nặng nhất và làm đầy hạn mức, làm mẫu đã lưu không ghi được
-      safeLocalStorage.setItem("kiotlabel_tabs_v1", JSON.stringify(tabs.map(({ past: _past, future: _future, ...rest }) => rest)));
+      const savedTabs = safeLocalStorage.setItem("kiotlabel_tabs_v1", JSON.stringify(tabs.map(({ past: _past, future: _future, ...rest }) => rest)));
       safeLocalStorage.setItem("kiotlabel_active_tab_id_v1", activeTabId);
+      if (!savedDraft || !savedTabs) {
+        // Bộ nhớ trình duyệt đầy/bị chặn: báo MỘT lần để người dùng tự lưu ra tệp, không im lặng mất thay đổi
+        if (!storageWarnedRef.current) {
+          storageWarnedRef.current = true;
+          alert(t("Bộ nhớ trình duyệt đã đầy hoặc bị chặn nên thay đổi gần nhất CHƯA được tự động lưu. Hãy lưu thiết kế ra tệp (.kvl) ngay, hoặc xóa bớt mẫu đã lưu / ảnh và tệp Excel lớn."));
+        }
+      } else {
+        storageWarnedRef.current = false;
+      }
     } catch (err) {
       console.warn("Failed to auto-save workspace draft to localStorage:", err);
     }
@@ -1684,6 +1696,10 @@ export default function App() {
   const processExcelBinary = async (dataArrayBuffer: ArrayBuffer, fileName: string, isNewFile: boolean): Promise<boolean> => {
     try {
       const XLSX = await loadXLSX();
+      if (dataArrayBuffer.byteLength > MAX_EXCEL_BYTES) {
+        alert(t("Tệp bảng tính quá lớn (tối đa 15 MB). Hãy chia nhỏ tệp rồi nhập lại."));
+        return false;
+      }
       const data = new Uint8Array(dataArrayBuffer);
       // Tệp .csv/.tsv/.txt được giải mã đúng bảng mã (UTF-8 không BOM, UTF-16, Windows-1258) trước khi đọc
       const workbook = readTableFile(XLSX, data, fileName);
@@ -1697,25 +1713,11 @@ export default function App() {
       }
 
       // Header row (first row of Excel file)
-      const headers = (rawData[0] as any[]).map(h => String(h || "").trim()).filter(h => h !== "");
+      const { headers, items } = tableToRows(rawData as unknown[][]);
       
       if (headers.length === 0) {
         alert(t("Không tìm thấy tiêu đề cột hợp lệ nào ở dòng thứ nhất!"));
         return false;
-      }
-
-      // Mappings items by header
-      const items: any[] = [];
-      for (let i = 1; i < rawData.length; i++) {
-        const row = rawData[i] as any[];
-        if (!row || row.length === 0 || row.every(cell => cell === null || cell === undefined || cell === "")) {
-          continue; // Skip blank lines
-        }
-        const itemObj: any = {};
-        headers.forEach((header, colIdx) => {
-          itemObj[header] = row[colIdx] !== undefined ? String(row[colIdx]) : "";
-        });
-        items.push(itemObj);
       }
 
       if (items.length === 0) {
@@ -1756,23 +1758,13 @@ export default function App() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Convert to base64 for design storage (.kvl mapping retention)
-    const b64Reader = new FileReader();
-    b64Reader.onload = (b64Evt) => {
-      try {
-        const b64Result = b64Evt.target?.result as string;
-        const base64Content = b64Result.split(",")[1] || b64Result;
-        setExcelFileBase64(base64Content);
-      } catch (errB64) {
-        console.error("FileReader base64 error:", errB64);
-      }
-    };
-    b64Reader.readAsDataURL(file);
-
+    // Chỉ lưu base64 (giữ liên kết khi lưu .kvl) khi tệp đọc được; tệp lỗi không được ghi đè bản đang dùng
     const reader = new FileReader();
-    reader.onload = (evt) => {
+    reader.onload = async (evt) => {
       if (evt.target?.result) {
-        processExcelBinary(evt.target.result as ArrayBuffer, file.name, excelUploadMode === 'new');
+        const buf = evt.target.result as ArrayBuffer;
+        const ok = await processExcelBinary(buf, file.name, excelUploadMode === 'new');
+        if (ok) setExcelFileBase64(arrayBufferToBase64(buf));
       }
     };
     reader.readAsArrayBuffer(file);
@@ -2583,8 +2575,10 @@ export default function App() {
   const restoreDesignAndExcel = (parsedData: any): boolean | "cancelled" => {
     if (parsedData && parsedData.labelConfig && parsedData.objects) {
       // Kiểm tra và dựng TOÀN BỘ giá trị trước, rồi mới đổi trạng thái: dữ liệu hỏng không làm nhập dở dang
-      const safeLabel = sanitizeLabelConfig(parsedData.labelConfig);
-      const converted = migrateObjectsToCenterRelative(sanitizeObjects(parsedData.objects), safeLabel.width, safeLabel.height);
+      let safeLabel = sanitizeLabelConfig(parsedData.labelConfig);
+      if (desktop && isRemoteUrl((safeLabel as any).bgImage)) safeLabel = { ...safeLabel, bgImage: undefined } as typeof safeLabel; // bản offline: không gọi ra Internet
+      const sanitized = sanitizeObjects(parsedData.objects);
+      const converted = migrateObjectsToCenterRelative(desktop ? dropRemoteImages(sanitized) : sanitized, safeLabel.width, safeLabel.height);
       const safeSheet = parsedData.sheetConfig ? sanitizeSheetConfig(parsedData.sheetConfig) : null;
       const cols = sanitizeExcelColumns(parsedData.excelColumns);
       const hasExcel = cols.length > 0;
@@ -2596,6 +2590,8 @@ export default function App() {
 
       setLabelConfig(safeLabel);
       setObjects(converted);
+      setPast([]); // thiết kế khác khổ tem khác: lịch sử hoàn tác của thiết kế cũ không còn đúng
+      setFuture([]);
       if (safeSheet) setSheetConfig(safeSheet);
       designBaselineRef.current = JSON.stringify([safeLabel, converted, safeSheet ?? sheetConfig]);
 
@@ -2716,7 +2712,7 @@ export default function App() {
       timestamp: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
       config: labelConfig,
       sheetConfig,
-      objects,
+      objects: markCenterRelative(objects),
       // Lightweight optimized spreadsheet persistence block (no heavy base64 to protect 5MB local quota)
       excelFileName,
       excelFilePath,
@@ -2799,7 +2795,7 @@ export default function App() {
       timestamp: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
       labelConfig,
       sheetConfig,
-      objects,
+      objects: markCenterRelative(objects),
       // Lightweight, hyper-optimized spreadsheet persistence blocks 
       excelFileName,
       excelFilePath,
@@ -2969,7 +2965,7 @@ export default function App() {
         timestamp: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
         labelConfig,
         sheetConfig,
-        objects,
+        objects: markCenterRelative(objects),
         excelFileName,
         excelFilePath,
         excelColumns,
@@ -3020,7 +3016,7 @@ export default function App() {
         timestamp: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
         labelConfig,
         sheetConfig,
-        objects,
+        objects: markCenterRelative(objects),
         excelFileName,
         excelFilePath,
         excelColumns,
@@ -3070,7 +3066,7 @@ export default function App() {
         timestamp: new Date().toLocaleTimeString("vi-VN") + " " + new Date().toLocaleDateString("vi-VN"),
         config: labelConfig,
         sheetConfig,
-        objects,
+        objects: markCenterRelative(objects),
         excelFileName,
         excelColumns,
         excelRowsCompact: compactExcelRows,
@@ -3278,29 +3274,8 @@ export default function App() {
     }
   };
 
-  const migrateObjectsToCenterRelative = (objs: LabelObject[], labelW: number, labelH: number): LabelObject[] => {
-    return objs.map(obj => {
-      const alreadyCenterRelative = (obj as any).isCenterRelative;
-      const centerX = labelW / 2;
-      const centerY = labelH / 2;
-      
-      let updatedX = obj.x;
-      let updatedY = obj.y;
-      if (!alreadyCenterRelative) {
-        updatedX = Math.round((obj.x - centerX) * 10) / 10;
-        updatedY = Math.round((obj.y - centerY) * 10) / 10;
-      }
-      
-      return {
-        ...obj,
-        x: updatedX,
-        y: updatedY,
-        isCenterRelative: true,
-        textFlowOrigin: obj.textFlowOrigin || "center",
-        textAlign: obj.type === "text" ? (obj.textAlign || "center") : obj.textAlign
-      };
-    });
-  };
+  // Đưa đối tượng về tọa độ tâm (xem detectCoordinateMode trong utils.ts: không đổi lần hai với thiết kế đã là tọa độ tâm)
+  const migrateObjectsToCenterRelative = normalizeToCenterRelative;
 
   // Load preset template
   const handleSelectTemplate = (
@@ -3691,7 +3666,7 @@ export default function App() {
     } catch (err) {
       console.error("Xuất PDF vector lỗi:", err);
       // Tự chuyển sang PDF ảnh (dự phòng) để người dùng vẫn có bản in; thông báo lý do ở console và hộp thoại
-      alert(t("Không dựng được PDF vector (") + String((err as Error)?.message || err) + t("). Hệ thống chuyển sang PDF ảnh (dự phòng) cho lần này."));
+      alert(t("Không dựng được PDF vector ({msg}). Hệ thống chuyển sang PDF ảnh (dự phòng) cho lần này.", { msg: String((err as Error)?.message || err) }));
       fallbackToRaster = true;
     } finally {
       document.querySelectorAll("[data-live-progress]").forEach((el) => { el.textContent = ""; });
@@ -5956,25 +5931,9 @@ export default function App() {
                                         trimmedUserApiKey
                                       );
                                     } catch (directErr: any) {
-                                      console.error("Direct API call failed, trying server-side proxy as fallback...", directErr);
-                                      // Fallback to server call just in case
-                                      const response = await fetch("/api/gemini/analyze-label", {
-                                        method: "POST",
-                                        headers: {
-                                          "Content-Type": "application/json"
-                                        },
-                                        body: JSON.stringify({
-                                          image: optimizedImg,
-                                          width: labelConfig.width,
-                                          height: labelConfig.height,
-                                          userApiKey: trimmedUserApiKey
-                                        })
-                                      });
-                                      if (!response.ok) {
-                                        const errData = await response.json().catch(() => ({}));
-                                        throw new Error(errData.error || errData.message || t("Lỗi máy chủ ({status}): {v}", { status: response.status, v: directErr.message || directErr }));
-                                      }
-                                      result = await response.json();
+                                      // Không gửi khóa API cá nhân lên máy chủ website khi gọi trực tiếp thất bại: khóa chỉ dùng trong trình duyệt này
+                                      console.error("Direct Gemini API call failed:", directErr);
+                                      throw directErr;
                                     }
                                   } else {
                                     // No custom API key provided, call server-side proxy
@@ -6519,21 +6478,12 @@ export default function App() {
                                 if (file) {
                                   const fname = file.name.toLowerCase();
                                   if (/\.(xlsx|xls|csv|tsv|txt)$/.test(fname)) {
-                                    const b64Reader = new FileReader();
-                                    b64Reader.onload = (b64Evt) => {
-                                      try {
-                                        const b64Result = b64Evt.target?.result as string;
-                                        setExcelFileBase64(b64Result.split(",")[1] || b64Result);
-                                      } catch (err) {
-                                        console.error(err);
-                                      }
-                                    };
-                                    b64Reader.readAsDataURL(file);
-
                                     const reader = new FileReader();
-                                    reader.onload = (evt) => {
+                                    reader.onload = async (evt) => {
                                       if (evt.target?.result) {
-                                        processExcelBinary(evt.target.result as ArrayBuffer, file.name, true);
+                                        const buf = evt.target.result as ArrayBuffer;
+                                        const ok = await processExcelBinary(buf, file.name, true);
+                                        if (ok) setExcelFileBase64(arrayBufferToBase64(buf));
                                       }
                                     };
                                     reader.readAsArrayBuffer(file);
