@@ -8,7 +8,8 @@ import { flushSync } from "react-dom";
 import { LabelConfig, LabelObject, SheetLayoutConfig } from "../types";
 import { BarcodeRenderer } from "./BarcodeRenderer";
 import { QRCodeRenderer } from "./QRCodeRenderer";
-import { mmToPx, pxToMm, BASE_DPI_SCALE } from "../utils";
+import { mmToPx, pxToMm, BASE_DPI_SCALE, usesAnchor, anchorMultipliers } from "../utils";
+import { computeResize } from "../utils/resizeBox";
 import { MAX_LABELS } from "../utils/printLimits";
 import { rollMargins } from "../utils/rollMargins";
 import { buildTargets, computeSnap, findAlignedGuides, movingBounds, type GuideLines } from "../utils/smartGuides";
@@ -1750,138 +1751,28 @@ export function LabelCanvas({
       const deltaXmm = deltaXpx / (pixelScale * uiZoom);
       const deltaYmm = deltaYpx / (pixelScale * uiZoom);
 
-      let newX = resizeState.origX;
-      let newY = resizeState.origY;
-      let newWidth = resizeState.origWidth;
-      let newHeight = resizeState.origHeight;
-
-      const angleRad = ((activeObj.angle || 0) * Math.PI) / 180;
-      const cos = Math.cos(angleRad);
-      const sin = Math.sin(angleRad);
-
-      // Pivot logic to ensure fixed point in space doesn't move
-      const cx_orig = resizeState.origX + resizeState.origWidth / 2;
-      const cy_orig = resizeState.origY + resizeState.origHeight / 2;
-
-      let oppX_orig = 0;
-      let oppY_orig = 0;
-
-      if (
-        resizeState.handle === "right-center" ||
-        resizeState.handle === "bottom-right" ||
-        resizeState.handle === "top-right"
-      ) {
-        oppX_orig = -resizeState.origWidth / 2;
-      } else if (
-        resizeState.handle === "left-center" ||
-        resizeState.handle === "bottom-left" ||
-        resizeState.handle === "top-left"
-      ) {
-        oppX_orig = resizeState.origWidth / 2;
-      }
-
-      if (
-        resizeState.handle === "bottom-center" ||
-        resizeState.handle === "bottom-left" ||
-        resizeState.handle === "bottom-right"
-      ) {
-        oppY_orig = -resizeState.origHeight / 2;
-      } else if (
-        resizeState.handle === "top-center" ||
-        resizeState.handle === "top-left" ||
-        resizeState.handle === "top-right"
-      ) {
-        oppY_orig = resizeState.origHeight / 2;
-      }
-
-      // World pivot point (stationary offset from origin)
-      const pFixedX = cx_orig + (oppX_orig * cos - oppY_orig * sin);
-      const pFixedY = cy_orig + (oppX_orig * sin + oppY_orig * cos);
-
-      // Translate the client drag delta back into the rotated object's local axis
-      const localDeltaXmm = deltaXmm * cos + deltaYmm * sin;
-      const localDeltaYmm = -deltaXmm * sin + deltaYmm * cos;
-
-      if (
-        resizeState.handle === "right-center" ||
-        resizeState.handle === "top-right" ||
-        resizeState.handle === "bottom-right"
-      ) {
-        newWidth = resizeState.origWidth + localDeltaXmm;
-      } else if (
-        resizeState.handle === "left-center" ||
-        resizeState.handle === "top-left" ||
-        resizeState.handle === "bottom-left"
-      ) {
-        newWidth = resizeState.origWidth - localDeltaXmm;
-      }
-
-      if (
-        resizeState.handle === "bottom-center" ||
-        resizeState.handle === "bottom-left" ||
-        resizeState.handle === "bottom-right"
-      ) {
-        newHeight = resizeState.origHeight + localDeltaYmm;
-      } else if (
-        resizeState.handle === "top-center" ||
-        resizeState.handle === "top-left" ||
-        resizeState.handle === "top-right"
-      ) {
-        newHeight = resizeState.origHeight - localDeltaYmm;
-      }
-
-      // Minimum size limit in mm to prevent tiny/negative items
+      // Tính kích thước/vị trí mới giữ nguyên điểm đối diện (hàm thuần trong utils/resizeBox.ts, có test).
+      // Chữ có điểm neo khác góc trên-trái phải quy đổi qua điểm neo, nếu không khung bị nhảy.
+      const { mx, my } = usesAnchor(activeObj) ? anchorMultipliers(activeObj.textFlowOrigin) : { mx: 0, my: 0 };
       const MIN_SIZE_MM = 3;
-      if (newWidth < MIN_SIZE_MM) newWidth = MIN_SIZE_MM;
-      if (newHeight < MIN_SIZE_MM) newHeight = MIN_SIZE_MM;
-
-      // Snapping size if grid is active
-      if (gridSnapSize > 0) {
-        newWidth = Math.round(newWidth / gridSnapSize) * gridSnapSize;
-        newHeight = Math.round(newHeight / gridSnapSize) * gridSnapSize;
-
-        // Ensure minimum size remains valid after snapping
-        if (newWidth < gridSnapSize) newWidth = gridSnapSize;
-        if (newHeight < gridSnapSize) newHeight = gridSnapSize;
-      }
-
-      // Calculate new center based on stationary world pivot and new dimensions
-      let oppX_new = 0;
-      let oppY_new = 0;
-
-      if (
-        resizeState.handle === "right-center" ||
-        resizeState.handle === "bottom-right" ||
-        resizeState.handle === "top-right"
-      ) {
-        oppX_new = -newWidth / 2;
-      } else if (
-        resizeState.handle === "left-center" ||
-        resizeState.handle === "bottom-left" ||
-        resizeState.handle === "top-left"
-      ) {
-        oppX_new = newWidth / 2;
-      }
-
-      if (
-        resizeState.handle === "bottom-center" ||
-        resizeState.handle === "bottom-left" ||
-        resizeState.handle === "bottom-right"
-      ) {
-        oppY_new = -newHeight / 2;
-      } else if (
-        resizeState.handle === "top-center" ||
-        resizeState.handle === "top-left" ||
-        resizeState.handle === "top-right"
-      ) {
-        oppY_new = newHeight / 2;
-      }
-
-      const cx_new = pFixedX - (oppX_new * cos - oppY_new * sin);
-      const cy_new = pFixedY - (oppX_new * sin + oppY_new * cos);
-
-      newX = cx_new - newWidth / 2;
-      newY = cy_new - newHeight / 2;
+      const res = computeResize({
+        x: resizeState.origX,
+        y: resizeState.origY,
+        width: resizeState.origWidth,
+        height: resizeState.origHeight,
+        mx,
+        my,
+        angle: activeObj.angle || 0,
+        handle: resizeState.handle,
+        deltaXmm,
+        deltaYmm,
+        minSize: MIN_SIZE_MM,
+        gridSnap: gridSnapSize,
+      });
+      const newX = res.x;
+      const newY = res.y;
+      const newWidth = res.width;
+      const newHeight = res.height;
 
       // Final fallback boundaries check
       if (newWidth >= MIN_SIZE_MM && newHeight >= MIN_SIZE_MM) {

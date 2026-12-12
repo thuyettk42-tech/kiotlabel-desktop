@@ -3650,7 +3650,7 @@ export default function App() {
       const blobUrl = URL.createObjectURL(blob);
       if (lastPdfBlobUrlRef.current) URL.revokeObjectURL(lastPdfBlobUrlRef.current);
       lastPdfBlobUrlRef.current = blobUrl;
-      lastPdfStateRef.current = JSON.stringify({ displayObjects, labelConfig, sheetConfig, printCopies, excelData, pdfEngine });
+      lastPdfStateRef.current = buildPdfStateKey();
       if (result.warnings.length > 0) alert(t("Lưu ý khi dựng PDF vector:\n- ") + result.warnings.join("\n- "));
       if (autoOpen) {
         setPopupBlobUrl(blobUrl);
@@ -3678,19 +3678,28 @@ export default function App() {
     if (fallbackToRaster) handleSavePrintFile("pdf", autoOpen, true);
   };
 
+  // Khóa bộ nhớ đệm bản PDF: MỌI đầu vào ảnh hưởng nội dung PDF phải có mặt, nếu thiếu thì đổi giá trị đó rồi bấm In/Lưu PDF
+  // sẽ nhận lại bản PDF cũ (lỗi cũ: đổi chế độ/cột số lượng không dựng lại). `printManifest` là kết quả của chế độ số lượng,
+  // cột số lượng, số bản và dữ liệu Excel (kể cả SL = 0 và hạn mức); `includeBackground` nằm trong labelConfig.
+  const buildPdfStateKey = () => JSON.stringify({
+    displayObjects,
+    labelConfig,
+    sheetConfig,
+    printCopies,
+    printQuantityMode,
+    printQuantityColumn,
+    printManifest,
+    excelData,
+    pdfEngine,
+    pdfDpi,
+  });
+
   const handleSavePrintFile = (format: 'png' | 'pdf' | 'zpl' | 'tspl', autoOpen = false, forceRaster = false) => {
     if (isSavingFile || isPreparingPrint) return;
     if (blockIfNothingToPrint()) return;
 
     if (format === 'pdf') {
-      const currentPrintState = JSON.stringify({
-        displayObjects,
-        labelConfig,
-        sheetConfig,
-        printCopies,
-        excelData,
-        pdfEngine,
-      });
+      const currentPrintState = buildPdfStateKey();
 
       if (lastPdfStateRef.current === currentPrintState && lastPdfBlobUrlRef.current) {
         setPopupBlobUrl(lastPdfBlobUrlRef.current);
@@ -4174,14 +4183,7 @@ export default function App() {
 
           // Save to cache
           lastPdfBlobUrlRef.current = blobUrl;
-          lastPdfStateRef.current = JSON.stringify({
-            displayObjects,
-            labelConfig,
-            sheetConfig,
-            printCopies,
-            excelData,
-            pdfEngine,
-          });
+          lastPdfStateRef.current = buildPdfStateKey();
 
           if (autoOpen) {
             try {
