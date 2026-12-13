@@ -47,7 +47,7 @@ Thử thủ công trước mỗi lần phát hành (bắt buộc, máy tự đ�
 ## 3. Phát hành lên GitHub Releases
 
 1. Cập nhật số phiên bản nếu cần (mục 5), commit, push lên `main`, chờ `ci.yml` xanh.
-2. Gắn nhãn và đẩy: `git tag v3.6.9 && git push origin v3.6.9` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
+2. Gắn nhãn và đẩy: `git tag v3.6.10 && git push origin v3.6.10` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
 3. `release.yml` dựng `KiotLabel.exe` trên máy chủ GitHub (windows-latest), chạy `check-release`, tạo **chứng thực nguồn gốc** (attestation), rồi tạo Release kèm
    `KiotLabel.exe` và `KiotLabel.exe.sha256`. Có thể chạy thủ công ở Actions → Release → Run workflow (chỉ dựng, không tạo Release nếu không có nhãn).
 4. Website trỏ tới `https://github.com/thuyettk42-tech/kiotlabel-desktop/releases/latest/download/KiotLabel.exe`: luôn là bản mới nhất,
@@ -68,7 +68,7 @@ Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát
 
 > **Tên phiên bản (D98 của repo website):** từ 2/12/2026 KiotLabel là V3.6 và số của tệp `.exe` đi theo 3.6.x (3.6.1 là bản đầu); các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật này.
 >
-> **Mốc đồng bộ gần nhất:** desktop 3.6.9 (D125, D126; ĐÃ PHÁT HÀNH 13/12/2026, nhãn `v3.6.9`, CI và Release xanh, `KiotLabel.exe` 17.566.468 byte, SHA-256 `1429902f…97ca` khớp tệp `.sha256`, `--version` = 3.6.9) lấy giao diện web đến commit `622ceaf`: mức sửa lỗi QR thống nhất `H` ở màn hình, PDF, ZPL và TSPL; cảm ứng thêm Chọn nhiều, xoay hai ngón, chạm đúp sửa chữ; Bước 4 gọn hơn (công tắc Nhập nhanh mặc định ẩn, "Thiết lập mở rộng" gộp "Nâng cao" đặt dưới LƯU PDF). Bản trước: 3.6.8 (web đến `bf570e4`, đã phát hành 12/12/2026, `KiotLabel.exe` 17.566.468 byte, SHA-256 `ad30445f…5f02`). Lần sau lấy `<commit-trước>` là `622ceaf`, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
+> **Mốc đồng bộ gần nhất:** desktop 3.6.10 (D127; CHƯA PHÁT HÀNH lúc ghi dòng này, nhãn dự kiến `v3.6.10`, `KiotLabel.exe` 17.562.374 byte, SHA-256 bắt đầu `6ebaf830…`) lấy giao diện web đến commit `a3149a6`: công tắc Nhập nhanh kiểu Tomy, nhãn "Số lượng cần in", mọi ô nhập cỡ giá trị 15 px, "Thiết lập mở rộng" xuống cuối Bước 4 dưới IN NHÃN. Khác biệt cố ý của bản offline so với web: không có `trackOfflineDownload` (thống kê tải bản offline) ở `App.tsx` (3 chỗ), nên khi đồng bộ `App.tsx` dễ bị từ chối một hunk: lấy tệp web rồi bỏ 3 chỗ đó. Bản trước: 3.6.9 (web đến `622ceaf`, đã phát hành 13/12/2026, `KiotLabel.exe` 17.566.468 byte, SHA-256 `1429902f…97ca`). Lần sau lấy `<commit-trước>` là `a3149a6`, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`
