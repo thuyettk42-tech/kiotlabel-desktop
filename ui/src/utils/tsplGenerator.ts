@@ -5,7 +5,7 @@
 
 import { LabelObject } from '../types';
 import { formatLabelText } from '../components/LabelCanvas';
-import { getBoxOrigin, barcodeModuleDots, qrCellDots } from '../utils';
+import { getBoxOrigin, barcodeModuleDots, qrCellDots, qrLevel } from '../utils';
 import { MonoBitmap, Bar, MAX_TSPL_BARS, bitmapToBars, ellipseBitmap, isDarkColor } from './printerBitmap';
 
 // TSPL: dấu nháy kép trong dữ liệu phải viết là \["]
@@ -188,8 +188,8 @@ export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies
         const qrSize = qrCellDots(obj, w);
         
         // QRCODE X, Y, ECC level, cell width, mode, rotation, "content"
-        // ECC Level: M (Medium) is a safe and high contrast level
-        tspl += `QRCODE ${posX},${posY},${obj.qrErrorCorrection || 'M'},${qrSize},A,0,"${tsplEscape(obj.content)}"\n`;
+        // Mức sửa lỗi: dùng chung qrLevel (mặc định H) để khớp màn hình, PDF và ZPL
+        tspl += `QRCODE ${posX},${posY},${qrLevel(obj)},${qrSize},A,0,"${tsplEscape(obj.content)}"\n`;
         break;
       }
 

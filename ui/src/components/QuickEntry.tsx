@@ -31,8 +31,6 @@ export function QuickEntry({ objects, onFocusField, onChangeField, onBlurField }
   const fields = listQuickFields(objects);
   return (
     <div className="space-y-2 pb-1.5" data-testid="quick-entry">
-      <label className="block font-black text-slate-500 uppercase tracking-wider select-none kl-t-group">
-        {t("NHẬP NHANH")}</label>
       <p className="text-slate-500 font-semibold leading-snug kl-t-note">
         {t("Gõ nội dung từng thành phần trên tem rồi in, không cần Excel. Tem xem trước đổi theo ngay.")}</p>
       {fields.length === 0 ? (

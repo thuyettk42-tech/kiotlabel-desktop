@@ -25,6 +25,9 @@ interface Props {
   onFit: () => void;
   locked: boolean;
   onToggleLock: () => void;
+  /** Chế độ Chọn nhiều bằng cảm ứng (D125): chạm từng đối tượng để thêm/bớt khỏi nhóm chọn. */
+  multiSelect: boolean;
+  onToggleMultiSelect: () => void;
 }
 
 const STEP_KEY = "kiotlabel_nudge_step";
@@ -72,7 +75,7 @@ function MmField({ id, label, value, disabled, onCommit }: { id: string; label: 
  *  - hàng 2: ô số X, Y, Rộng, Cao (mm) của đối tượng đang chọn.
  * Luôn hiện đủ hai hàng (khi chưa chọn thì mờ) để chiều cao không đổi và tem "Vừa khung" không bị che hay nhảy.
  */
-export function TouchEditBar({ obj, hasSelection, labelW, labelH, onUpdate, onNudgeMove, onNudgeStart, onNudgeEnd, onFit, locked, onToggleLock }: Props) {
+export function TouchEditBar({ obj, hasSelection, labelW, labelH, onUpdate, onNudgeMove, onNudgeStart, onNudgeEnd, onFit, locked, onToggleLock, multiSelect, onToggleMultiSelect }: Props) {
   const [stepIdx, setStepIdx] = useState<number>(() => {
     try {
       const v = parseFloat(localStorage.getItem(STEP_KEY) || "");
@@ -146,6 +149,17 @@ export function TouchEditBar({ obj, hasSelection, labelW, labelH, onUpdate, onNu
           {fmt(step)} {t("mm")}
         </button>
         <div className="flex items-center gap-1.5 ml-auto">
+          <button
+            type="button"
+            data-testid="touch-multi"
+            aria-pressed={multiSelect}
+            onClick={onToggleMultiSelect}
+            title={t("Chọn nhiều: chạm từng đối tượng để thêm hoặc bớt khỏi nhóm chọn")}
+            style={{ height: U(44) }}
+            className={`px-2.5 rounded-xl border font-extrabold flex items-center gap-1 cursor-pointer select-none kl-t-btn ${multiSelect ? "bg-kiot-cyan text-white border-kiot-cyan" : "bg-white text-slate-700 border-slate-300"}`}
+          >
+            <span>{t("Chọn nhiều")}</span>
+          </button>
           <button type="button" data-testid="touch-fit" onClick={onFit} title={t("Thu phóng để cả tem vừa khung nhìn")} style={{ height: U(44) }} className="px-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-extrabold flex items-center gap-1 cursor-pointer select-none active:bg-sky-100 kl-t-btn">
             <Maximize2 className="w-4 h-4 shrink-0" /><span>{t("Vừa khung")}</span>
           </button>

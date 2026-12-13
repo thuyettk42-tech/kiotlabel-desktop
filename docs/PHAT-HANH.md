@@ -47,7 +47,7 @@ Thử thủ công trước mỗi lần phát hành (bắt buộc, máy tự đ�
 ## 3. Phát hành lên GitHub Releases
 
 1. Cập nhật số phiên bản nếu cần (mục 5), commit, push lên `main`, chờ `ci.yml` xanh.
-2. Gắn nhãn và đẩy: `git tag v3.6.8 && git push origin v3.6.8` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
+2. Gắn nhãn và đẩy: `git tag v3.6.9 && git push origin v3.6.9` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
 3. `release.yml` dựng `KiotLabel.exe` trên máy chủ GitHub (windows-latest), chạy `check-release`, tạo **chứng thực nguồn gốc** (attestation), rồi tạo Release kèm
    `KiotLabel.exe` và `KiotLabel.exe.sha256`. Có thể chạy thủ công ở Actions → Release → Run workflow (chỉ dựng, không tạo Release nếu không có nhãn).
 4. Website trỏ tới `https://github.com/thuyettk42-tech/kiotlabel-desktop/releases/latest/download/KiotLabel.exe`: luôn là bản mới nhất,
@@ -68,7 +68,7 @@ Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát
 
 > **Tên phiên bản (D98 của repo website):** từ 2/12/2026 KiotLabel là V3.6 và số của tệp `.exe` đi theo 3.6.x (3.6.1 là bản đầu); các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật này.
 >
-> **Mốc đồng bộ gần nhất:** desktop 3.6.8 (D121, D122; ĐÃ PHÁT HÀNH 12/12/2026, nhãn `v3.6.8`, `KiotLabel.exe` 17.566.468 byte, SHA-256 `ad30445f…5f02`) lấy giao diện web đến commit `bf570e4`: chỉnh sửa bằng cảm ứng (kéo, đổi kích thước, chụm hai ngón, nút dịch chuyển), thanh chỉnh sửa có ô số X/Y/Rộng/Cao, Vừa khung, Khóa cuộn, zoom giao diện tự động và bố cục gọn cho điện thoại 4,7 đến 7 inch, sửa service worker (PWA chỉ ở web, bản desktop không đăng ký). Bản trước: 3.6.7 (web đến `72738e6`). Lần sau lấy `<commit-trước>` là commit web đó, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
+> **Mốc đồng bộ gần nhất:** desktop 3.6.9 (D125, D126; CHƯA PHÁT HÀNH lúc ghi dòng này, nhãn dự kiến `v3.6.9`, `KiotLabel.exe` 17.562.372 byte, SHA-256 bắt đầu `c655232e…`) lấy giao diện web đến commit `622ceaf`: mức sửa lỗi QR thống nhất `H` ở màn hình, PDF, ZPL và TSPL; cảm ứng thêm Chọn nhiều, xoay hai ngón, chạm đúp sửa chữ; Bước 4 gọn hơn (công tắc Nhập nhanh mặc định ẩn, "Thiết lập mở rộng" gộp "Nâng cao" đặt dưới LƯU PDF). Bản trước: 3.6.8 (web đến `bf570e4`, đã phát hành 12/12/2026, `KiotLabel.exe` 17.566.468 byte, SHA-256 `ad30445f…5f02`). Lần sau lấy `<commit-trước>` là `622ceaf`, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`

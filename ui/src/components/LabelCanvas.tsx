@@ -9,7 +9,7 @@ import { LabelConfig, LabelObject, SheetLayoutConfig } from "../types";
 import { BarcodeRenderer } from "./BarcodeRenderer";
 import { QRCodeRenderer } from "./QRCodeRenderer";
 import { mmToPx, pxToMm, BASE_DPI_SCALE, usesAnchor, anchorMultipliers } from "../utils";
-import { computeResize, computeScale } from "../utils/resizeBox";
+import { computeResize, computeScale, pinchRotation } from "../utils/resizeBox";
 import { listenDrag, isTouchOrPen } from "../utils/dragListeners";
 import { useTouchLayout } from "../utils/pointerEnv";
 import { TouchEditBar } from "./TouchEditBar";
@@ -1882,14 +1882,15 @@ export function LabelCanvas({
   // Chụm hai ngón để phóng/thu đối tượng đang chọn (cảm ứng, D121). Dùng sự kiện touch gốc vì cần preventDefault không thụ động
   // để trình duyệt không cuộn/zoom trang trong lúc chụm. Tâm nhìn thấy của đối tượng đứng yên (utils/resizeBox.ts computeScale).
   const pinchRef = useRef<{
-    id: string; d0: number;
+    id: string; d0: number; a0: number;
     orig: { x: number; y: number; width: number; height: number; angle: number; mx: number; my: number; fontSize: number; isText: boolean };
-    last: { x: number; y: number; width: number; height: number; fontSize: number } | null;
+    last: { x: number; y: number; width: number; height: number; fontSize: number; angle: number } | null;
   } | null>(null);
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const dist = (te: TouchList) => Math.hypot(te[0].clientX - te[1].clientX, te[0].clientY - te[1].clientY);
+    const ang = (te: TouchList) => Math.atan2(te[1].clientY - te[0].clientY, te[1].clientX - te[0].clientX);
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 2 || !selectedId) return;
       const obj = objects.find((o) => o.id === selectedId);
@@ -1902,7 +1903,7 @@ export function LabelCanvas({
       latestCoordsListRef.current = null; latestResizeRef.current = null; latestRotateAngleRef.current = null;
       const { mx, my } = usesAnchor(obj) ? anchorMultipliers(obj.textFlowOrigin) : { mx: 0, my: 0 };
       pinchRef.current = {
-        id: obj.id, d0,
+        id: obj.id, d0, a0: ang(e.touches),
         orig: { x: obj.x, y: obj.y, width: obj.width, height: obj.height, angle: obj.angle || 0, mx, my, fontSize: obj.fontSize || 10, isText: obj.type === "text" },
         last: null,
       };
@@ -1921,20 +1922,23 @@ export function LabelCanvas({
         width: Math.round(res.width * 10) / 10,
         height: Math.round(res.height * 10) / 10,
         fontSize: p.orig.isText ? Math.round(Math.max(3, Math.min(200, p.orig.fontSize * k)) * 10) / 10 : p.orig.fontSize,
+        angle: pinchRotation(p.orig.angle, p.a0, ang(e.touches)),
       };
       p.last = last;
       setLocalResizeDims({ id: p.id, x: last.x, y: last.y, width: last.width, height: last.height });
+      setLocalRotateAngle({ id: p.id, angle: last.angle });
     };
     const onEnd = (e: TouchEvent) => {
       const p = pinchRef.current;
       if (!p || e.touches.length >= 2) return;
       pinchRef.current = null;
       setLocalResizeDims(null);
+      setLocalRotateAngle(null);
       if (!p.last) return;
       const obj = objects.find((o) => o.id === p.id);
       if (!obj) return;
       if (onUpdateObject) {
-        onUpdateObject({ ...obj, x: p.last.x, y: p.last.y, width: p.last.width, height: p.last.height, ...(p.orig.isText ? { fontSize: p.last.fontSize } : {}) });
+        onUpdateObject({ ...obj, x: p.last.x, y: p.last.y, width: p.last.width, height: p.last.height, angle: p.last.angle, ...(p.orig.isText ? { fontSize: p.last.fontSize } : {}) });
       } else {
         onUpdateObjectGeometry(p.id, p.last.x, p.last.y, p.last.width, p.last.height);
       }
@@ -1988,6 +1992,10 @@ export function LabelCanvas({
     return () => { clearTimeout(id); ro?.disconnect(); window.removeEventListener("resize", onWinResize); };
   }, [touchLayout, labelConfig.width, labelConfig.height, officePreviewMode]);
   const touchTapRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  // Chạm đúp (cảm ứng) để sửa chữ, và chế độ Chọn nhiều bằng cảm ứng (D125)
+  const lastTapRef = useRef<{ id: string; t: number; x: number; y: number } | null>(null);
+  const tapDownRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const [multiSelect, setMultiSelect] = useState(false);
 
   // Ticks and helper structures can safely read top-level pxWidth and pxHeight values
 
@@ -3003,10 +3011,12 @@ export function LabelCanvas({
               <div
                 key={obj.id}
                 id={`object-${obj.id}`}
-                onMouseDown={(e) => handleObjectMouseDown(e, obj)}
+                onMouseDown={(e) => { if (multiSelect) return; /* Chọn nhiều (cảm ứng): sự kiện chuột tương thích sau lần chạm không được chọn đè chỉ một đối tượng */ handleObjectMouseDown(e, obj); }}
                 onPointerDown={(e) => {
                   if (!isTouchOrPen(e)) return;
-                  if (isSelected) handleObjectMouseDown(e, obj); // đã chọn: kéo bằng ngón tay là di chuyển
+                  tapDownRef.current = { id: obj.id, x: e.clientX, y: e.clientY };
+                  if (multiSelect) touchTapRef.current = { id: obj.id, x: e.clientX, y: e.clientY }; // Chọn nhiều: chỉ chờ chạm để thêm/bớt, không kéo
+                  else if (isSelected) handleObjectMouseDown(e, obj); // đã chọn: kéo bằng ngón tay là di chuyển
                   else touchTapRef.current = { id: obj.id, x: e.clientX, y: e.clientY }; // chưa chọn: chờ xem có phải chạm không
                 }}
                 onPointerUp={(e) => {
@@ -3014,9 +3024,28 @@ export function LabelCanvas({
                   // sau một lần cuộn bằng ngón tay, trình duyệt có thể không sinh mousedown cho lần chạm kế tiếp (D121).
                   const tp = touchTapRef.current;
                   touchTapRef.current = null;
-                  if (isTouchOrPen(e) && !isSelected && tp && tp.id === obj.id && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10) {
+                  if (!isTouchOrPen(e)) return;
+                  if (multiSelect) {
+                    if (tp && tp.id === obj.id && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10) {
+                      if (onSelectObjectWithModifier) onSelectObjectWithModifier(obj.id, true); // đổi trạng thái chọn của đối tượng này
+                    }
+                    return;
+                  }
+                  if (!isSelected && tp && tp.id === obj.id && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 10) {
                     if (onSelectObjectWithModifier) onSelectObjectWithModifier(obj.id, false);
                     else onSelectObject(obj.id);
+                  }
+                  // Chạm đúp vào chữ: sửa nội dung (trình duyệt cảm ứng không phát dblclick tin cậy khi đã tắt zoom bằng touch-action)
+                  const now = Date.now();
+                  const prev = lastTapRef.current;
+                  const dn = tapDownRef.current;
+                  tapDownRef.current = null;
+                  const isTap = !!dn && dn.id === obj.id && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 10;
+                  if (isTap && obj.type === "text" && prev && prev.id === obj.id && now - prev.t < 400 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 24) {
+                    lastTapRef.current = null;
+                    setEditingTextId(obj.id);
+                  } else {
+                    lastTapRef.current = { id: obj.id, t: now, x: e.clientX, y: e.clientY };
                   }
                 }}
                 onPointerCancel={() => { touchTapRef.current = null; }}
@@ -3545,6 +3574,8 @@ export function LabelCanvas({
           onFit={fitToView}
           locked={lockScroll}
           onToggleLock={() => setLockScroll((v) => { const n = !v; try { localStorage.setItem("kiotlabel_lock_scroll", n ? "on" : "off"); } catch { /* bỏ qua */ } return n; })}
+          multiSelect={multiSelect}
+          onToggleMultiSelect={() => setMultiSelect((v) => !v)}
         />
       )}
 

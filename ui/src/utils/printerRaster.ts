@@ -15,7 +15,7 @@ import { LabelObject } from '../types';
 import { formatLabelText } from '../components/LabelCanvas';
 import { processBarcodeContent } from '../components/BarcodeRenderer';
 import { barcodeNeedsBitmap, jsBarcodeFormat, normalizeBarcodeFormat } from './barcodeFormats';
-import { anchorMultipliers, usesAnchor, barcodeModuleDots, qrCellDots } from '../utils';
+import { anchorMultipliers, usesAnchor, barcodeModuleDots, qrCellDots, qrLevel } from '../utils';
 import {
   MonoBitmap, monoFromRgba, monoFromRgbaMode, cropToInk, needsRaster, normalizeAngle, loadImage, rasterizeImageObject
 } from './printerBitmap';
@@ -99,7 +99,7 @@ function drawBarcode(ctx: CanvasRenderingContext2D, obj: LabelObject, w: number,
 }
 
 function drawQr(ctx: CanvasRenderingContext2D, obj: LabelObject, w: number) {
-  const level = (obj.qrErrorCorrection || 'H') as 'L' | 'M' | 'Q' | 'H';
+  const level = qrLevel(obj);
   const qr = (QRCode as any).create(obj.content || ' ', { errorCorrectionLevel: level });
   const size = qr.modules.size as number;
   const cell = qrCellDots(obj, w);

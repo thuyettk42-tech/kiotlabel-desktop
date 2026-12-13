@@ -286,10 +286,18 @@ export function barcodeModuleDots(obj: LabelObject, widthDots: number): number {
   return Math.max(1, Math.min(10, Math.floor(widthDots / modules)));
 }
 
+/** Mức sửa lỗi QR dùng CHUNG cho màn hình, PDF, ảnh in và lệnh ZPL/TSPL (mặc định H như ô chọn ở thuộc tính). */
+export type QrLevel = 'L' | 'M' | 'Q' | 'H';
+export const DEFAULT_QR_LEVEL: QrLevel = 'H';
+export function qrLevel(obj: { qrErrorCorrection?: string }): QrLevel {
+  const v = obj.qrErrorCorrection;
+  return v === 'L' || v === 'M' || v === 'Q' || v === 'H' ? v : DEFAULT_QR_LEVEL;
+}
+
 /** Kích thước 1 ô vuông QR (chấm in) để QR vừa khung; lấy số ô thật từ thư viện qrcode. */
 export function qrCellDots(obj: LabelObject, widthDots: number): number {
   try {
-    const level = (obj.qrErrorCorrection || 'H') as 'L' | 'M' | 'Q' | 'H';
+    const level = qrLevel(obj);
     const size = (QRCode as any).create(obj.content || ' ', { errorCorrectionLevel: level }).modules.size as number;
     return Math.max(1, Math.min(10, Math.floor(widthDots / size)));
   } catch {

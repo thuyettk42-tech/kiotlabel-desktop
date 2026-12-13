@@ -120,3 +120,14 @@ export function computeScale(i: ScaleInput): ResizeOutput {
   const s1 = rot(i.mx * w, i.my * h);
   return { x: cx - w / 2 + s1.x, y: cy - h / 2 + s1.y, width: w, height: h };
 }
+
+/** Góc xoay mới (độ, 0 đến 359) khi xoay hai ngón (D125): góc gốc cộng độ lệch hướng của đường nối hai ngón, dính vào bội của 90° khi lệch dưới 4°. */
+export function pinchRotation(baseAngle: number, a0Rad: number, a1Rad: number): number {
+  let d = ((a1Rad - a0Rad) * 180) / Math.PI;
+  d = ((((d + 180) % 360) + 360) % 360) - 180; // về khoảng -180..180 để không nhảy khi vượt ±180°
+  let deg = Math.round(baseAngle + d);
+  deg = ((deg % 360) + 360) % 360;
+  const nearest = Math.round(deg / 90) * 90;
+  if (Math.abs(deg - nearest) < 4) deg = ((nearest % 360) + 360) % 360;
+  return deg;
+}

@@ -20,7 +20,7 @@ import type { LabelConfig, LabelObject, SheetLayoutConfig } from '../../types';
 import { formatLabelText } from '../../components/LabelCanvas';
 import { processBarcodeContent } from '../../components/BarcodeRenderer';
 import { jsBarcodeFormat, normalizeBarcodeFormat } from '../barcodeFormats';
-import { anchorMultipliers, usesAnchor } from '../../utils';
+import { anchorMultipliers, usesAnchor, qrLevel } from '../../utils';
 import { buildPages, PageSpec } from './pages';
 import { layoutSegments, TextSeg, FontKey, Measurer, LINE_HEIGHT } from './textLayout';
 import { fontKeyOf, fontKeyId, loadFontBytes } from './fonts';
@@ -413,7 +413,7 @@ function drawQrObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
   const H = obj.height;
   const content = (obj.content || '').trim();
   if (!content) return;
-  const level = (obj.qrErrorCorrection || 'H') as 'L' | 'M' | 'Q' | 'H';
+  const level = qrLevel(obj);
   let qr: any;
   try {
     qr = (QRCode as any).create(content, { errorCorrectionLevel: level });

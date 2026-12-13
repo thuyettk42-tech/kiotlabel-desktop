@@ -94,3 +94,14 @@ test('applyBoxField: Rộng, Cao giữ nguyên góc trên-trái, kẹp 1 đến 
   assert.equal(applyBoxField(b, 'x', 12.5, 65, 45), b, 'giá trị cũ thì không đổi');
   assert.equal(applyBoxField(b, 'x', NaN, 65, 45), b);
 });
+
+import { pinchRotation } from '../src/utils/resizeBox';
+test('xoay hai ngón: cộng độ lệch hướng, dính bội 90° và không nhảy khi vượt ±180°', () => {
+  const r = (deg: number) => (deg * Math.PI) / 180;
+  assert.equal(pinchRotation(0, r(0), r(30)), 30);
+  assert.equal(pinchRotation(10, r(0), r(-20)), 350);
+  assert.equal(pinchRotation(0, r(0), r(88)), 90);        // dính 90°
+  assert.equal(pinchRotation(0, r(0), r(45)), 45);        // không dính
+  assert.equal(pinchRotation(0, r(170), r(-170)), 20);    // qua mốc 180°: +20°, không phải -340°
+  assert.equal(pinchRotation(350, r(0), r(20)), 10);      // về lại 0..359
+});

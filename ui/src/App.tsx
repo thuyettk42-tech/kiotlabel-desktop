@@ -302,6 +302,10 @@ export default function App() {
   const [cachedPagesCount, setCachedPagesCount] = useState<number>(0);
   const [autoReleaseRam, setAutoReleaseRam] = useState<boolean>(true);
   const [isExtendedSettingsOpen, setIsExtendedSettingsOpen] = useState<boolean>(false);
+  // Công tắc ẩn/hiện khung Nhập nhanh ở Bước 4 (D126); mặc định ẨN cho gọn, nhớ lựa chọn
+  const [quickEntryOn, setQuickEntryOn] = useState<boolean>(() => {
+    try { return localStorage.getItem("kiotlabel_quick_entry") === "on"; } catch { return false; }
+  });
   // Điện thoại (<768px): chỉ hiện một khung mỗi lần, chuyển bằng thanh tab.
   const [mobilePane, setMobilePane] = useState<"panel" | "canvas">("panel");
 
@@ -6531,7 +6535,21 @@ export default function App() {
               {/* Collapsed/Expanded Content */}
               {isPrintExpanded && (
                 <div className="mx-3 mb-3 p-4 space-y-3.5 bg-white border border-gray-200 rounded-xl shadow-sm animate-fadeIn">
-                  <QuickEntry objects={objects} onFocusField={handleQuickFocus} onChangeField={handleQuickChange} onBlurField={handleQuickBlur} />
+                  <div className="flex items-center justify-between pb-1" data-tour="quick-entry-switch">
+                    <label htmlFor="quick-entry-toggle" className="font-black text-slate-700 uppercase tracking-wide cursor-pointer select-none kl-t-group">
+                      {t("NHẬP NHANH")}</label>
+                    <input
+                      id="quick-entry-toggle"
+                      type="checkbox"
+                      checked={quickEntryOn}
+                      onChange={(e) => {
+                        setQuickEntryOn(e.target.checked);
+                        try { localStorage.setItem("kiotlabel_quick_entry", e.target.checked ? "on" : "off"); } catch { /* bỏ qua */ }
+                      }}
+                      className="w-4 h-4 text-kiot-cyan bg-gray-100 border-gray-300 rounded focus:ring-kiot-cyan focus:ring-1 cursor-pointer accent-kiot-cyan shrink-0"
+                    />
+                  </div>
+                  {quickEntryOn && <QuickEntry objects={objects} onFocusField={handleQuickFocus} onChangeField={handleQuickChange} onBlurField={handleQuickBlur} />}
                   <div className="space-y-2 pb-1.5 pt-2.5 border-t border-slate-200/80">
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="block font-black text-slate-500 uppercase tracking-wider select-none kl-t-group">
@@ -6639,140 +6657,6 @@ export default function App() {
 
                   {/* LƯU FILE IN SECTION FOR SMALL LABELS (BYPASS WEBVIEW SCALE LIMITATIONS) */}
                   <div className="pt-2.5 border-t border-slate-200/80 space-y-2.5 font-sans">
-                    {/* THIẾT LẬP MỞ RỘNG (GOM TỐI ƯU IN NHIỆT & XẢ RAM / CACHE) */}
-                    <div className="bg-slate-50/90 rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs kl-t-note">
-                      <button
-                        type="button"
-                        onClick={() => setIsExtendedSettingsOpen(!isExtendedSettingsOpen)}
-                        className="w-full px-2.5 py-1.5 bg-slate-100/80 hover:bg-slate-100 flex items-center justify-between text-slate-700 font-extrabold cursor-pointer select-none transition-colors focus:outline-none"
-                      >
-                        <div className="flex items-center space-x-1.5 min-w-0">
-                          <Settings className="w-3.5 h-3.5 text-kiot-cyan shrink-0" />
-                          <span className="uppercase tracking-wider text-slate-800 kl-t-group">{t("Thiết lập mở rộng")}</span>
-                        </div>
-                        <div className="flex items-center space-x-1 text-slate-400">
-                          <span className="font-medium text-slate-500 kl-t-micro">
-                            {isExtendedSettingsOpen ? t("Ẩn") : t("Hiện")}
-                          </span>
-                          {isExtendedSettingsOpen ? (
-                            <ChevronUp className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                          )}
-                        </div>
-                      </button>
-
-                      {isExtendedSettingsOpen && (
-                        <div className="p-2.5 space-y-2.5 border-t border-slate-200/70 bg-white">
-                          {/* 1. TỐI ƯU IN NHIỆT (ĐƠN SẮC NÉT) */}
-                          <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-200/60 shadow-2xs">
-                            <div className="flex items-center space-x-1.5 min-w-0">
-                              <label htmlFor="sidebar-optimize-thermal-toggle" className="font-black text-slate-700 uppercase tracking-wide cursor-pointer select-none truncate kl-t-group">
-                                {t("Tối ưu in nhiệt (Đơn sắc nét)")}</label>
-                              <InfoTooltip content={
-                                <div>
-                                  <p className="font-bold mb-1">{t("Tính năng binarize ảnh đơn sắc:")}</p>
-                                  <p>{t("Loại bỏ hoàn toàn các điểm ảnh mờ/xám (anti-aliasing) xung quanh chữ và nét vẽ. Toàn bộ nét vẽ sẽ được chuyển thành màu đen tuyền tuyệt đối trên nền trắng tinh khiết.")}</p>
-                                  <p className="mt-1 font-semibold text-kiot-cyan">{t("Giúp bản in trên máy in nhiệt cực kỳ sắc nét, không bị dính nét, xước hoặc nhòe mờ mã vạch/chữ viết!")}</p>
-                                </div>
-                              } />
-                            </div>
-                            <input
-                              id="sidebar-optimize-thermal-toggle"
-                              type="checkbox"
-                              checked={optimizeThermalBinarization}
-                              onChange={(e) => setOptimizeThermalBinarization(e.target.checked)}
-                              className="w-4 h-4 text-kiot-cyan bg-gray-100 border-gray-300 rounded focus:ring-kiot-cyan focus:ring-1 cursor-pointer accent-kiot-cyan shrink-0"
-                            />
-                          </div>
-
-                          {/* Kiểu PDF: vector (khuyên dùng) hoặc ảnh (dự phòng) */}
-                          <div className="p-2.5 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <label htmlFor="sidebar-pdf-engine" className="font-black text-slate-700 uppercase tracking-wide select-none truncate kl-t-group">
-                                {t("Kiểu PDF")}</label>
-                              <select
-                                id="sidebar-pdf-engine"
-                                value={pdfEngine}
-                                onChange={(e) => {
-                                  const v = e.target.value === "raster" ? "raster" : "vector";
-                                  setPdfEngine(v);
-                                  safeLocalStorage.setItem("kiotlabel_pdf_engine", v);
-                                }}
-                                className="font-bold border border-slate-300 rounded px-1.5 py-1 bg-white kl-t-value"
-                              >
-                                <option value="vector">{t("Vector (nét, nhẹ, nhanh)")}</option>
-                                <option value="raster">{t("Ảnh (dự phòng)")}</option>
-                              </select>
-                            </div>
-                            <p className="text-slate-500 leading-snug kl-t-note">
-                              {pdfEngine === "vector"
-                                ? t("Chữ, mã vạch, QR là nét vẽ thật (font Arial/Times khớp với bản thiết kế). Không phụ thuộc cỡ chữ tối thiểu của trình duyệt.")
-                                : t("Chụp màn hình thành ảnh, dùng khi PDF vector lệch bản thiết kế. Độ phân giải chọn ở ô bên dưới.")}
-                            </p>
-                          </div>
-
-                          {/* Độ phân giải PDF/PNG (chỉ dùng cho PDF ảnh và PNG) */}
-                          <div className="flex items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg">
-                            <label htmlFor="sidebar-pdf-dpi" className="font-black text-slate-700 uppercase tracking-wide select-none truncate kl-t-group">
-                              {t("Độ phân giải PDF/PNG")}</label>
-                            <select
-                              id="sidebar-pdf-dpi"
-                              value={pdfDpi}
-                              onChange={(e) => {
-                                const v = parseInt(e.target.value, 10);
-                                setPdfDpi(v);
-                                safeLocalStorage.setItem("kiotlabel_pdf_dpi", String(v));
-                              }}
-                              className="font-bold border border-slate-300 rounded px-1.5 py-1 bg-white kl-t-value"
-                            >
-                              <option value={150}>{t("150 DPI (nhẹ)")}</option>
-                              <option value={203}>{t("203 DPI (máy in 8 dot/mm)")}</option>
-                              <option value={288}>{t("288 DPI (mặc định)")}</option>
-                              <option value={300}>{t("300 DPI (máy in 12 dot/mm)")}</option>
-                              <option value={600}>{t("600 DPI (rất nặng)")}</option>
-                            </select>
-                          </div>
-
-                          {/* 2. BỘ LỌC GIẢI PHÓNG RAM & TỐI ƯU HIỆU NĂNG CHO IN ẤN DÀI HẠN */}
-                          <div className="p-2.5 bg-sky-50/50 border border-sky-100 rounded-lg space-y-2 kl-t-note">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center space-x-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <span className="font-extrabold text-slate-700 uppercase tracking-wider kl-t-note">{t("Độ ổn định RAM/Bộ nhớ")}</span>
-                              </div>
-                              <span className="font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.5 rounded kl-t-note">
-                                {t("Cache: {n} trang", { n: cachedPagesCount })}
-                              </span>
-                            </div>
-                            
-                            <div className="flex items-center justify-between">
-                              <label htmlFor="sidebar-auto-release-ram-toggle" className="font-bold text-slate-600 cursor-pointer select-none kl-t-label">
-                                {t("Tự động xả RAM sau khi in")}</label>
-                              <input
-                                id="sidebar-auto-release-ram-toggle"
-                                type="checkbox"
-                                checked={autoReleaseRam}
-                                onChange={(e) => setAutoReleaseRam(e.target.checked)}
-                                className="w-3.5 h-3.5 text-kiot-cyan bg-gray-100 border-gray-300 rounded focus:ring-kiot-cyan focus:ring-1 cursor-pointer accent-kiot-cyan shrink-0"
-                              />
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                clearCanvasMemory();
-                                alert(t("Đã giải phóng toàn bộ RAM cache ảnh thành công! Bộ nhớ trình duyệt đã được đưa về trạng thái tối ưu."));
-                              }}
-                              className="w-full py-1 px-2 text-center font-extrabold text-white bg-kiot-cyan hover:bg-sky-600 transition-colors rounded-md cursor-pointer select-none active:scale-[0.98] kl-t-btn-sm"
-                              title={t("Giải phóng ngay lập tức toàn bộ bộ nhớ đệm GPU và RAM trình duyệt bằng cách dọn sạch các đối tượng canvas độ phân giải cao")}
-                            >
-                              {t("⚡ XẢ RAM & DỌN CACHED CANVASES")}</button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
                     {desktop && (
                       <div id="desktop-print-panel" className="rounded-xl border border-orange-200 bg-orange-50/70 p-2.5 space-y-2 kl-t-note">
                         <div className="flex items-center justify-between">
@@ -6886,10 +6770,135 @@ export default function App() {
                         )}
                         <span className="uppercase tracking-wider">{t("LƯU PDF")}</span>
                       </button>
+                    </div>
 
-                      {/* NÂNG CAO: tệp lệnh máy in nhiệt (ZPL / TSPL) cho kỹ thuật viên; người dùng thường không cần (in thẳng đã tự chọn đúng cách) */}
-                      <details id="advanced-printer-commands" className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-2.5 kl-t-note">
-                        <summary className="cursor-pointer select-none font-extrabold text-slate-500 uppercase tracking-wider kl-t-section">{t("Nâng cao: tệp lệnh máy in nhiệt")}</summary>
+                    {isSavingFile && (
+                      <div className="flex items-center space-x-1.5 p-1.5 bg-slate-50 border border-slate-150 rounded-lg text-slate-600 font-mono font-bold leading-normal kl-t-note">
+                        <RefreshCw className="w-3 h-3 animate-spin text-kiot-cyan shrink-0" />
+                        <span>{saveFileProgress}<span data-live-progress></span></span>
+                      </div>
+                    )}
+
+                    {/* THIẾT LẬP MỞ RỘNG (gộp: tối ưu in nhiệt, xả RAM và tệp lệnh máy in nhiệt ZPL/TSPL); chữ nhỏ, bấm tam giác để xổ ra; đặt dưới Lưu PDF vì không phải ai cũng cần */}
+                    <div className="rounded-lg kl-t-note" data-testid="extended-settings">
+                      <button
+                        type="button"
+                        onClick={() => setIsExtendedSettingsOpen(!isExtendedSettingsOpen)}
+                        aria-expanded={isExtendedSettingsOpen}
+                        className="w-full px-1 py-1 flex items-center gap-1.5 text-slate-500 hover:text-slate-700 font-bold cursor-pointer select-none focus:outline-none kl-t-note"
+                      >
+                        <span aria-hidden="true" className="inline-block w-3 text-center">{isExtendedSettingsOpen ? "▾" : "▸"}</span>
+                        <span>{t("Thiết lập mở rộng")}</span>
+                      </button>
+                      {isExtendedSettingsOpen && (
+                        <div className="p-2.5 space-y-2.5 border-t border-slate-200/70 bg-white">
+                          {/* 1. TỐI ƯU IN NHIỆT (ĐƠN SẮC NÉT) */}
+                          <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-200/60 shadow-2xs">
+                            <div className="flex items-center space-x-1.5 min-w-0">
+                              <label htmlFor="sidebar-optimize-thermal-toggle" className="font-black text-slate-700 uppercase tracking-wide cursor-pointer select-none truncate kl-t-group">
+                                {t("Tối ưu in nhiệt (Đơn sắc nét)")}</label>
+                              <InfoTooltip content={
+                                <div>
+                                  <p className="font-bold mb-1">{t("Tính năng binarize ảnh đơn sắc:")}</p>
+                                  <p>{t("Loại bỏ hoàn toàn các điểm ảnh mờ/xám (anti-aliasing) xung quanh chữ và nét vẽ. Toàn bộ nét vẽ sẽ được chuyển thành màu đen tuyền tuyệt đối trên nền trắng tinh khiết.")}</p>
+                                  <p className="mt-1 font-semibold text-kiot-cyan">{t("Giúp bản in trên máy in nhiệt cực kỳ sắc nét, không bị dính nét, xước hoặc nhòe mờ mã vạch/chữ viết!")}</p>
+                                </div>
+                              } />
+                            </div>
+                            <input
+                              id="sidebar-optimize-thermal-toggle"
+                              type="checkbox"
+                              checked={optimizeThermalBinarization}
+                              onChange={(e) => setOptimizeThermalBinarization(e.target.checked)}
+                              className="w-4 h-4 text-kiot-cyan bg-gray-100 border-gray-300 rounded focus:ring-kiot-cyan focus:ring-1 cursor-pointer accent-kiot-cyan shrink-0"
+                            />
+                          </div>
+
+                          {/* Kiểu PDF: vector (khuyên dùng) hoặc ảnh (dự phòng) */}
+                          <div className="p-2.5 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <label htmlFor="sidebar-pdf-engine" className="font-black text-slate-700 uppercase tracking-wide select-none truncate kl-t-group">
+                                {t("Kiểu PDF")}</label>
+                              <select
+                                id="sidebar-pdf-engine"
+                                value={pdfEngine}
+                                onChange={(e) => {
+                                  const v = e.target.value === "raster" ? "raster" : "vector";
+                                  setPdfEngine(v);
+                                  safeLocalStorage.setItem("kiotlabel_pdf_engine", v);
+                                }}
+                                className="font-bold border border-slate-300 rounded px-1.5 py-1 bg-white kl-t-value"
+                              >
+                                <option value="vector">{t("Vector (nét, nhẹ, nhanh)")}</option>
+                                <option value="raster">{t("Ảnh (dự phòng)")}</option>
+                              </select>
+                            </div>
+                            <p className="text-slate-500 leading-snug kl-t-note">
+                              {pdfEngine === "vector"
+                                ? t("Chữ, mã vạch, QR là nét vẽ thật (font Arial/Times khớp với bản thiết kế). Không phụ thuộc cỡ chữ tối thiểu của trình duyệt.")
+                                : t("Chụp màn hình thành ảnh, dùng khi PDF vector lệch bản thiết kế. Độ phân giải chọn ở ô bên dưới.")}
+                            </p>
+                          </div>
+
+                          {/* Độ phân giải PDF/PNG (chỉ dùng cho PDF ảnh và PNG) */}
+                          <div className="flex items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg">
+                            <label htmlFor="sidebar-pdf-dpi" className="font-black text-slate-700 uppercase tracking-wide select-none truncate kl-t-group">
+                              {t("Độ phân giải PDF/PNG")}</label>
+                            <select
+                              id="sidebar-pdf-dpi"
+                              value={pdfDpi}
+                              onChange={(e) => {
+                                const v = parseInt(e.target.value, 10);
+                                setPdfDpi(v);
+                                safeLocalStorage.setItem("kiotlabel_pdf_dpi", String(v));
+                              }}
+                              className="font-bold border border-slate-300 rounded px-1.5 py-1 bg-white kl-t-value"
+                            >
+                              <option value={150}>{t("150 DPI (nhẹ)")}</option>
+                              <option value={203}>{t("203 DPI (máy in 8 dot/mm)")}</option>
+                              <option value={288}>{t("288 DPI (mặc định)")}</option>
+                              <option value={300}>{t("300 DPI (máy in 12 dot/mm)")}</option>
+                              <option value={600}>{t("600 DPI (rất nặng)")}</option>
+                            </select>
+                          </div>
+
+                          {/* 2. BỘ LỌC GIẢI PHÓNG RAM & TỐI ƯU HIỆU NĂNG CHO IN ẤN DÀI HẠN */}
+                          <div className="p-2.5 bg-sky-50/50 border border-sky-100 rounded-lg space-y-2 kl-t-note">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span className="font-extrabold text-slate-700 uppercase tracking-wider kl-t-note">{t("Độ ổn định RAM/Bộ nhớ")}</span>
+                              </div>
+                              <span className="font-mono font-bold text-sky-800 bg-sky-100/80 px-1.5 py-0.5 rounded kl-t-note">
+                                {t("Cache: {n} trang", { n: cachedPagesCount })}
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <label htmlFor="sidebar-auto-release-ram-toggle" className="font-bold text-slate-600 cursor-pointer select-none kl-t-label">
+                                {t("Tự động xả RAM sau khi in")}</label>
+                              <input
+                                id="sidebar-auto-release-ram-toggle"
+                                type="checkbox"
+                                checked={autoReleaseRam}
+                                onChange={(e) => setAutoReleaseRam(e.target.checked)}
+                                className="w-3.5 h-3.5 text-kiot-cyan bg-gray-100 border-gray-300 rounded focus:ring-kiot-cyan focus:ring-1 cursor-pointer accent-kiot-cyan shrink-0"
+                              />
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                clearCanvasMemory();
+                                alert(t("Đã giải phóng toàn bộ RAM cache ảnh thành công! Bộ nhớ trình duyệt đã được đưa về trạng thái tối ưu."));
+                              }}
+                              className="w-full py-1 px-2 text-center font-extrabold text-white bg-kiot-cyan hover:bg-sky-600 transition-colors rounded-md cursor-pointer select-none active:scale-[0.98] kl-t-btn-sm"
+                              title={t("Giải phóng ngay lập tức toàn bộ bộ nhớ đệm GPU và RAM trình duyệt bằng cách dọn sạch các đối tượng canvas độ phân giải cao")}
+                            >
+                              {t("⚡ XẢ RAM & DỌN CACHED CANVASES")}</button>
+                          </div>
+                          <div id="advanced-printer-commands" className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-2.5 kl-t-note">
+                            <div className="font-extrabold text-slate-500 uppercase tracking-wider kl-t-section">{t("Tệp lệnh máy in nhiệt (ZPL / TSPL)")}</div>
                         <div className="space-y-2 pt-2">
                         <div className="flex items-center justify-between">
                           <span className="font-extrabold text-slate-800 uppercase tracking-wider kl-t-group">
@@ -6972,15 +6981,10 @@ export default function App() {
                           <span className="uppercase tracking-wider">{t("Xuất file .{printerLang}", { printerLang })}</span>
                         </button>
                         </div>
-                      </details>
+                          </div>
+                        </div>
+                      )}
                     </div>
-
-                    {isSavingFile && (
-                      <div className="flex items-center space-x-1.5 p-1.5 bg-slate-50 border border-slate-150 rounded-lg text-slate-600 font-mono font-bold leading-normal kl-t-note">
-                        <RefreshCw className="w-3 h-3 animate-spin text-kiot-cyan shrink-0" />
-                        <span>{saveFileProgress}<span data-live-progress></span></span>
-                      </div>
-                    )}
                   </div>
 
                   <button

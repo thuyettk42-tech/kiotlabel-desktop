@@ -5,7 +5,7 @@
 
 import { LabelObject, LabelConfig } from '../types';
 import { formatLabelText } from '../components/LabelCanvas';
-import { getBoxOrigin, barcodeModuleDots, qrCellDots } from '../utils';
+import { getBoxOrigin, barcodeModuleDots, qrCellDots, qrLevel } from '../utils';
 import { MonoBitmap, bitmapToZplGfa, isDarkColor } from './printerBitmap';
 
 // Với ^FH, các ký tự điều khiển của ZPL (^ ~ _) phải đổi sang dạng _XX để dữ liệu không làm hỏng lệnh in
@@ -133,7 +133,7 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
         
         zpl += `^FO${posX},${posY}\n`;
         zpl += `^BQN,2,${qrSize}\n`;
-        zpl += `^FH\n^FD${obj.qrErrorCorrection || 'Q'}A,${zplDataField(obj.content)}^FS\n`;
+        zpl += `^FH\n^FD${qrLevel(obj)}A,${zplDataField(obj.content)}^FS\n`;
         break;
       }
 
