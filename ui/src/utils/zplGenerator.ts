@@ -5,6 +5,7 @@
 
 import { LabelObject, LabelConfig } from '../types';
 import { formatLabelText } from '../components/LabelCanvas';
+import { processBarcodeContent } from '../components/BarcodeRenderer';
 import { getBoxOrigin, barcodeModuleDots, qrCellDots, qrLevel } from '../utils';
 import { MonoBitmap, bitmapToZplGfa, isDarkColor } from './printerBitmap';
 
@@ -106,6 +107,9 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
       }
 
       case 'barcode': {
+        // Dữ liệu qua đúng bộ xử lý của bản xem trước/PDF (EAN-13 tính lại số kiểm tra, CODE39 viết hoa); trống hoặc sai thì bỏ qua như màn hình/PDF (D128)
+        const bc = processBarcodeContent(obj.content || '', obj.barcodeFormat || 'CODE128');
+        if (!bc.valid || !bc.encodedContent) break;
         // Chọn độ rộng vạch theo bề rộng khung đối tượng (giống bản xem trước) thay vì làm tròn số cố định
         const barWidth = barcodeModuleDots(obj, w);
         const barHeight = h;
@@ -123,11 +127,12 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
           zpl += `^BCN,${barHeight},${showText},N,N\n`;
         }
         
-        zpl += `^FH\n^FD${zplDataField(obj.content)}^FS\n`;
+        zpl += `^FH\n^FD${zplDataField(bc.encodedContent)}^FS\n`;
         break;
       }
 
       case 'qrcode': {
+        if (!(obj.content || '').trim()) break; // QR rỗng: bỏ qua như màn hình/PDF
         // Calculate module size (scale) for QR code (1 to 10)
         const qrSize = qrCellDots(obj, w);
         

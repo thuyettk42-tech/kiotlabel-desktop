@@ -5,6 +5,7 @@
 
 import { LabelObject } from '../types';
 import { formatLabelText } from '../components/LabelCanvas';
+import { processBarcodeContent } from '../components/BarcodeRenderer';
 import { getBoxOrigin, barcodeModuleDots, qrCellDots, qrLevel } from '../utils';
 import { MonoBitmap, Bar, MAX_TSPL_BARS, bitmapToBars, ellipseBitmap, isDarkColor } from './printerBitmap';
 
@@ -166,6 +167,9 @@ export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies
       }
 
       case 'barcode': {
+        // Dữ liệu qua đúng bộ xử lý của bản xem trước/PDF; trống hoặc sai thì bỏ qua (D128)
+        const bc = processBarcodeContent(obj.content || '', obj.barcodeFormat || 'CODE128');
+        if (!bc.valid || !bc.encodedContent) break;
         // Độ rộng vạch theo bề rộng khung đối tượng; CODE39 dùng tỉ lệ rộng:hẹp 3:1
         const barWidth = barcodeModuleDots(obj, w);
         const barHeight = h;
@@ -179,11 +183,12 @@ export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies
         }
         
         // BARCODE X, Y, "code type", height, human-readable, rotation, narrow, wide, "content"
-        tspl += `BARCODE ${posX},${posY},"${formatCode}",${barHeight},${showText},0,${barWidth},${obj.barcodeFormat === 'CODE39' ? barWidth * 3 : barWidth * 2},"${tsplEscape(obj.content)}"\n`;
+        tspl += `BARCODE ${posX},${posY},"${formatCode}",${barHeight},${showText},0,${barWidth},${obj.barcodeFormat === 'CODE39' ? barWidth * 3 : barWidth * 2},"${tsplEscape(bc.encodedContent)}"\n`;
         break;
       }
 
       case 'qrcode': {
+        if (!(obj.content || '').trim()) break; // QR rỗng: bỏ qua như màn hình/PDF
         // Module size (scale) for QR code (1 to 10)
         const qrSize = qrCellDots(obj, w);
         

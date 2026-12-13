@@ -3447,7 +3447,7 @@ export default function App() {
     }
     const body = parts.join("\n");
     if (failedImages.size > 0) {
-      alert(t("Có {size} đối tượng không dựng được cho máy in: hình ảnh (kể cả ảnh nền tem) từ địa chỉ web chặn truy cập sẽ bị bỏ qua (hãy tải ảnh lên từ máy tính); đối tượng xoay hoặc nét đứt không dựng được sẽ in ở dạng không xoay/nét liền.", { size: failedImages.size }));
+      alert(t("Có {size} đối tượng không dựng được cho máy in và đã bị bỏ qua hoặc in ở dạng đơn giản: hình ảnh (kể cả ảnh nền tem) từ địa chỉ web chặn truy cập (hãy tải ảnh lên từ máy tính), mã vạch có dữ liệu không hợp lệ (xem thông báo đỏ trên tem), đối tượng xoay hoặc nét đứt không dựng được sẽ in ở dạng không xoay/nét liền.", { size: failedImages.size }));
     }
     const total = jobs.reduce((sum, j) => sum + j.copies, 0);
     const bytes = lang === "tspl" ? tsplToBytes(body) : new TextEncoder().encode(body);
