@@ -12,7 +12,7 @@ launcher/    C# (.NET 8): KiotLabel.exe = máy chủ cục bộ + trình khởi 
   GdiPrinter.cs   in trang vẽ trực tiếp ra máy in thường (A4/A5) bằng GDI: chạy danh sách lệnh vẽ do ui/src/utils/vectorPdf/recorder.ts ghi (cú pháp như luồng nội dung PDF + lệnh T chữ, I ảnh)
   AppInfo.cs      số phiên bản (nguồn của phiên bản desktop)
 ui/          mã nguồn giao diện KiotLabel (React + Vite); là bản sao đồng bộ từ bản web (mục 4). Bản build (ui/dist) được NHÚNG vào KiotLabel.exe
-server/      server.mjs: máy chủ Node tương đương cho macOS/Linux (in qua CUPS). Chưa kiểm thử, chưa phát hành, KHÔNG nằm trong KiotLabel.exe
+server/      server.mjs: máy chủ Node tương đương cho macOS/Linux (in qua CUPS). Chưa kiểm thử, chưa phát hành, KHÔNG nằm trong KiotLabel.exe; nhánh Windows của nó trả lỗi 501 (không còn gọi KiotLabel.exe --print-raw vốn không tồn tại, D131 13/12/2026)
 scripts/     build-desktop.mjs (đóng gói), check-release.mjs (kiểm tra trước khi phát hành)
 docs/        UNG-DUNG-OFFLINE.md (mô tả ứng dụng), PHAT-HANH.md (tài liệu này)
 .github/workflows/  ci.yml (kiểm tra mỗi lần push), release.yml (phát hành lên Releases)

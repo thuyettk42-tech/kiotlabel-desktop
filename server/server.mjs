@@ -2,7 +2,7 @@
 //  - Chỉ nghe ở 127.0.0.1 (cổng ngẫu nhiên), chỉ nhận Host là 127.0.0.1:<cổng>, mọi API cần mã xác thực ngẫu nhiên mỗi lần chạy
 //    (mã được chèn vào trang HTML do chính máy chủ này phục vụ, trang web khác không đọc được).
 //  - Phục vụ bản build tĩnh của KiotLabel và API máy in: liệt kê máy in, gửi lệnh ZPL/TSPL thẳng ra máy in.
-//  - Windows: dùng KiotLabel.exe (--list-printers / --print-raw, spooler RAW). macOS/Linux: CUPS (lpstat / lp -o raw).
+//  - macOS/Linux: CUPS (lpstat / lp -o raw). Windows: KHÔNG dùng tệp này để in; KiotLabel.exe tự có máy chủ cục bộ và in thẳng qua spooler RAW (launcher/LocalServer.cs). (--list-printers của KiotLabel.exe vẫn được gọi ở đây chỉ để liệt kê máy in.)
 // Cách chạy: node server.mjs [--app-dir <thư-mục>] [--launcher <KiotLabel.exe>] [--open] [--port <n>] [--parent-pid <pid>]
 
 import http from 'node:http';
@@ -70,15 +70,9 @@ async function printRaw(printerName, bytes, docName) {
   if (!printers.some((p) => p.name === printerName)) return { ok: false, status: 404, error: 'Không thấy máy in "' + printerName + '". Bấm làm mới danh sách máy in.' };
   const safeDoc = String(docName || 'KiotLabel').replace(/[^\p{L}\p{N} ._()-]/gu, '').slice(0, 80) || 'KiotLabel';
   if (process.platform === 'win32') {
-    if (!LAUNCHER || !fs.existsSync(LAUNCHER)) return { ok: false, status: 500, error: 'Thiếu KiotLabel.exe để gửi lệnh ra máy in.' };
-    const tmp = path.join(os.tmpdir(), 'kiotlabel-' + crypto.randomBytes(8).toString('hex') + '.prn');
-    fs.writeFileSync(tmp, bytes, { mode: 0o600 });
-    try {
-      const r = await run(LAUNCHER, ['--print-raw', '--printer', printerName, '--file', tmp, '--doc', safeDoc], { timeout: 120000 });
-      let info = {}; try { info = JSON.parse(r.stdout || '{}'); } catch { /* bỏ qua */ }
-      if (r.code === 0 && info.ok) return { ok: true, bytes: info.bytes ?? bytes.length };
-      return { ok: false, status: 502, error: info.error || r.stderr || 'Máy in từ chối lệnh (mã ' + r.code + ').' };
-    } finally { fs.rm(tmp, { force: true }, () => {}); }
+    // KiotLabel.exe KHÔNG có chế độ dòng lệnh --print-raw (in thẳng chạy trong máy chủ cục bộ của chính KiotLabel.exe, launcher/LocalServer.cs).
+    // server.mjs chỉ dành cho macOS/Linux (CUPS); trên Windows hãy dùng KiotLabel.exe.
+    return { ok: false, status: 501, error: 'Máy chủ Node này chỉ in được trên macOS/Linux (CUPS). Trên Windows hãy dùng KiotLabel.exe.' };
   }
   const r = await run('lp', ['-d', printerName, '-o', 'raw', '-t', safeDoc], { input: bytes, timeout: 120000 });
   return r.code === 0 ? { ok: true, bytes: bytes.length } : { ok: false, status: 502, error: r.stderr.trim() || 'lp lỗi (mã ' + r.code + ')' };
@@ -139,7 +133,7 @@ async function handle(req, res) {
   const route = url.pathname.slice('/api/desktop/'.length);
   try {
     if (route === 'info' && req.method === 'GET') {
-      return sendJson(res, 200, { ok: true, version: VERSION, platform: process.platform, arch: process.arch, node: process.version, rawPrint: process.platform !== 'win32' || !!LAUNCHER });
+      return sendJson(res, 200, { ok: true, version: VERSION, platform: process.platform, arch: process.arch, node: process.version, rawPrint: process.platform !== 'win32' });
     }
     if (route === 'heartbeat' && req.method === 'POST') { lastBeat = Date.now(); everBeat = true; return sendJson(res, 200, { ok: true }); }
     if (route === 'printers' && req.method === 'GET') {
