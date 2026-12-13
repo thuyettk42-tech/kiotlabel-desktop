@@ -7012,10 +7012,10 @@ export default function App() {
 
                       {objects.some((o) => o.type === "image") && (
                         <p className="font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 kl-t-note">
-                          {t("⚠️ Hình ảnh không được xuất sang lệnh máy in (sẽ bị bỏ qua). Dùng PDF nếu tem có logo/ảnh.")}</p>
+                          {t("Hình ảnh được in thành ảnh đen trắng ở độ phân giải máy in; logo nhiều chi tiết có thể kém nét hơn PDF.")}</p>
                       )}
                       <p className="text-slate-500 leading-snug kl-t-note">
-                        {t("Chữ tiếng Việt có dấu cần máy in đã nạp font TrueType. Nếu máy in chưa có font, hãy dùng PDF.")}</p>
+                        {t("Chữ có dấu, đối tượng xoay và nét đứt được in thành ảnh nên không cần font trong máy in; chữ không dấu dùng font có sẵn của máy in.")}</p>
 
                       <button
                         type="button"
