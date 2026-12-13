@@ -30,31 +30,32 @@ interface ZPLConfig {
   background?: MonoBitmap;
 }
 
+/** Một ô (một tem) của hàng cuộn nhiều cột: đối tượng đã giải dữ liệu Excel và ảnh đơn sắc dựng sẵn của riêng ô đó. */
+export interface RollCellInput {
+  objs: LabelObject[];
+  bitmaps?: Record<string, MonoBitmap>;
+  background?: MonoBitmap;
+}
+
+/** Cấu hình cuộn nhiều cột: bề rộng toàn cuộn (mm) và vị trí x (mm) của mép trái từng ô (xem printerRoll.ts). */
+export interface ZPLRollConfig extends ZPLConfig {
+  totalWidthMm: number;
+  offsetsMm: number[];
+}
+
 /**
- * High-fidelity ZPL compiler from standard label design objects
- * Matches physical dimensions exactly using DPI-to-Dots conversion.
+ * Nội dung (chưa có ^XA/^PW/^XZ) của MỘT tem, dịch sang phải `xOff` chấm (ô thứ c của hàng cuộn nhiều cột).
+ * Mọi toạ độ ngang (^FO) đều cộng `xOff`; ảnh nền và ảnh dựng sẵn cũng vậy.
  */
-export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies = 1): string {
+function zplLabelBody(objects: LabelObject[], config: ZPLConfig, xOff: number): string {
   const { dpi, labelWidthMm, labelHeightMm } = config;
-  
-  // Calculate mm to dots scale
   const mmToDots = dpi / 25.4;
-  
-  const widthDots = Math.round(labelWidthMm * mmToDots);
-  const heightDots = Math.round(labelHeightMm * mmToDots);
-  
   let zpl = "";
-  
-  // 1. Initialize label, print width, label length, and UTF-8 encoding
-  zpl += "^XA\n";
-  zpl += `^PW${widthDots}\n`;
-  zpl += `^LL${heightDots}\n`;
-  zpl += "^CI28\n"; // Enable UTF-8 encoding for Vietnamese characters
 
   // Ảnh nền tem in trước để các đối tượng nằm đè lên
   const bg = config.background;
   if (bg && bg.width > 0 && bg.height > 0) {
-    zpl += `^FO${bg.x ?? 0},${bg.y ?? 0}\n${bitmapToZplGfa(bg)}^FS\n`;
+    zpl += `^FO${(bg.x ?? 0) + xOff},${bg.y ?? 0}\n${bitmapToZplGfa(bg)}^FS\n`;
   }
 
   // 2. Compile each object
@@ -70,7 +71,8 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
     const h = Math.round(obj.height * mmToDots);
 
     // Keep positions inside non-negative bounds
-    const posX = Math.max(0, x);
+    const baseX = Math.max(0, x);
+    const posX = baseX + xOff; // cộng độ lệch của ô trong hàng cuộn nhiều cột (0 với một cột)
     const posY = Math.max(0, y);
 
     // Đối tượng đã dựng sẵn thành ảnh đơn sắc (hình ảnh, đối tượng xoay, hình nét đứt/chấm): in ảnh đó.
@@ -78,7 +80,7 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
     const preBmp = obj.id ? config.bitmaps?.[obj.id] : undefined;
     if (preBmp) {
       if (preBmp.width > 0 && preBmp.height > 0) {
-        zpl += `^FO${preBmp.x ?? posX},${preBmp.y ?? posY}\n${bitmapToZplGfa(preBmp)}^FS\n`;
+        zpl += `^FO${(preBmp.x ?? baseX) + xOff},${preBmp.y ?? posY}\n${bitmapToZplGfa(preBmp)}^FS\n`;
       }
       continue;
     }
@@ -178,9 +180,47 @@ export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies =
     }
   }
 
-  // Số bản in của nhãn này (^PQ: tổng số, tạm dừng, số nhãn giữa các lần tạm dừng, ghi đè)
-  const qty = Math.max(1, Math.min(9999, Math.round(copies) || 1));
+  return zpl;
+}
+
+const zplQty = (copies: number) => Math.max(1, Math.min(9999, Math.round(copies) || 1));
+
+/**
+ * ZPL cho một HÀNG cuộn nhiều cột (D130): một khối ^XA..^XZ rộng cả cuộn (^PW tổng), mỗi ô dựng như một tem
+ * tại vị trí của nó; `copies` là số lần in liên tiếp đúng hàng này (^PQ). Hàng cuối của lô có thể ít ô hơn số cột.
+ */
+export function convertRollRowToZPL(cells: RollCellInput[], config: ZPLRollConfig, copies = 1): string {
+  const { dpi, labelHeightMm } = config;
+  const mmToDots = dpi / 25.4;
+  const widthDots = Math.round(config.totalWidthMm * mmToDots);
+  const heightDots = Math.round(labelHeightMm * mmToDots);
+
+  let zpl = "";
+  // 1. Initialize label, print width (cả cuộn), label length, and UTF-8 encoding
+  zpl += "^XA\n";
+  zpl += `^PW${widthDots}\n`;
+  zpl += `^LL${heightDots}\n`;
+  zpl += "^CI28\n"; // Enable UTF-8 encoding for Vietnamese characters
+  cells.forEach((cell, c) => {
+    const xOff = Math.round((config.offsetsMm[c] ?? 0) * mmToDots);
+    zpl += zplLabelBody(cell.objs, { ...config, bitmaps: cell.bitmaps, background: cell.background }, xOff);
+  });
+  // Số lần in của hàng này (^PQ: tổng số, tạm dừng, số nhãn giữa các lần tạm dừng, ghi đè)
+  const qty = zplQty(copies);
   if (qty > 1) zpl += `^PQ${qty},0,1,N\n`;
   zpl += "^XZ";
   return zpl;
+}
+
+/**
+ * High-fidelity ZPL compiler from standard label design objects
+ * Matches physical dimensions exactly using DPI-to-Dots conversion.
+ * Một tem một lệnh (cuộn một cột); cuộn nhiều cột dùng convertRollRowToZPL.
+ */
+export function convertToZPL(objects: LabelObject[], config: ZPLConfig, copies = 1): string {
+  return convertRollRowToZPL(
+    [{ objs: objects, bitmaps: config.bitmaps, background: config.background }],
+    { ...config, totalWidthMm: config.labelWidthMm, offsetsMm: [0] },
+    copies,
+  );
 }

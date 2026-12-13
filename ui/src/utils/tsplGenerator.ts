@@ -87,25 +87,30 @@ interface TSPLConfig {
   binaryBitmaps?: boolean;
 }
 
+/** Một ô (một tem) của hàng cuộn nhiều cột: đối tượng đã giải dữ liệu Excel và ảnh đơn sắc dựng sẵn của riêng ô đó. */
+export interface TsplRollCellInput {
+  objs: LabelObject[];
+  bitmaps?: Record<string, MonoBitmap>;
+  background?: MonoBitmap;
+}
+
+/** Cấu hình cuộn nhiều cột: bề rộng toàn cuộn (mm) và vị trí x (mm) của mép trái từng ô (xem printerRoll.ts). */
+export interface TSPLRollConfig extends TSPLConfig {
+  totalWidthMm: number;
+  offsetsMm: number[];
+}
+
+/** Số mm gọn cho lệnh SIZE (tối đa 2 chữ số thập phân, bỏ số 0 thừa). */
+const tsplMm = (v: number) => String(Math.round(v * 100) / 100);
+
 /**
- * High-fidelity TSPL compiler from standard label design objects
- * Matches physical dimensions exactly using DPI-to-Dots conversion.
+ * Nội dung (chưa có SIZE/CLS/PRINT) của MỘT tem, dịch sang phải `xOff` chấm (ô thứ c của hàng cuộn nhiều cột).
+ * Mọi toạ độ ngang cộng `xOff`; ảnh nền và ảnh dựng sẵn cũng vậy.
  */
-export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies = 1): string {
-  const { dpi, labelWidthMm, labelHeightMm, gapMm = 3 } = config;
-  
-  // Calculate mm to dots scale
+function tsplLabelBody(objects: LabelObject[], config: TSPLConfig, xOff: number): string {
+  const { dpi, labelWidthMm, labelHeightMm } = config;
   const mmToDots = dpi / 25.4;
-  
   let tspl = "";
-  
-  // 1. Initialize label configuration, codepage UTF-8 and CLS
-  tspl += `SIZE ${labelWidthMm} mm, ${labelHeightMm} mm\n`;
-  tspl += `GAP ${gapMm} mm, 0 mm\n`;
-  tspl += "DIRECTION 1\n";
-  tspl += "OFFSET 0\n";
-  tspl += "CODEPAGE UTF-8\n"; // Ensure correct Vietnamese rendering
-  tspl += "CLS\n"; // Clear image buffer
 
   // In một ảnh đơn sắc: BITMAP nhị phân nếu được bật, nếu không thì các khối BAR
   const emitBitmap = (bmp: MonoBitmap, bx: number, by: number, label: string) =>
@@ -113,7 +118,7 @@ export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies
 
   // Ảnh nền tem in trước để các đối tượng nằm đè lên
   const bg = config.background;
-  if (bg && bg.width > 0 && bg.height > 0) tspl += emitBitmap(bg, bg.x ?? 0, bg.y ?? 0, "background");
+  if (bg && bg.width > 0 && bg.height > 0) tspl += emitBitmap(bg, (bg.x ?? 0) + xOff, bg.y ?? 0, "background");
 
   // 2. Compile each object
   for (const obj of objects) {
@@ -128,7 +133,8 @@ export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies
     const h = Math.round(obj.height * mmToDots);
 
     // Keep positions inside non-negative bounds
-    const posX = Math.max(0, x);
+    const baseX = Math.max(0, x);
+    const posX = baseX + xOff; // cộng độ lệch của ô trong hàng cuộn nhiều cột (0 với một cột)
     const posY = Math.max(0, y);
 
     // Đối tượng đã dựng sẵn thành ảnh đơn sắc (hình ảnh, đối tượng xoay, hình nét đứt/chấm): in ảnh đó.
@@ -136,7 +142,7 @@ export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies
     const preBmp = obj.id ? config.bitmaps?.[obj.id] : undefined;
     if (preBmp) {
       if (preBmp.width > 0 && preBmp.height > 0) {
-        tspl += emitBitmap(preBmp, preBmp.x ?? posX, preBmp.y ?? posY, `${obj.type} ${obj.id}`);
+        tspl += emitBitmap(preBmp, (preBmp.x ?? baseX) + xOff, preBmp.y ?? posY, `${obj.type} ${obj.id}`);
       }
       continue;
     }
@@ -240,8 +246,45 @@ export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies
     }
   }
 
+  return tspl;
+}
+
+/**
+ * TSPL cho một HÀNG cuộn nhiều cột (D130): SIZE rộng cả cuộn, mỗi ô dựng như một tem tại vị trí của nó,
+ * `copies` là số lần in liên tiếp đúng hàng này (PRINT). Hàng cuối của lô có thể ít ô hơn số cột.
+ */
+export function convertRollRowToTSPL(cells: TsplRollCellInput[], config: TSPLRollConfig, copies = 1): string {
+  const { dpi, labelHeightMm, gapMm = 3 } = config;
+  const mmToDots = dpi / 25.4;
+
+  let tspl = "";
+  // 1. Initialize label configuration, codepage UTF-8 and CLS
+  tspl += `SIZE ${tsplMm(config.totalWidthMm)} mm, ${labelHeightMm} mm\n`;
+  tspl += `GAP ${gapMm} mm, 0 mm\n`;
+  tspl += "DIRECTION 1\n";
+  tspl += "OFFSET 0\n";
+  tspl += "CODEPAGE UTF-8\n"; // Ensure correct Vietnamese rendering
+  tspl += "CLS\n"; // Clear image buffer
+  cells.forEach((cell, c) => {
+    const xOff = Math.round((config.offsetsMm[c] ?? 0) * mmToDots);
+    tspl += tsplLabelBody(cell.objs, { ...config, bitmaps: cell.bitmaps, background: cell.background }, xOff);
+  });
+
   // 3. Print command
   const qty = Math.max(1, Math.min(9999, Math.round(copies) || 1));
   tspl += `PRINT ${qty},1\n`;
   return tspl;
+}
+
+/**
+ * High-fidelity TSPL compiler from standard label design objects
+ * Matches physical dimensions exactly using DPI-to-Dots conversion.
+ * Một tem một lệnh (cuộn một cột); cuộn nhiều cột dùng convertRollRowToTSPL.
+ */
+export function convertToTSPL(objects: LabelObject[], config: TSPLConfig, copies = 1): string {
+  return convertRollRowToTSPL(
+    [{ objs: objects, bitmaps: config.bitmaps, background: config.background }],
+    { ...config, totalWidthMm: config.labelWidthMm, offsetsMm: [0] },
+    copies,
+  );
 }

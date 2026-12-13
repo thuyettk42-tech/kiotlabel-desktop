@@ -16,10 +16,11 @@ import { idealInterfaceZoom } from "./utils/touchEdit";
 import { setQuickValue } from "./utils/quickEntry";
 import { resizeImage, safeLocalStorage, sanitizeObjects, sanitizeLabelConfig, dropRemoteImages, isRemoteUrl, normalizeToCenterRelative, markCenterRelative } from "./utils";
 import { sanitizeSheetConfig, sanitizeExcelColumns, sanitizeExcelData, compactRowsToObjects, sanitizeTab, sanitizeSavedDesigns } from "./utils/sanitizeDesign";
-import { convertToZPL } from "./utils/zplGenerator";
+import { convertToZPL, convertRollRowToZPL } from "./utils/zplGenerator";
+import { rollColumns, planRollRows } from "./utils/printerRoll";
 import { rollMargins } from "./utils/rollMargins";
 import { UnitMmInput } from "./components/UnitMmInput";
-import { convertToTSPL, tsplToBytes } from "./utils/tsplGenerator";
+import { convertToTSPL, convertRollRowToTSPL, tsplToBytes } from "./utils/tsplGenerator";
 import { MAX_LABELS, MAX_LABELS_RASTER, buildPrintManifest } from "./utils/printLimits";
 import { ProductTour, type TourStep } from "./components/ProductTour";
 import { buildTourSteps } from "./tourSteps";
@@ -3438,12 +3439,28 @@ export default function App() {
     const failedImages = new Set<string>();
     const parts: string[] = [];
     const bgSpec = { image: labelConfig.bgImagePrint === false ? undefined : labelConfig.bgImage, opacity: labelConfig.bgImageOpacity, size: labelConfig.bgImageSize };
-    for (const j of jobs) {
-      const { bitmaps, failedIds, background } = await prepareObjectBitmaps(j.objs, dpi, labelConfig.width, labelConfig.height, bgSpec);
-      failedIds.forEach((id) => failedImages.add(id));
-      // TSPL: ảnh xuất bằng BITMAP nhị phân (gọn, giữ được ảnh dither); ZPL dùng ^GFA dạng văn bản
-      const jobCfg = { ...cfg, bitmaps, background, binaryBitmaps: true };
-      parts.push(lang === "zpl" ? convertToZPL(j.objs, jobCfg, j.copies) : convertToTSPL(j.objs, jobCfg, j.copies));
+    const roll = rollColumns(labelConfig.width, sheetConfig);
+    if (roll.cols > 1) {
+      // Cuộn nhiều cột (D130): mỗi lần in là một HÀNG rộng cả cuộn, mỗi ô một tem (cùng hình học với PDF cuộn)
+      const prepared: Array<{ objs: LabelObject[]; bitmaps: Record<string, MonoBitmap>; background?: MonoBitmap }> = [];
+      for (const j of jobs) {
+        const { bitmaps, failedIds, background } = await prepareObjectBitmaps(j.objs, dpi, labelConfig.width, labelConfig.height, bgSpec);
+        failedIds.forEach((id) => failedImages.add(id));
+        prepared.push({ objs: j.objs, bitmaps, background });
+      }
+      const rollCfg = { ...cfg, binaryBitmaps: true, totalWidthMm: roll.totalWidthMm, offsetsMm: roll.offsetsMm };
+      for (const row of planRollRows(jobs.map((j) => j.copies), roll.cols)) {
+        const cells = row.cells.map((ji) => prepared[ji]);
+        parts.push(lang === "zpl" ? convertRollRowToZPL(cells, rollCfg, row.copies) : convertRollRowToTSPL(cells, rollCfg, row.copies));
+      }
+    } else {
+      for (const j of jobs) {
+        const { bitmaps, failedIds, background } = await prepareObjectBitmaps(j.objs, dpi, labelConfig.width, labelConfig.height, bgSpec);
+        failedIds.forEach((id) => failedImages.add(id));
+        // TSPL: ảnh xuất bằng BITMAP nhị phân (gọn, giữ được ảnh dither); ZPL dùng ^GFA dạng văn bản
+        const jobCfg = { ...cfg, bitmaps, background, binaryBitmaps: true };
+        parts.push(lang === "zpl" ? convertToZPL(j.objs, jobCfg, j.copies) : convertToTSPL(j.objs, jobCfg, j.copies));
+      }
     }
     const body = parts.join("\n");
     if (failedImages.size > 0) {
