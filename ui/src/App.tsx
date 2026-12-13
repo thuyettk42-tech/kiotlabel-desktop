@@ -106,7 +106,7 @@ import {
   Play,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { t, useLang, setLang } from "./i18n";
+import { t, useLang, setLang, localizeDefaultName } from "./i18n";
 
 interface TomyTemplate {
   name: string;
@@ -7452,7 +7452,7 @@ export default function App() {
                       />
                     ) : (
                       <span className="truncate max-w-[130px] font-sans">
-                        {tab.name}
+                        {localizeDefaultName(tab.name)}
                       </span>
                     )}
                     
@@ -7466,7 +7466,7 @@ export default function App() {
                     {tabs.length > 1 && !isEditing && (
                       <button
                         type="button"
-                        onClick={(e) => handleDeleteTabClick(tab.id, tab.name, e)}
+                        onClick={(e) => handleDeleteTabClick(tab.id, localizeDefaultName(tab.name), e)}
                         className="p-0.5 ml-2 transition-all relative z-30 cursor-pointer shrink-0 flex items-center justify-center text-slate-400 hover:text-red-600 hover:scale-110"
                         title={t("Xóa mẫu thiết kế này")}
                       >

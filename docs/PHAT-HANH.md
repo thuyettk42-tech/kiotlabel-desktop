@@ -47,7 +47,7 @@ Thử thủ công trước mỗi lần phát hành (bắt buộc, máy tự đ�
 ## 3. Phát hành lên GitHub Releases
 
 1. Cập nhật số phiên bản nếu cần (mục 5), commit, push lên `main`, chờ `ci.yml` xanh.
-2. Gắn nhãn và đẩy: `git tag v3.6.11 && git push origin v3.6.11` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
+2. Gắn nhãn và đẩy: `git tag v3.6.12 && git push origin v3.6.12` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
 3. `release.yml` dựng `KiotLabel.exe` trên máy chủ GitHub (windows-latest), chạy `check-release`, tạo **chứng thực nguồn gốc** (attestation), rồi tạo Release kèm
    `KiotLabel.exe` và `KiotLabel.exe.sha256`. Có thể chạy thủ công ở Actions → Release → Run workflow (chỉ dựng, không tạo Release nếu không có nhãn).
 4. Website trỏ tới `https://github.com/thuyettk42-tech/kiotlabel-desktop/releases/latest/download/KiotLabel.exe`: luôn là bản mới nhất,
@@ -68,7 +68,7 @@ Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát
 
 > **Tên phiên bản (D98 của repo website):** từ 2/12/2026 KiotLabel là V3.6 và số của tệp `.exe` đi theo 3.6.x (3.6.1 là bản đầu); các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật này.
 >
-> **Mốc đồng bộ gần nhất:** desktop 3.6.11 (D128; ĐÃ PHÁT HÀNH 13/12/2026, nhãn `v3.6.11`, CI và Release xanh, `KiotLabel.exe` 17.570.566 byte, SHA-256 `2b21731a…2831` khớp tệp `.sha256`, `--version` = 3.6.11) lấy giao diện web đến commit `840924e`: lệnh in ZPL/TSPL dùng dữ liệu mã vạch đã xử lý như màn hình/PDF (EAN-13 tính lại số kiểm tra, CODE39 viết hoa), bỏ mã vạch/QR trống hoặc sai, sửa thông báo lỗi dựng lệnh in; kèm test `printerData.test.ts` (máy in giả lập `e2e/printer-matrix.mjs` chỉ có ở repo website). Khác biệt cố ý của bản offline so với web: không có `trackOfflineDownload` ở `App.tsx` (3 chỗ). Bản trước: 3.6.10 (web đến `a3149a6`, đã phát hành 13/12/2026, `KiotLabel.exe` 17.566.470 byte, SHA-256 `a2db45ba…91c4`). Lần sau lấy `<commit-trước>` là `840924e`, ghi lại mốc mới ở `docs/PROJECT_STATUS.md` của repo website.
+> **Mốc đồng bộ gần nhất:** desktop 3.6.12 (D129, tên mẫu mặc định đổi theo ngôn ngữ VI/EN; CHƯA PHÁT HÀNH, chờ CI xanh rồi gắn nhãn `v3.6.12`). Đồng bộ từ website `840924e` đến `efe5d8e` (3 tệp: `App.tsx`, `i18n/index.ts`, `tests/i18n.test.ts`; patch áp sạch, không hunk bị từ chối). `ui/src/App.tsx` vẫn chỉ khác web ở 3 chỗ `trackOfflineDownload`. Đã kiểm: lint sạch, 181 test đơn vị đạt, `build-desktop.mjs` 0 lỗi, `KiotLabel.exe` 17.566.470 byte, `--version` = 3.6.12. Chưa mở thử giao diện `.exe`.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`

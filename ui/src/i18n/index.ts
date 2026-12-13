@@ -74,3 +74,17 @@ export function t(vi: string, vars?: Record<string, string | number>): string {
 
 /** Đánh dấu chuỗi gốc (tiếng Việt) khai báo ở mức module để dịch sau bằng t(biến) lúc hiển thị; trả về nguyên chuỗi. */
 export const tk = (vi: string): string => vi;
+
+/**
+ * Tên mẫu mặc định (do ứng dụng tự đặt) được lưu theo ngôn ngữ lúc tạo, nên đổi VI/EN thì tên cũ còn nguyên ngôn ngữ cũ.
+ * Hàm này nhận tên đã lưu (VI hoặc EN) và trả về tên mặc định theo ngôn ngữ hiện tại; tên do người dùng đặt giữ nguyên (D129).
+ */
+export function localizeDefaultName(name: string, lang: Lang = current): string {
+  const fixed = ["Tem Kệ Siêu Thị Mặc Định", "Mẫu Thiết Kế 1"];
+  for (const vi of fixed) {
+    if (name === vi || name === translate("en", vi)) return translate(lang, vi);
+  }
+  const m = /^(?:Mẫu Thiết Kế|Design) (\d+)$/.exec(name);
+  if (m) return translate(lang, "Mẫu Thiết Kế {nextIndex}", { nextIndex: m[1] });
+  return name;
+}

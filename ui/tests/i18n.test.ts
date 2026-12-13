@@ -68,3 +68,14 @@ test('i18n: translate thay biến và rơi về tiếng Việt khi thiếu khóa
   assert.equal(translate('en', 'Chưa có bản dịch này {n}', { n: 3 }), 'Chưa có bản dịch này 3');
   assert.equal(translate('en', 'Mẫu Thiết Kế {nextIndex}', { nextIndex: 2 }), 'Design 2');
 });
+
+import { localizeDefaultName } from '../src/i18n';
+test('localizeDefaultName: tên mẫu mặc định đổi theo ngôn ngữ, tên người dùng giữ nguyên', () => {
+  assert.equal(localizeDefaultName('Tem Kệ Siêu Thị Mặc Định', 'en'), 'Default Supermarket Shelf Label');
+  assert.equal(localizeDefaultName('Default Supermarket Shelf Label', 'vi'), 'Tem Kệ Siêu Thị Mặc Định');
+  assert.equal(localizeDefaultName('Mẫu Thiết Kế 1', 'en'), 'Design 1');
+  assert.equal(localizeDefaultName('Design 3', 'vi'), 'Mẫu Thiết Kế 3');
+  assert.equal(localizeDefaultName('Mẫu Thiết Kế 12', 'en'), 'Design 12');
+  assert.equal(localizeDefaultName('Tem kệ của tôi', 'en'), 'Tem kệ của tôi');
+  assert.equal(localizeDefaultName('Design 2 final', 'vi'), 'Design 2 final');
+});
