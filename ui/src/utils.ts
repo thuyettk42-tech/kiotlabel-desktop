@@ -5,7 +5,7 @@
 
 import type { LabelObject } from './types';
 import QRCode from 'qrcode';
-import { barcodeModuleCount, barcodeNeedsBitmap, encodeExtraBarcode, normalizeBarcodeFormat } from './utils/barcodeFormats';
+import { barcodeModuleCount, barcodeNeedsBitmap, encodeExtraBarcode, normalizeBarcodeFormat, type ExtraBarcodeFormat } from './utils/barcodeFormats';
 
 // Sizing conversion helpers
 // 1 inch = 25.4 millimeters
@@ -269,10 +269,10 @@ export function estimateBarcodeModules(format: string | undefined, content: stri
   // Chuẩn mới (EAN-8, UPC-A, ITF-14, Codabar): đếm bằng chính jsbarcode trên dữ liệu đã chuẩn hóa
   if (barcodeNeedsBitmap(format)) {
     const nf = normalizeBarcodeFormat(format);
-    const enc = encodeExtraBarcode(content || '', nf as 'EAN8' | 'UPCA' | 'ITF14' | 'CODABAR');
+    const enc = encodeExtraBarcode(content || '', nf as ExtraBarcodeFormat);
     const n = enc.valid ? barcodeModuleCount(nf, enc.encodedContent) : null;
     if (n) return n;
-    return nf === 'EAN8' ? 67 : nf === 'UPCA' ? 95 : nf === 'ITF14' ? 135 : (len + 2) * 10;
+    return nf === 'EAN8' ? 67 : nf === 'UPCA' ? 95 : nf === 'ITF14' ? 135 : nf === 'GS1128' ? (len + 2) * 11 + 13 : nf === 'CODE93' ? (len + 3) * 9 + 1 : nf === 'MSI' ? (len + 2) * 12 + 11 : (len + 2) * 10;
   }
   if (format === 'EAN13') return 95;
   // Mỗi ký tự CODE39 = 6 vạch/khoảng hẹp + 3 rộng + 1 khoảng nối: với tỉ lệ rộng:hẹp 3:1 (TSPL ép wide = 3 x narrow, ZPL ^BY mặc định 3.0) là 16 module

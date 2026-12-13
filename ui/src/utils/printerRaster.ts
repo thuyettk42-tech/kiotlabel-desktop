@@ -14,7 +14,8 @@ import QRCode from 'qrcode';
 import { LabelObject } from '../types';
 import { formatLabelText } from '../components/LabelCanvas';
 import { processBarcodeContent } from '../components/BarcodeRenderer';
-import { barcodeNeedsBitmap, jsBarcodeFormat, normalizeBarcodeFormat } from './barcodeFormats';
+import { barcodeNeedsBitmap, jsBarcodeOptions, normalizeBarcodeFormat } from './barcodeFormats';
+import { encodeMatrix, ensureMatrixLib, isMatrixFormat, matrixCellSize, matrixRuns, objectsUseMatrix } from './matrixCodes';
 import { anchorMultipliers, usesAnchor, barcodeModuleDots, qrCellDots, qrLevel } from '../utils';
 import {
   MonoBitmap, monoFromRgba, monoFromRgbaMode, cropToInk, needsRaster, normalizeAngle, loadImage, rasterizeImageObject
@@ -80,10 +81,24 @@ function drawBarcode(ctx: CanvasRenderingContext2D, obj: LabelObject, w: number,
   const format = normalizeBarcodeFormat(obj.barcodeFormat);
   // Chuẩn mới (EAN-8, UPC-A, ITF-14, Codabar) cần dữ liệu đã chuẩn hóa (số kiểm tra, ký tự bắt đầu/kết thúc); các chuẩn cũ giữ nguyên dữ liệu gốc
   const checked = barcodeNeedsBitmap(format) ? processBarcodeContent(obj.content || '', format) : null;
-  const data = checked && checked.valid ? checked.encodedContent : obj.content;
+  // Dữ liệu sai chuẩn thì bỏ qua như màn hình/PDF (D128, D132); trước đây rơi về dữ liệu thô nên mã như GS1-128 thiếu dấu ngoặc vẫn được dựng
+  if (checked && !checked.valid) throw new Error(checked.error || 'Dữ liệu mã vạch không hợp lệ');
+  const data = checked ? checked.encodedContent : obj.content;
+  // Mã 2D (DataMatrix, PDF417): vẽ ma trận bằng các hình chữ nhật nguyên chấm (điểm sắc nét ở độ phân giải máy in), không chữ dưới mã
+  if (isMatrixFormat(format)) {
+    const m = encodeMatrix(format, data);
+    if (!m.ok) throw new Error('Không mã hóa được mã 2D');
+    const { cx, cy } = matrixCellSize(format, m.code, w, h);
+    // Làm tròn xuống số chấm nguyên (>= 1) để mọi ô đều đúng cỡ; DataMatrix giữ điểm vuông
+    const dotX = Math.max(1, Math.floor(cx));
+    const dotY = Math.max(1, Math.floor(cy));
+    ctx.fillStyle = '#000000';
+    for (const r of matrixRuns(m.code)) ctx.fillRect(r.x * dotX, r.y * dotY, r.len * dotX, dotY);
+    return;
+  }
   const tmp = document.createElement('canvas');
   JsBarcode(tmp, data, {
-    format: jsBarcodeFormat(format),
+    ...jsBarcodeOptions(format),
     width: barcodeModuleDots(obj, w),
     height: Math.max(4, Math.round(showText ? h * 0.8 : h)),
     displayValue: showText,
@@ -310,6 +325,7 @@ export async function prepareObjectBitmaps(
 ): Promise<{ bitmaps: Record<string, MonoBitmap>; failedIds: string[]; background?: MonoBitmap }> {
   const bitmaps: Record<string, MonoBitmap> = {};
   const failedIds: string[] = [];
+  if (objectsUseMatrix(objects)) await ensureMatrixLib(); // mã 2D cần thư viện nạp theo yêu cầu
   let bg: MonoBitmap | undefined;
   if (background && background.image) {
     const b = await rasterizeBackground(background, dpi, labelWidthMm, labelHeightMm);

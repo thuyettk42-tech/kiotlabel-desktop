@@ -4,7 +4,8 @@
  */
 
 import { resolveBarcodeTextAlign, type BarcodeTextAlign } from "../utils/barcodeTextAlign";
-import { encodeExtraBarcode, jsBarcodeFormat, normalizeBarcodeFormat, type BarcodeFormat } from "../utils/barcodeFormats";
+import { encodeMatrix, ensureMatrixLib, isMatrixFormat, isMatrixLibLoaded, matrixSvgPath, matrixViewHeight } from "../utils/matrixCodes";
+import { barcodeNeedsBitmap, encodeExtraBarcode, jsBarcodeOptions, normalizeBarcodeFormat, type BarcodeFormat, type ExtraBarcodeFormat } from "../utils/barcodeFormats";
 import type { LabelObject } from "../types";
 import React, { useEffect, useRef, useState, memo } from "react";
 import JsBarcode from "jsbarcode";
@@ -114,8 +115,8 @@ export function processBarcodeContent(
     return { valid: true, error: null, encodedContent: upper };
   }
 
-  if (format === "EAN8" || format === "UPCA" || format === "ITF14" || format === "CODABAR") {
-    return encodeExtraBarcode(raw, format);
+  if (barcodeNeedsBitmap(format)) {
+    return encodeExtraBarcode(raw, normalizeBarcodeFormat(format) as ExtraBarcodeFormat);
   }
 
   // DEFAULT (CODE128)
@@ -152,6 +153,7 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
     height: number;
   } | null>(null);
 
+  const [matrixReady, setMatrixReady] = useState(isMatrixLibLoaded());
   const [isEditing, setIsEditing] = useState(false);
   const [tempValue, setTempValue] = useState(content);
   const contentBeforeEdit = useRef(content);
@@ -206,8 +208,10 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
   const warning = validation.notice || densityWarning;
   const effectiveContent = validation.valid ? validation.encodedContent : "";
 
-  const showAbove = barcodeShowTextAbove;
-  const showBelow = barcodeShowTextBelow ?? displayValue;
+  // Mã 2D không có dòng chữ đọc được dưới mã (PDF, ảnh in cũng vậy), bất kể thiết lập chữ của mã vạch 1D
+  const is2dFormat = isMatrixFormat(normalizeBarcodeFormat(format));
+  const showAbove = !is2dFormat && barcodeShowTextAbove;
+  const showBelow = !is2dFormat && (barcodeShowTextBelow ?? displayValue);
   const finalFontSizePt = barcodeFontSize ?? fontSize;
 
   useEffect(() => {
@@ -216,6 +220,38 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
 
     if (!svgRef.current) return;
     if (!validation.valid || !effectiveContent) return;
+
+    // Mã 2D (DataMatrix, PDF417): vẽ ma trận điểm thành MỘT đường dẫn SVG; DataMatrix giữ điểm vuông, PDF417 kéo giãn theo khung
+    const fmt2d = normalizeBarcodeFormat(format);
+    if (isMatrixFormat(fmt2d)) {
+      // Thư viện mã 2D nạp theo yêu cầu: chưa có thì nạp rồi vẽ lại (matrixReady đổi làm effect chạy lại)
+      if (!isMatrixLibLoaded()) {
+        let alive = true;
+        ensureMatrixLib().then(() => { if (alive) setMatrixReady(true); }).catch(() => { if (alive) setRenderError(t("Lỗi hiển thị mã vạch")); });
+        return () => { alive = false; };
+      }
+      const m = encodeMatrix(fmt2d, effectiveContent);
+      if (!m.ok) { setRenderError(t("Lỗi hiển thị mã vạch")); return; }
+      const svg = svgRef.current;
+      const vw = m.code.w;
+      const vh = matrixViewHeight(m.code);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", matrixSvgPath(m.code));
+      path.setAttribute("fill", color || "#000000");
+      path.setAttribute("shape-rendering", "crispEdges");
+      svg.appendChild(path);
+      svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+      svg.setAttribute("preserveAspectRatio", fmt2d === "DATAMATRIX" ? "xMidYMid meet" : "none");
+      svg.removeAttribute("width");
+      svg.removeAttribute("height");
+      svg.style.width = "";
+      svg.style.height = "";
+      // Chiều rộng tự nhiên = số cột x độ rộng vạch, để cảnh báo "vạch quá mảnh" tính đúng theo bề rộng khung
+      setNaturalDimensions({ width: vw * barWidthPx, height: vh * barWidthPx });
+      return;
+    }
+    svgRef.current.setAttribute("preserveAspectRatio", "none");
 
     if (!JsBarcode) {
       setRenderError(t("Thư viện JsBarcode chưa được tải."));
@@ -235,7 +271,7 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
 
     try {
       JsBarcode(svgRef.current, effectiveContent, {
-        format: jsBarcodeFormat(normalizeBarcodeFormat(format)),
+        ...jsBarcodeOptions(normalizeBarcodeFormat(format)),
         width: safeBarcodeWidth,
         height: actualHeight,
         displayValue: false, // We render custom SVGs/text elements manually for layout precision
@@ -275,7 +311,7 @@ export const BarcodeRenderer = memo(function BarcodeRenderer({
       console.error("Barcode execution fail:", err);
       setRenderError(t("Lỗi hiển thị mã vạch"));
     }
-  }, [effectiveContent, format, barcodeWidth, barcodeHeight, color]);
+  }, [effectiveContent, format, barcodeWidth, barcodeHeight, color, matrixReady]);
 
   const finalPixelScale = pixelScale ?? BASE_DPI_SCALE;
 

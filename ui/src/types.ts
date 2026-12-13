@@ -50,7 +50,7 @@ export interface LabelObject {
   suffixColor?: string; // Text color for suffix
 
   // Barcode attributes
-  barcodeFormat?: 'CODE128' | 'EAN13' | 'CODE39' | 'EAN8' | 'UPCA' | 'ITF14' | 'CODABAR';
+  barcodeFormat?: 'CODE128' | 'EAN13' | 'CODE39' | 'EAN8' | 'UPCA' | 'ITF14' | 'CODABAR' | 'MSI' | 'CODE93' | 'GS1128' | 'DATAMATRIX' | 'PDF417';
   displayValue?: boolean;
   barcodeWidth?: number; // 1, 2, 3, 4
   barcodeHeight?: number; // in mm

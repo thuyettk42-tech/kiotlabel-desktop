@@ -1462,6 +1462,13 @@ export function PropertiesPanel({
                     <optgroup label={t("Khác")}>
                       <option value="CODE39">{t("CODE39 (Chữ & số cơ bản)")}</option>
                       <option value="CODABAR">{t("CODABAR (Số, thư viện/ngân hàng máu)")}</option>
+                      <option value="CODE93">{t("CODE93 (Chữ & số, gọn hơn CODE39)")}</option>
+                      <option value="MSI">{t("MSI (Chỉ số, kho/kiểm kê)")}</option>
+                      <option value="GS1128">{t("GS1-128 (Nhập (AI)giá trị, logistics)")}</option>
+                    </optgroup>
+                    <optgroup label={t("Mã 2D (không hiện chữ dưới mã)")}>
+                      <option value="DATAMATRIX">{t("DataMatrix (mã vuông nhỏ gọn, linh kiện/y tế)")}</option>
+                      <option value="PDF417">{t("PDF417 (mã chữ nhật xếp chồng, vận đơn/giấy tờ)")}</option>
                     </optgroup>
                   </select>
                   <ChevronDown className="absolute right-2 top-2  w-3.5 h-3.5 text-gray-400 pointer-events-none" />

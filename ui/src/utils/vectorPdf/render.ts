@@ -19,7 +19,8 @@ import fontkit from '@pdf-lib/fontkit';
 import type { LabelConfig, LabelObject, SheetLayoutConfig } from '../../types';
 import { formatLabelText } from '../../components/LabelCanvas';
 import { processBarcodeContent } from '../../components/BarcodeRenderer';
-import { jsBarcodeFormat, normalizeBarcodeFormat } from '../barcodeFormats';
+import { jsBarcodeOptions, normalizeBarcodeFormat } from '../barcodeFormats';
+import { encodeMatrix, ensureMatrixLib, isMatrixFormat, matrixCellSize, matrixRuns, objectsUseMatrix } from '../matrixCodes';
 import { anchorMultipliers, usesAnchor, qrLevel } from '../../utils';
 import { buildPages, PageSpec } from './pages';
 import { layoutSegments, TextSeg, FontKey, Measurer, LINE_HEIGHT } from './textLayout';
@@ -348,9 +349,10 @@ function drawBarcodeObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
     ctx.warnings.add(t("Mã vạch \"{content}\" không hợp lệ ({v}), bị bỏ qua trong PDF.", { content: obj.content, v: validation.error || t('dữ liệu trống') }));
     return;
   }
+  if (isMatrixFormat(format)) { drawMatrixBarcodeObject(page, obj, format, validation.encodedContent, ctx); return; }
   const holder: any = {};
   try {
-    JsBarcode(holder, validation.encodedContent, { format: jsBarcodeFormat(format), margin: 0, displayValue: false });
+    JsBarcode(holder, validation.encodedContent, { ...jsBarcodeOptions(format), margin: 0, displayValue: false });
   } catch {
     ctx.warnings.add(t("Không mã hoá được mã vạch \"{content}\" theo chuẩn {format}, bị bỏ qua trong PDF.", { content: obj.content, format }));
     return;
@@ -405,6 +407,32 @@ function drawBarcodeObject(page: PDFPage, obj: LabelObject, ctx: Ctx) {
   }
   v += barsH;
   if (showBelow) { v += margin; drawLabel(v); }
+}
+
+// --- mã 2D: DataMatrix, PDF417 (D132) ---------------------------------------
+// Một đường dẫn duy nhất gồm mọi đoạn đen (như QR) để không hở khe khi trình xem PDF khử răng cưa. DataMatrix giữ điểm vuông
+// và đặt theo điểm neo của khung; PDF417 kéo giãn kín khung. Không vẽ chữ dưới mã.
+function drawMatrixBarcodeObject(page: PDFPage, obj: LabelObject, format: 'DATAMATRIX' | 'PDF417', data: string, ctx: Ctx) {
+  const W = obj.width;
+  const H = obj.height;
+  const m = encodeMatrix(format, data);
+  if (!m.ok) {
+    ctx.warnings.add(t("Không mã hoá được mã vạch \"{content}\" theo chuẩn {format}, bị bỏ qua trong PDF.", { content: obj.content, format }));
+    return;
+  }
+  const color = parseColor(obj.color || '#000000');
+  if (color.none) return;
+  const { cx, cy } = matrixCellSize(format, m.code, W, H);
+  const codeW = cx * m.code.w;
+  const codeH = cy * m.code.h;
+  const origin = obj.textFlowOrigin || 'center';
+  const left = origin.endsWith('left') ? -W / 2 : origin.endsWith('right') ? W / 2 - codeW : -codeW / 2;
+  const top = origin.startsWith('top') ? H / 2 : origin.startsWith('bottom') ? -H / 2 + codeH : codeH / 2;
+  let d = '';
+  for (const r of matrixRuns(m.code)) {
+    d += `M${(r.x * cx).toFixed(4)},${(r.y * cy).toFixed(4)}h${(r.len * cx).toFixed(4)}v${cy.toFixed(4)}h-${(r.len * cx).toFixed(4)}z`;
+  }
+  if (d) page.drawSvgPath(d, { x: left, y: top, color: color.color, opacity: op(color.alpha) });
 }
 
 // --- QR --------------------------------------------------------------------
@@ -582,6 +610,7 @@ function collectFontKeys(objs: LabelObject[]): FontKey[] {
 }
 
 export async function buildVectorPdf(input: VectorPdfInput): Promise<VectorPdfResult> {
+  if (objectsUseMatrix(input.templateObjects)) await ensureMatrixLib(); // mã 2D cần thư viện nạp theo yêu cầu
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const fonts = new FontPool(doc, input.fontBaseUrl);
@@ -619,6 +648,7 @@ export async function buildVectorPdf(input: VectorPdfInput): Promise<VectorPdfRe
  * (cùng hàm drawLabelCell), chỉ khác nơi ghi: thay vì ghi PDF thì ghi danh sách lệnh để KiotLabel.exe vẽ bằng GDI ở độ phân giải gốc của máy in.
  */
 export async function buildVectorOps(input: VectorPdfInput): Promise<SheetJob> {
+  if (objectsUseMatrix(input.templateObjects)) await ensureMatrixLib(); // mã 2D cần thư viện nạp theo yêu cầu
   // Tài liệu pdf-lib chỉ dùng để đo chữ bằng font nhúng (Arimo/Tinos/Cousine) và để pdf-lib sinh hình học; không được lưu ra tệp
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
