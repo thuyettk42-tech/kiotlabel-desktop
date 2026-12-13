@@ -68,7 +68,7 @@ Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát
 
 > **Tên phiên bản (D98 của repo website):** từ 2/12/2026 KiotLabel là V3.6 và số của tệp `.exe` đi theo 3.6.x (3.6.1 là bản đầu); các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật này.
 >
-> **Mốc đồng bộ gần nhất:** desktop 3.6.12 (D129, tên mẫu mặc định đổi theo ngôn ngữ VI/EN; CHƯA PHÁT HÀNH, chờ CI xanh rồi gắn nhãn `v3.6.12`). Đồng bộ từ website `840924e` đến `efe5d8e` (3 tệp: `App.tsx`, `i18n/index.ts`, `tests/i18n.test.ts`; patch áp sạch, không hunk bị từ chối). `ui/src/App.tsx` vẫn chỉ khác web ở 3 chỗ `trackOfflineDownload`. Đã kiểm: lint sạch, 181 test đơn vị đạt, `build-desktop.mjs` 0 lỗi, `KiotLabel.exe` 17.566.470 byte, `--version` = 3.6.12. Chưa mở thử giao diện `.exe`.
+> **Mốc đồng bộ gần nhất:** desktop 3.6.12 (D129, tên mẫu mặc định đổi theo ngôn ngữ VI/EN; ĐÃ PHÁT HÀNH 13/12/2026, nhãn `v3.6.12`, CI và Release xanh, `KiotLabel.exe` 17.570.566 byte, SHA-256 `555f659d…b6d3` khớp tệp `.sha256` và bản tải về, `--version` = 3.6.12, `releases/latest` = v3.6.12). Đồng bộ từ website `840924e` đến `efe5d8e` (3 tệp: `App.tsx`, `i18n/index.ts`, `tests/i18n.test.ts`; patch áp sạch, không hunk bị từ chối). `ui/src/App.tsx` vẫn chỉ khác web ở 3 chỗ `trackOfflineDownload`. Đã kiểm: lint sạch, 181 test đơn vị đạt, `build-desktop.mjs` 0 lỗi, `KiotLabel.exe` 17.566.470 byte, `--version` = 3.6.12 (bản build cục bộ `9ac9f441…`, khác bản CI như mọi lần). Chưa mở thử giao diện `.exe`.
 
 1. Ở repo website, tạo patch những commit mới của giao diện:
    `git diff <commit-trước> <commit-sau> --binary -- tools/kiotlabel/src tools/kiotlabel/tests tools/kiotlabel/index.html tools/kiotlabel/package.json tools/kiotlabel/package-lock.json > ui.patch`
