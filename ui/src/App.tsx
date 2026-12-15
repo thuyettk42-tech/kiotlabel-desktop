@@ -718,6 +718,8 @@ export default function App() {
   // States for the custom Save Dialog Modal
   const [showSaveDialog, setShowSaveDialog] = useState<boolean>(false);
   const [saveLocation, setSaveLocation] = useState<'local' | 'device' | null>(null);
+  // Bản offline desktop chỉ lưu tệp .kvl về ổ cứng: bỏ bước chọn nơi lưu, đi thẳng tới đặt tên
+  const saveLoc: 'local' | 'device' | null = desktop ? 'device' : saveLocation;
   const [saveTemplateName, setSaveTemplateName] = useState<string>("");
   const [saveFileFormat, setSaveFileFormat] = useState<'kvl' | 'json'>('kvl');
   const [currentFilePath, setCurrentFilePath] = useState<string | null>(null);
@@ -2968,6 +2970,8 @@ export default function App() {
             alert(t("Đã tự động lưu đè và cập nhật trực tiếp thành công vào file:\n\"{name}\"", { name: activeFileHandle.name }));
           })
           .catch((err: any) => {
+            // Tệp bị khóa/đã bị xóa/đổi tên: báo rõ, giữ nguyên thiết kế trong bộ nhớ và bỏ tay nắm hỏng để lần Ctrl+S sau hỏi nơi lưu mới
+            if (err && (err.name === 'NotFoundError' || err.name === 'NotAllowedError' || err.name === 'InvalidStateError')) setActiveFileHandle(null);
             alert(t("Lỗi khi ghi đè trực tiếp lên tệp: ") + err.message);
           });
       } catch (err: any) {
@@ -4368,8 +4372,10 @@ export default function App() {
               className="h-7 px-2 max-md:px-1.5 rounded-lg bg-white hover:bg-emerald-50 font-black text-emerald-900 tracking-wide flex items-center space-x-1.5 border border-emerald-300 hover:border-emerald-450 transition cursor-pointer shadow-sm shrink-0 hover:scale-[1.02] active:scale-[0.98] kl-t-label"
               title={t("Chọn file thiết kế .kvl để khôi phục lại mẫu tem, khổ tem, khổ giấy và dữ liệu Excel đã lưu")}
               onClick={(e) => {
+                // Lỗi 2: ô chọn tệp thường KHÔNG cho tay nắm ghi nên Ctrl+S sẽ mở hộp thoại lưu mới.
+                // Có showOpenFilePicker (Chrome/Edge, kể cả bản desktop) thì dùng nó để giữ tay nắm tệp làm đích lưu.
                 // @ts-ignore
-                if (window.pywebview && window.pywebview.api && window.pywebview.api.load_file_native) {
+                if ((window.pywebview && window.pywebview.api && window.pywebview.api.load_file_native) || 'showOpenFilePicker' in window) {
                   e.preventDefault();
                   triggerImportFile();
                 }
@@ -7934,7 +7940,7 @@ export default function App() {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-slate-800 leading-tight kl-t-section">{t("Lưu mẫu thiết kế")}</h3>
-                  <p className="text-slate-400 font-semibold kl-t-note">{t("Chọn phương thức và đặt tên để lưu trữ")}</p>
+                  <p className="text-slate-400 font-semibold kl-t-note">{desktop ? t("Đặt tên để lưu tệp .kvl về máy") : t("Chọn phương thức và đặt tên để lưu trữ")}</p>
                 </div>
               </div>
               <button 
@@ -7950,7 +7956,7 @@ export default function App() {
             </div>
 
             {/* Step 1: Destination Selection */}
-            <div className="space-y-2">
+            <div className={desktop ? "hidden" : "space-y-2"} id="save-step-location">
               <label className="block font-extrabold text-slate-450 uppercase tracking-wider kl-t-section">
                 {t("1. Chọn nơi lưu trữ thiết kế:")}</label>
               <div className="grid grid-cols-2 gap-2.5">
@@ -7993,18 +7999,18 @@ export default function App() {
                 </button>
               </div>
 
-              {saveLocation === 'device' && typeof window !== 'undefined' && window.self !== window.top && (
+              {saveLoc === 'device' && typeof window !== 'undefined' && window.self !== window.top && (
                 <div className="mt-3 p-2.5 bg-amber-50 rounded-lg text-amber-800 leading-relaxed border border-amber-200/50 animate-fadeIn kl-t-note">
                   💡 <strong>{t("Giới hạn của Iframe:")}</strong> {" "+t("Trình duyệt chặn quyền ghi đè trực tiếp file khi trang web nằm trong khung xem thử của AI Studio. Hệ thống sẽ tự động tải file xuống qua trình duyệt. Để mở khóa tính năng")+" "}<strong>{t("tự động lưu đè trực tiếp (Ctrl + S)")}</strong>{t(", bạn chỉ cần click nút")+" "}<strong>{t("\"Mở tab mới\"")}</strong> {" "+t("ở góc trên bên phải màn hình để chạy ứng dụng độc lập.")}</div>
               )}
             </div>
 
             {/* Step 2: Form Settings (Visible only when a destination is chosen) */}
-            {saveLocation && (
+            {saveLoc && (
               <div className="space-y-3.5 pt-3.5 border-t border-dashed border-slate-150 animate-fadeIn">
                 {/* Section title */}
                 <span className="block font-extrabold text-slate-450 uppercase tracking-wider kl-t-note">
-                  {t("2. Cấu hình chi tiết:")}</span>
+                  {desktop ? t("Đặt tên thiết kế (lưu thành tệp .kvl):") : t("2. Cấu hình chi tiết:")}</span>
 
                 {/* Name Input */}
                 <div className="space-y-1">
@@ -8034,12 +8040,12 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       const finalName = saveTemplateName.trim() || t("Bản vẽ {v}", { v: new Date().toLocaleDateString("vi-VN") });
-                      if (saveLocation === 'local') {
+                      if (saveLoc === 'local') {
                         handleSaveToLocalStorage(finalName);
                         setCustomSaveName(finalName); // update state in header
                         setShowSaveDialog(false);
                         setSaveLocation(null);
-                      } else if (saveLocation === 'device') {
+                      } else if (saveLoc === 'device') {
                         // Pass onSuccess callback to close only when the file select action actually finishes
                         setCustomSaveName(finalName); // update state in header first
                         handleExportToFile(finalName, 'kvl', () => {

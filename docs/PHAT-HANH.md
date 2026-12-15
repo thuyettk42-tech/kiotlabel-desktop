@@ -47,7 +47,7 @@ Thử thủ công trước mỗi lần phát hành (bắt buộc, máy tự đ�
 ## 3. Phát hành lên GitHub Releases
 
 1. Cập nhật số phiên bản nếu cần (mục 5), commit, push lên `main`, chờ `ci.yml` xanh.
-2. Gắn nhãn và đẩy: `git tag v3.6.15 && git push origin v3.6.15` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
+2. Gắn nhãn và đẩy: `git tag v3.6.16 && git push origin v3.6.16` (nhãn dạng `vX.Y.Z`, phải trùng `Version` trong `launcher/AppInfo.cs`; `X.Y` trùng giao diện).
 3. `release.yml` dựng `KiotLabel.exe` trên máy chủ GitHub (windows-latest), chạy `check-release`, tạo **chứng thực nguồn gốc** (attestation), rồi tạo Release kèm
    `KiotLabel.exe` và `KiotLabel.exe.sha256`. Có thể chạy thủ công ở Actions → Release → Run workflow (chỉ dựng, không tạo Release nếu không có nhãn).
 4. Website trỏ tới `https://github.com/thuyettk42-tech/kiotlabel-desktop/releases/latest/download/KiotLabel.exe`: luôn là bản mới nhất,
@@ -67,6 +67,8 @@ Bài học khi dựng trên GitHub Actions (đã gặp ở v3.5.0 và v3.5.1, ph
 Bản web (repo website HUB DRIVER, thư mục `tools/kiotlabel`) là nơi phát triển giao diện. `ui/` ở repo này là bản sao, chỉ nhận **phần thay đổi**:
 
 > **Tên phiên bản (D98 của repo website):** từ 2/12/2026 KiotLabel là V3.6 và số của tệp `.exe` đi theo 3.6.x (3.6.1 là bản đầu); các bản 3.5.9 đến 3.5.14 thuộc đợt cập nhật này.
+>
+> **Bản 3.6.16 (15/12/2026, D136 của website, commit web `e4b223d`):** hộp thoại Lưu chỉ còn tệp `.kvl` (ẩn "Bộ nhớ duyệt web"); nút "Mở tệp" dùng `showOpenFilePicker` nên Ctrl+S ghi đè đúng tệp vừa mở. Chỉ đổi `ui/src/App.tsx` và `ui/src/i18n/en.ts`. Đã kiểm: lint, 205 test đơn vị, `build-desktop.mjs` 0 lỗi (`--version` = 3.6.16). CHƯA thử trên Windows thật (mục 2).
 >
 > **Mốc đồng bộ gần nhất:** desktop 3.6.15 (D132, D133, D134: thêm MSI, CODE93, GS1-128, DataMatrix, PDF417; ĐÃ PHÁT HÀNH 13/12/2026, nhãn `v3.6.15`, CI và Release xanh, `KiotLabel.exe` 18.549.510 byte, SHA-256 `a7be9739…9593` khớp tệp `.sha256` và bản tải về, `--version` = 3.6.15, `releases/latest` = v3.6.15). Đồng bộ từ website `9dcae5a` đến `de35d7a` (14 tệp: `labelAi.ts` và `utils/matrixCodes.ts` mới, `geminiClient.ts` thành lớp mỏng, `barcodeFormats.ts`, `BarcodeRenderer.tsx`, `PropertiesPanel.tsx`, `printerRaster.ts`, `vectorPdf/render.ts`, `types.ts`, `utils.ts`, `i18n/en.ts`, `tests/barcodeFormats.test.ts`, và `package.json`/`package-lock.json` thêm thư viện `bwip-js` 4.11.4 ghim đúng; patch áp sạch, không hunk bị từ chối, đã `npm ci` trong `ui/`). `ui/src/App.tsx` không đổi trong đợt này nên vẫn chỉ khác web ở 3 chỗ `trackOfflineDownload`. Thư viện mã 2D nạp theo yêu cầu (phần riêng `bwip-js-*.js`, 967 KB, nằm trong `KiotLabel.exe`; `.exe` tăng khoảng 1 MB). Route AI máy chủ (D133) KHÔNG có ở bản offline (vẫn 404, hướng dẫn nhập khóa cá nhân). Đã kiểm: lint sạch, 205 test đơn vị đạt, `build-desktop.mjs` 0 lỗi, `KiotLabel.exe` 18.541.318 byte, `--version` = 3.6.15 (bản build cục bộ `8822bbb7…`, khác bản CI như mọi lần), phần `bwip-js` có trong tệp. Chưa mở thử giao diện `.exe` (đặc biệt: mã 2D nạp được từ máy chủ cục bộ ở bản offline); chưa quét thử mã in ra bằng máy thật.
 

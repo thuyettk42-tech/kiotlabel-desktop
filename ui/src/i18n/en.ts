@@ -515,6 +515,8 @@ export const EN: Record<string, string> = {
   "Bộ nhớ duyệt web": "Browser storage",
   "Lưu trữ cục bộ, an toàn trên trình duyệt máy bạn": "Local storage, safe in your own browser",
   "Bộ nhớ thiết bị": "Device storage",
+  "Đặt tên thiết kế (lưu thành tệp .kvl):": "Name the design (saved as a .kvl file):",
+  "Đặt tên để lưu tệp .kvl về máy": "Name it to save the .kvl file to your computer",
   "Tải file cấu hình offline (.kvl) về ổ cứng": "Download the offline configuration file (.kvl) to your drive",
   "Giới hạn của Iframe:": "Iframe limitation:",
   "Trình duyệt chặn quyền ghi đè trực tiếp file khi trang web nằm trong khung xem thử của AI Studio. Hệ thống sẽ tự động tải file xuống qua trình duyệt. Để mở khóa tính năng": "The browser blocks direct file overwrite while the page is inside the AI Studio preview frame. The app will automatically download the file through the browser. To unlock",
