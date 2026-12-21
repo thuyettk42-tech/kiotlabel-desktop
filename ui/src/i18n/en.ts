@@ -445,7 +445,7 @@ export const EN: Record<string, string> = {
   "Thêm Mẫu Thiết Kế Mới": "Add a new design",
   "Mẫu mới": "New design",
   "Đa tab thiết kế hoạt động độc lập": "Multiple design tabs work independently",
-  "V3.6 - Ổn định": "V3.6 - Stable",
+  "{v} - Ổn định": "{v} - Stable",
   "Hướng Dẫn In Nhãn Nhiệt Chính Xác": "Accurate Thermal Label Printing Guide",
   "Mở ứng dụng rộng để được liên kết trực tiếp tới trình duyệt ẩn.": "Open the app in a wide window to link directly to a hidden browser.",
   "Hạn Chế Của Trình Duyệt Web (Sandbox Iframe)": "Web Browser Limitation (Sandbox Iframe)",

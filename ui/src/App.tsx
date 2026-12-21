@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { APP_VERSION } from "./appVersion";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { LabelConfig, LabelObject, ObjectType, SheetLayoutConfig, DesignerTab } from "./types";
@@ -4257,7 +4258,7 @@ export default function App() {
           <div className="hidden sm:block">
             <h1 className="text-lg md:text-[26px] font-black tracking-tight text-kiot-navy flex items-center space-x-2 leading-none">
               <span className="text-kiot-cyan">KiotLabel</span>
-              <span className="font-mono font-black text-white bg-kiot-green px-2 py-0.5 rounded-full shadow-md kl-t-chip">Web V3.6</span>
+              <span className="font-mono font-black text-white bg-kiot-green px-2 py-0.5 rounded-full shadow-md kl-t-chip">Web V{APP_VERSION}</span>
             </h1>
           </div>
         </div>
@@ -7518,7 +7519,7 @@ export default function App() {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-ping"></span>
                 <span>{t("Đa tab thiết kế hoạt động độc lập")}</span>
               </span>
-              <span className="bg-sky-50 text-kiot-cyan px-2 py-0.5 rounded border border-kiot-cyan/25 kl-t-micro">{t("V3.6 - Ổn định")}</span>
+              <span className="bg-sky-50 text-kiot-cyan px-2 py-0.5 rounded border border-kiot-cyan/25 kl-t-micro">{t("{v} - Ổn định", { v: "V" + APP_VERSION })}</span>
             </div>
           </div>
 
